@@ -336,6 +336,7 @@ html.lb-open { overflow: hidden; }
 .yard-stage .ph { position: absolute; inset: 0; margin: 0; background: var(--oak); }
 .yard-stage .shot { top: 0; height: 100%; }
 .yard-copy { position: absolute; left: 0; bottom: 0; z-index: 2; box-sizing: border-box; width: min(100%, 37em); display: grid; gap: 14px; padding: clamp(24px, 3.4vw, 52px); padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-bottom: clamp(40px, 3.4vw, 52px); background: color-mix(in srgb, #12271C 82%, transparent); color: #F4F6EA; will-change: transform; }
+.yard-copy.right { left: auto; right: 0; padding-left: clamp(24px, 3.4vw, 52px); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
 .yard-copy h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
 .yard-copy h2 { font-size: clamp(2.3rem, 4.8vw, 5rem); }
 @media (prefers-reduced-motion: reduce) { .yard-step { height: auto; } .yard-stage { position: relative; top: 0; height: 80vh; } }
@@ -464,7 +465,7 @@ html.lb-open { overflow: hidden; }
     </div>
     <div class="yard-step"><div class="yard-stage">
       <figure class="ph"><img class="shot" src="assets/front-angle.jpg" style="object-position:100% 50%" alt="The house and two-car garage under the live oak, seen from the driveway" loading="lazy"></figure>
-      <div class="yard-copy">
+      <div class="yard-copy right">
         <h3>Street view</h3>
         <ul class="plain">
           <li>Durable concrete tile roof (average life span 50-100 years)</li>
@@ -474,9 +475,8 @@ html.lb-open { overflow: hidden; }
         </ul>
       </div>
     </div></div>
-    <div class="grid wrap">
-      <figure class="ph r45 c5"><img class="shot" data-drift src="assets/curb-beds.jpg" alt="Native curbside beds with prickly pear, grasses and flowering groundcover" class="pos-curb" loading="lazy"></figure>
-      <div class="c7 arrive-art" data-plant="firecracker" data-depth=".08"></div>
+    <div class="bleed-l">
+      <figure class="ph r32"><img class="shot" data-drift src="assets/curb-beds.jpg" alt="Native curbside beds with prickly pear, grasses and flowering groundcover" loading="lazy"></figure>
     </div>
   </section>
 
