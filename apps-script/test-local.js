@@ -19,7 +19,10 @@ function formatDate(d, tz, pat) {
 
 class Sheet {
   constructor(name) { this.name = name; this.rows = []; }
-  getLastRow() { return this.rows.length; }
+  getLastRow() { let n = this.rows.length; while (n && !(this.rows[n - 1] || []).some(v => v !== "" && v != null)) n--; return n; }
+  getLastColumn() { return Math.max(0, ...this.rows.map(r => r.length)); }
+  insertColumnAfter(c) { this.rows.forEach(r => r.splice(c, 0, "")); }
+  insertColumnBefore(c) { this.rows.forEach(r => r.splice(c - 1, 0, "")); }
   getRange(r, c, nr = 1, nc = 1) {
     const sh = this;
     return {
@@ -31,7 +34,7 @@ class Sheet {
   }
   getDataRange() { const w = Math.max(...this.rows.map(r => r.length), 1); const g = this.getRange(1, 1, this.rows.length, w);
     return { getValues: g.getValues, getDisplayValues: () => g.getValues().map(r => r.map(String)) }; }
-  appendRow(r) { this.rows.push(r); }
+  appendRow(r) { this.rows[this.getLastRow()] = r; }
   setFrozenRows() {}
 }
 const sheets = {};
@@ -40,7 +43,7 @@ const ss = { getId: () => "SHEET", getUrl: () => "https://sheet", setSpreadsheet
 const props = {}, cache = {}, mail = [], events = [], files = [];
 const ctx = {
   console, JSON, Math, Date, String, Number, Object, Array, RegExp, Intl, parseInt,
-  SpreadsheetApp: { getActiveSpreadsheet: () => ss, openById: () => ss, newDataValidation: () => ({ requireValueInList() { return this; }, setAllowInvalid() { return this; }, build() {} }), flush() {} },
+  SpreadsheetApp: { getActiveSpreadsheet: () => ss, openById: () => ss, newDataValidation: () => ({ requireValueInList() { return this; }, requireCheckbox() { return this; }, setAllowInvalid() { return this; }, build() {} }), flush() {} },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k], setProperty: (k, v) => props[k] = v }) },
   DriveApp: { createFolder: () => ({ getId: () => "FOLDER" }), getFolderById: () => ({ createFile: b => (files.push(b), { getUrl: () => "https://drive/file" }) }) },
   CalendarApp: { getDefaultCalendar: () => ({ createEvent: (t, s, e, o) => (events.push({ t, s, e, o }), { getId: () => "EV" + events.length }),
@@ -59,7 +62,13 @@ const ctx = {
 vm.createContext(ctx);
 for (const f of ["Emails.js", "Code.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, f), "utf8"), ctx, { filename: f });
 
+// An existing sheet from the first version, with one booking, to check setup adds the new columns in place.
+sheets.Showings = new Sheet("Showings");
+sheets.Showings.rows = [["Requested at", "Status", "Showing", "Name", "Email", "Phone", "Role", "Agent name", "Agent phone", "Brokerage", "TREC license", "Pre-approval", "File", "Notes", "ID", "Token", "Event ID"]];
 ctx.setup();
+assert.deepStrictEqual(sheets.Showings.rows[0].slice(0, 6), ["Requested at", "Status", "Showing", "Door code", "Code sent", "Name"], "new columns inserted after Showing");
+ctx.setup();
+assert.strictEqual(sheets.Showings.rows[0].length, 19, "running setup twice adds nothing");
 assert.deepStrictEqual(Object.keys(sheets).sort(), ["Closed dates", "Packet requests", "Settings", "Showings", "Windows"]);
 
 const slots = JSON.parse(ctx.doGet({ parameter: {} }).text);
@@ -90,22 +99,36 @@ const confirm = mail.find(m => m.to === "pat@example.com");
 assert.ok(/Showing requested/.test(confirm.subject) && confirm.attachments.length === 1, "confirmation with calendar file");
 assert.ok(mail.some(m => m.to === "owner@example.com" && /New showing/.test(m.subject)), "owner notified");
 
+const H = sheets.Showings.rows[0], col = n => H.indexOf(n);
 const row = sheets.Showings.rows[1];
-const id = row[ctx.SHOW_COLS.indexOf("ID")], t = row[ctx.SHOW_COLS.indexOf("Token")];
-assert.ok(/Cancel this showing\?/.test(ctx.doGet({ parameter: { action: "cancel", id, t } }).html), "cancel asks first");
-assert.strictEqual(row[1], "Requested", "not canceled before confirming");
-assert.ok(/is canceled/.test(ctx.doGet({ parameter: { action: "cancel", id, t, confirm: "1" } }).html));
-assert.strictEqual(sheets.Showings.rows[1][1], "Canceled", "status updated, row kept");
+assert.strictEqual(row[col("Code sent")], false, "Code sent starts unticked");
+const id = row[col("ID")], t = row[col("Token")];
+const get = q => JSON.parse(ctx.doGet({ parameter: q }).text);
+const m1 = mail.find(m => m.to === "jane@example.com");
+assert.ok(m1.htmlBody.includes("bizacat.github.io/5520-toscana-ave/?id=") && !m1.htmlBody.includes("script/exec"), "email links go to the website");
+assert.strictEqual(get({ action: "cancel", id, t }).state, "ask", "cancel asks first");
+assert.strictEqual(sheets.Showings.rows[1][col("Status")], "Requested", "not canceled before confirming");
+assert.strictEqual(get({ action: "cancel", id, t, confirm: "1" }).state, "canceled");
+assert.strictEqual(get({ action: "cancel", id, t, confirm: "1" }).state, "already");
+assert.strictEqual(sheets.Showings.rows[1][col("Status")], "Canceled", "status updated, row kept");
 assert.ok(/^Canceled: /.test(events[0].t), "calendar event marked");
 const freed = JSON.parse(ctx.doGet({ parameter: {} }).text).days.find(d => d.date === later.date);
 assert.strictEqual(freed.slots[0].n, 1, "canceled slot opens up");
 
-assert.ok(/Send the buyer information packet/.test(ctx.doGet({ parameter: { action: "packet", id, t } }).html));
-ctx.doGet({ parameter: { action: "packet", id, t, confirm: "1" } });
+assert.strictEqual(get({ action: "packet", id, t }).email, "jane@example.com");
 assert.strictEqual(sheets["Packet requests"].rows.length, 2, "packet request logged");
+assert.ok(mail.some(m => m.to === "owner@example.com" && /Packet request/.test(m.subject)), "owner told about packet request");
 assert.deepStrictEqual(post({ action: "packet", email: "lee@example.com" }), { ok: true });
 assert.strictEqual(sheets["Packet requests"].rows.length, 3);
-assert.ok(/BEGIN:VCALENDAR/.test(ctx.doGet({ parameter: { action: "ics", id, t } }).text));
-assert.ok(/doesn't match/.test(ctx.doGet({ parameter: { action: "cancel", id, t: "wrong" } }).html), "bad token refused");
+assert.ok(/BEGIN:VCALENDAR/.test(get({ action: "ics", id, t }).ics));
+assert.strictEqual(get({ action: "cancel", id, t: "wrong" }).error, "notfound", "bad token refused");
+
+// A Blocked row closes a slot without showing as booked.
+const blockDay = JSON.parse(ctx.doGet({ parameter: {} }).text).days.slice(-1)[0], bs = blockDay.slots[2];
+const blockRow = H.map(h => h === "Status" ? "Blocked" : h === "Showing" ? new Date(bs.start) : "");
+sheets.Showings.rows.push(blockRow);
+const after = JSON.parse(ctx.doGet({ parameter: {} }).text).days.slice(-1)[0].slots[2];
+assert.deepStrictEqual([after.n, after.full], [0, true], "blocked slot is full with no bookings shown");
+assert.deepStrictEqual(post({ ...person, start: bs.start, email: "zed@example.com", name: "Zed Ash" }), { ok: false, error: "full" }, "blocked slot refuses bookings");
 
 console.log("All checks passed.", mail.length, "emails would be sent.");

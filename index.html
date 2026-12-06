@@ -239,6 +239,17 @@ html.lb-open { overflow: hidden; }
 .lb-stage img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .lb-btn { appearance: none; border: 0; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: rgba(244, 246, 234, .12); color: inherit; cursor: pointer; }
 .lb-btn:hover { background: rgba(244, 246, 234, .26); }
+/* Panel for links from the confirmation email: cancel, calendar, packet */
+.act { width: min(460px, calc(100% - 32px)); padding: 30px 30px 26px; border: 0; border-radius: 8px; background: var(--paper); color: var(--ink); font: 400 1.05rem/1.55 var(--body); box-shadow: 0 20px 60px rgba(15, 26, 20, .3); }
+.act::backdrop { background: rgba(15, 26, 20, .55); }
+.act h2 { font-size: 1.7rem; line-height: 1.2; margin-bottom: 12px; padding-right: 32px; }
+.act p { margin: 0 0 18px; text-wrap: pretty; }
+.act .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.act .send { padding: 13px 26px; font-size: 1rem; text-decoration: none; }
+.act .send.dark { background: var(--ink); color: var(--paper); }
+.act .send:disabled { opacity: .55; cursor: default; }
+.act .x { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center; }
+.act .x:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .lb-btn:focus-visible { outline: 2px solid #F4F6EA; outline-offset: 2px; }
 .lb-prev, .lb-next { position: absolute; top: 50%; transform: translateY(-50%); }
 .lb-prev { left: max(16px, env(safe-area-inset-left, 0px)); }
@@ -979,6 +990,12 @@ html.lb-open { overflow: hidden; }
   </section>
 </main>
 
+<dialog class="act" id="actPanel" aria-labelledby="actTitle">
+  <button class="x" type="button" id="actClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="actTitle"></h2>
+  <div id="actBody" aria-live="polite"></div>
+</dialog>
+
 <dialog class="lb" id="lightbox" aria-label="Photo slideshow">
   <div class="lb-top">
     <span class="lb-count" id="lbCount" aria-live="polite"></span>
@@ -1355,7 +1372,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     }
     var c='<div class="chips">';
     day.slots.forEach(function(s){
-      var full=s.n>=CAP, note=full?"Full":s.n?s.n+" booked":"";
+      var full=s.full||s.n>=CAP, note=full?"Full":s.n?s.n+" booked":"";
       c+='<button type="button" class="chip" aria-pressed="'+(slotInput.value===String(s.start))+'" data-slot="'+s.start+'"'+(full?" disabled":"")+' aria-label="'+s.label+(full?", full":", "+s.n+" of "+CAP+" booked")+'"><span class="t">'+s.time+'</span><span class="booked">'+note+"</span></button>";
     });
     dayBody.innerHTML=c+"</div>";
@@ -1382,7 +1399,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
   /* Keeps the picked time if it is still bookable for this visitor, and opens on the first day they can book. */
   function refreshDays(){
-    var picked=days.filter(function(d){ return d.slots.some(function(s){return String(s.start)===slotInput.value&&s.n<CAP;}); })[0];
+    var picked=days.filter(function(d){ return d.slots.some(function(s){return String(s.start)===slotInput.value&&!s.full&&s.n<CAP;}); })[0];
     if(!picked||blocked(picked)) slotInput.value="";
     if(!picked||!days[cur]||blocked(days[cur])){ var f=firstOpen(0); cur=f>-1?f:0; }
     renderDay(); updateSend();
@@ -1523,6 +1540,61 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
       .then(function(out){ packetNote.textContent=out.ok?"Request received. The packet is on its way to "+em+".":"Something went wrong. Text (512) 920-0588 for the packet."; if(!out.ok) btn.disabled=false; })
       .catch(function(){ packetNote.textContent="Something went wrong. Text (512) 920-0588 for the packet."; btn.disabled=false; });
   });
+
+  /* Links from the confirmation email land here as ?id=…&t=…&do=cancel|calendar|packet.
+     The site calls the script with fetch, which works even when the browser is signed into several Google accounts. */
+  (function(){
+    var q=new URLSearchParams(location.search), act=q.get("do"), id=q.get("id"), tok=q.get("t");
+    if(!act||!id||!tok||!/^(cancel|calendar|packet)$/.test(act)) return;
+    history.replaceState(null,"",location.pathname+location.hash);
+    var dlg=document.getElementById("actPanel"), title=document.getElementById("actTitle"), body=document.getElementById("actBody");
+    var TEXT='Text <a href="sms:+15129200588">(512) 920-0588</a> or email <a href="mailto:5520ToscanaAvenue@gmail.com">5520ToscanaAvenue@gmail.com</a>';
+    function esc(v){ return String(v).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+    function show(h,html){ title.textContent=h; body.innerHTML=html; if(!dlg.open) dlg.showModal(); }
+    function call(extra){
+      if(!SCRIPT_URL) return Promise.reject(new Error("preview"));
+      return fetch(SCRIPT_URL+"?action="+(act==="calendar"?"ics":act)+"&id="+encodeURIComponent(id)+"&t="+encodeURIComponent(tok)+(extra||"")).then(function(r){ return r.json(); });
+    }
+    function trouble(out){
+      if(out&&out.error==="notfound") show("That link didn't match a showing.","<p>It may be from an older email. "+TEXT+" for help.</p>");
+      else show("Something went wrong.","<p>Please try the link again in a minute. "+TEXT+" if it keeps happening.</p>");
+    }
+    document.getElementById("actClose").addEventListener("click",function(){ dlg.close(); });
+    dlg.addEventListener("click",function(e){ if(e.target===dlg) dlg.close(); });
+    body.addEventListener("click",function(e){ var b=e.target.closest("[data-go]"); if(!b) return; e.preventDefault(); dlg.close(); location.hash=b.getAttribute("data-go"); });
+
+    if(act==="cancel"){
+      show("Cancel this showing?","<p>Checking…</p>");
+      call().then(function(out){
+        if(!out.ok) return trouble(out);
+        if(out.state==="already") return show("This showing is already canceled.","<p>"+esc(out.when)+".</p><div class=\"row\"><a class=\"send\" href=\"#visit\" data-go=\"#visit\">Request a new time</a></div>");
+        show("Cancel this showing?","<p>"+esc(out.when)+"<br>"+esc(out.address||"5520 Toscana Ave")+"</p><div class=\"row\"><button class=\"send dark\" type=\"button\" id=\"actYes\">Cancel this showing</button><button class=\"send\" type=\"button\" id=\"actNo\">Keep it</button></div>");
+        document.getElementById("actNo").onclick=function(){ dlg.close(); };
+        document.getElementById("actYes").onclick=function(){
+          this.disabled=true; this.textContent="Canceling…";
+          call("&confirm=1").then(function(r){
+            if(!r.ok) return trouble(r);
+            show("Your showing is canceled.","<p>"+esc(r.when)+" is open again.</p><div class=\"row\"><a class=\"send\" href=\"#visit\" data-go=\"#visit\">Request a new time</a></div>");
+          }).catch(function(){ trouble(); });
+        };
+      }).catch(function(){ trouble(); });
+    }
+    if(act==="packet"){
+      show("Buyer information packet","<p>Sending your request…</p>");
+      call().then(function(out){
+        if(!out.ok) return trouble(out);
+        show("Request received.","<p>The buyer information packet is on its way to "+esc(out.email)+".</p>");
+      }).catch(function(){ trouble(); });
+    }
+    if(act==="calendar"){
+      show("Add to your calendar","<p>Getting the calendar file…</p>");
+      call().then(function(out){
+        if(!out.ok) return trouble(out);
+        var url=URL.createObjectURL(new Blob([out.ics],{type:"text/calendar"}));
+        show("Add to your calendar","<p>Open the file to add the showing to Apple Calendar or any calendar app.</p><div class=\"row\"><a class=\"send\" href=\""+url+"\" download=\"5520-toscana-showing.ics\">Download calendar file</a></div>");
+      }).catch(function(){ trouble(); });
+    }
+  })();
 })();
 </script>
 

@@ -30,17 +30,23 @@ Everything below happens in the **5520ToscanaAvenue** Google account. It takes a
 
 ## Day to day
 
-- **Showings tab:** one row per request. Nothing is ever deleted. A visitor's cancellation changes **Status** to Canceled and frees the slot. Set Status yourself as you go: Verified, Code sent, Done.
+- **Showings tab:** one row per request. Nothing is ever deleted. A visitor's cancellation changes **Status** to Canceled and frees the slot. Set Status yourself as you go: Verified, Done.
+  - **Door code:** type the code you programmed into the lock for that visitor. If they cancel, your cancellation notice reminds you which code to remove.
+  - **Code sent:** tick it once you've texted or emailed the code.
+- **Blocking a time:** add a row in Showings with **Status** set to **Blocked** and **Showing** set to the exact half-hour start, like `12/12/2026 10:30:00`. That half hour shows as Full on the site without counting as a booking. Add one row per half hour. Delete the row or change its Status to reopen it. To close a whole day, use **Closed dates** instead.
+- **Packet requests tab:** every request from the website or a confirmation email lands here and you get a note. Tick **Replied** once you've sent the packet. When a Buyer packet link is in Settings, it goes out automatically and Status says so.
 - **Windows tab:** the weekly showing times. Change a day or time here and the website updates on the next page load. One window per day.
 - **Closed dates tab:** add a date to hide that day's showings, for example while you're away.
 - **Settings tab:** groups per half hour, notice times, days shown ahead.
 - **Uploads** land in the Drive folder **5520 Toscana pre-approvals**, named by showing date and buyer. Delete them after each showing.
 - **Calendar:** each booking adds an event to your Google Calendar. A cancellation renames it "Canceled: …".
-- **Emails:** visitors get the confirmation from this account, so their replies come back to this inbox. You get a short note for every booking, cancellation and packet request.
+- **Emails:** visitors get the confirmation from this account, so their replies come back to this inbox. You get a short note for every booking, cancellation and packet request. The email's cancel, calendar and packet links open the website, which talks to the script.
 
 ## Changing the code or email wording later
 
-Edit `Code` or `Emails` in the Apps Script editor and save. Then **Deploy → Manage deployments → pencil icon → Version: New version → Deploy**. The web address stays the same. Saving alone doesn't change what the live site uses.
+1. Edit `Code` or `Emails` in the Apps Script editor (or paste in the new version) and save.
+2. If columns were added, pick **setup** in the function menu and click **Run**. It only adds what's missing and leaves your rows alone.
+3. **Deploy → Manage deployments → pencil icon → Version: New version → Deploy**. The web address stays the same. Saving alone doesn't change what the live site uses.
 
 ## Limits
 

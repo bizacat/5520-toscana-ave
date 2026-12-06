@@ -2,25 +2,28 @@
  * 5520 Toscana showings backend (Google Apps Script web app).
  * Lives in the Apps Script project of the Google Sheet, next to Emails.js. Setup steps: apps-script/SETUP.md.
  *
- * The website calls this script's web address:
- *   GET  ?action=slots              open times for the next week, with booking counts
- *   POST {action:"book", ...}       a showing request
- *   POST {action:"packet", email}   a buyer packet request from the website
- * Links in the confirmation email call:
- *   GET  ?action=cancel&id=&t=      cancel page (asks to confirm first)
- *   GET  ?action=packet&id=&t=      send the packet to the email on the booking (asks to confirm first)
- *   GET  ?action=ics&id=&t=         calendar file for Apple Calendar
+ * Everything goes through the website, which calls this script's web address in the background.
+ * (Opening a script.google.com link directly fails for anyone signed into several Google accounts.)
+ *   GET  ?action=slots                          open times, with booking counts
+ *   POST {action:"book", ...}                   a showing request
+ *   POST {action:"packet", email}               a buyer packet request from the website form
+ *   GET  ?action=cancel&id=&t=[&confirm=1]      cancel from the confirmation email (the site asks first)
+ *   GET  ?action=packet&id=&t=                  packet request from the confirmation email
+ *   GET  ?action=ics&id=&t=                     calendar file for Apple Calendar
+ *
+ * Columns are found by their header names, so columns can be moved around in the sheet.
  */
 
 var TZ = "America/Chicago";
 var TAB = { showings: "Showings", packets: "Packet requests", windows: "Windows", closed: "Closed dates", settings: "Settings" };
-var SHOW_COLS = ["Requested at", "Status", "Showing", "Name", "Email", "Phone", "Role", "Agent name", "Agent phone", "Brokerage",
-  "TREC license", "Pre-approval", "File", "Notes", "ID", "Token", "Event ID"];
-var PACKET_COLS = ["Requested at", "Email", "From", "Status", "Booking ID"];
+var SHOW_COLS = ["Requested at", "Status", "Showing", "Door code", "Code sent", "Name", "Email", "Phone", "Role", "Agent name", "Agent phone",
+  "Brokerage", "TREC license", "Pre-approval", "File", "Notes", "ID", "Token", "Event ID"];
+var PACKET_COLS = ["Requested at", "Email", "From", "Replied", "Status", "Booking ID"];
+var STATUSES = ["Requested", "Verified", "Done", "Canceled", "Blocked"];
 var ROLES = { "buyer-agent": "Buying with an agent", "agent": "Agent", "own": "Buying without an agent" };
 var DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/* ---------- One-time setup: run this once from the Apps Script editor ---------- */
+/* ---------- Setup: run from the Apps Script editor. Safe to run again after updates; it only adds what's missing. ---------- */
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -29,12 +32,16 @@ function setup() {
   p.setProperty("SHEET_ID", ss.getId());
 
   var sh = ensureTab_(ss, TAB.showings, SHOW_COLS);
-  ["Phone", "Agent phone", "TREC license"].forEach(function (c) { sh.getRange(2, SHOW_COLS.indexOf(c) + 1, 999, 1).setNumberFormat("@"); });
-  sh.getRange(2, 3, 999, 1).setNumberFormat("ddd mmm d, h:mm am/pm");
-  sh.getRange(2, 1, 999, 1).setNumberFormat("mmm d, h:mm am/pm");
-  sh.getRange(2, 2, 999, 1).setDataValidation(SpreadsheetApp.newDataValidation()
-    .requireValueInList(["Requested", "Verified", "Code sent", "Canceled", "Done"], true).setAllowInvalid(true).build());
-  ensureTab_(ss, TAB.packets, PACKET_COLS).getRange(2, 1, 999, 1).setNumberFormat("mmm d, h:mm am/pm");
+  var c = cols_(sh);
+  ["Phone", "Agent phone", "TREC license", "Door code"].forEach(function (n) { colRange_(sh, c[n]).setNumberFormat("@"); });
+  colRange_(sh, c["Showing"]).setNumberFormat("ddd mmm d, h:mm am/pm");
+  colRange_(sh, c["Requested at"]).setNumberFormat("mmm d, h:mm am/pm");
+  colRange_(sh, c["Status"]).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(true).build());
+  colRange_(sh, c["Code sent"]).setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());
+
+  var pk = ensureTab_(ss, TAB.packets, PACKET_COLS), pc = cols_(pk);
+  colRange_(pk, pc["Requested at"]).setNumberFormat("mmm d, h:mm am/pm");
+  colRange_(pk, pc["Replied"]).setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());
 
   var w = ensureTab_(ss, TAB.windows, ["Day", "Start", "End"]);
   if (w.getLastRow() === 1) {
@@ -54,22 +61,33 @@ function setup() {
       ["Website", HOUSE.site, "Change this when the custom domain is live"]
     ]);
   }
-  ["Sheet1"].forEach(function (n) { var s = ss.getSheetByName(n); if (s && ss.getSheets().length > 1 && s.getLastRow() === 0) ss.deleteSheet(s); });
+  var s1 = ss.getSheetByName("Sheet1");
+  if (s1 && ss.getSheets().length > 1 && s1.getLastRow() === 0) ss.deleteSheet(s1);
 
   if (!p.getProperty("FOLDER_ID")) p.setProperty("FOLDER_ID", DriveApp.createFolder("5520 Toscana pre-approvals").getId());
 
   // Touch each service once so every permission is approved during setup.
   CalendarApp.getDefaultCalendar();
   MailApp.getRemainingDailyQuota();
-  Logger.log("Setup finished. Next: Deploy > New deployment > Web app.");
+  Logger.log("Setup finished.");
 }
 
+/** Creates the tab if needed and adds any missing columns in their intended place. */
 function ensureTab_(ss, name, headers) {
   var sh = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
     sh.setFrozenRows(1);
+    return sh;
   }
+  headers.forEach(function (h, i) {
+    var have = cols_(sh);
+    if (have[h]) return;
+    var after = 0;
+    for (var k = i - 1; k >= 0; k--) if (have[headers[k]]) { after = have[headers[k]]; break; }
+    if (after) sh.insertColumnAfter(after); else sh.insertColumnBefore(1);
+    sh.getRange(1, after + 1).setValue(h).setFontWeight("bold");
+  });
   return sh;
 }
 
@@ -77,17 +95,43 @@ function ensureTab_(ss, name, headers) {
 
 function sheet_(name) { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID")).getSheetByName(name); }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function scriptUrl_() { return ScriptApp.getService().getUrl(); }
 function pad_(n) { return (n < 10 ? "0" : "") + n; }
 function f_(d, pattern) { return Utilities.formatDate(d, TZ, pattern); }
+
+/** Header name -> 1-based column number. */
+function cols_(sh) {
+  var w = Math.max(sh.getLastColumn(), 1), out = {};
+  sh.getRange(1, 1, 1, w).getValues()[0].forEach(function (h, i) { if (h !== "") out[String(h).trim()] = i + 1; });
+  return out;
+}
+function colRange_(sh, col) { return sh.getRange(2, col, 999, 1); }
+
+/** All data rows as objects keyed by header, each with its sheet row number in _row. */
+function records_(sh) {
+  var n = sh.getLastRow() - 1, w = sh.getLastColumn();
+  if (n < 1) return [];
+  var heads = sh.getRange(1, 1, 1, w).getValues()[0];
+  return sh.getRange(2, 1, n, w).getValues().map(function (r, i) {
+    var o = { _row: i + 2 }; heads.forEach(function (h, j) { if (h !== "") o[String(h).trim()] = r[j]; }); return o;
+  });
+}
+
+/** Appends a row from an object keyed by header names. */
+function addRecord_(sh, obj) {
+  var heads = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  sh.appendRow(heads.map(function (h) { var v = obj[String(h).trim()]; return v === undefined ? "" : v; }));
+}
+
+function setField_(sh, row, name, value) { sh.getRange(row, cols_(sh)[name]).setValue(value); }
 
 function settings_() {
   var rows = sheet_(TAB.settings).getDataRange().getValues(), o = {};
   rows.slice(1).forEach(function (r) { o[String(r[0]).trim()] = r[1]; });
+  var sl = o["Notice once a window has a booking (hours)"];
   var s = {
     capacity: +o["Groups per half hour"] || 2,
     lead: +o["Notice for an empty window (hours)"] || 2,
-    shortLead: (o["Notice once a window has a booking (hours)"] === "" || o["Notice once a window has a booking (hours)"] == null) ? 0.5 : +o["Notice once a window has a booking (hours)"],
+    shortLead: (sl === "" || sl == null) ? 0.5 : +sl,
     ahead: +o["Days shown ahead"] || 7,
     packet: String(o["Buyer packet link"] || "").trim(),
     site: String(o["Website"] || HOUSE.site).trim()
@@ -102,8 +146,7 @@ function settings_() {
 function hourOf_(v) {
   var m = String(v).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
   if (!m) return null;
-  var h = +m[1] % 12 + (m[3] && /pm/i.test(m[3]) ? 12 : 0);
-  if (!m[3]) h = +m[1];
+  var h = m[3] ? +m[1] % 12 + (/pm/i.test(m[3]) ? 12 : 0) : +m[1];
   return h + (m[2] ? +m[2] / 60 : 0);
 }
 
@@ -129,13 +172,14 @@ function deadline_(ymd, dow, firstHour) {
 
 function timeText_(d) { return f_(d, "h:mm a").toLowerCase(); }
 
-/** Active bookings per slot start (ms). */
-function counts_() {
-  var sh = sheet_(TAB.showings), n = sh.getLastRow() - 1, out = {};
-  if (n < 1) return out;
-  sh.getRange(2, 2, n, 2).getValues().forEach(function (r) {
-    if (String(r[0]) === "Canceled" || !(r[1] instanceof Date)) return;
-    var k = r[1].getTime(); out[k] = (out[k] || 0) + 1;
+/** Per slot start (ms): real bookings (n), and whether a Blocked row closes it. Canceled rows don't count. */
+function occupancy_() {
+  var out = {};
+  records_(sheet_(TAB.showings)).forEach(function (r) {
+    var s = String(r["Status"]).trim(), t = r["Showing"];
+    if (s === "Canceled" || !(t instanceof Date)) return;
+    var k = t.getTime(), o = out[k] || (out[k] = { n: 0, blocked: false });
+    if (s === "Blocked") o.blocked = true; else o.n++;
   });
   return out;
 }
@@ -143,7 +187,7 @@ function counts_() {
 /* ---------- Open times ---------- */
 
 function slotsData_() {
-  var S = settings_(), counts = counts_(), now = new Date();
+  var S = settings_(), occ = occupancy_(), now = new Date();
   var windows = {};
   sheet_(TAB.windows).getDataRange().getDisplayValues().slice(1).forEach(function (r) {
     var dow = DAY_NAMES.indexOf(String(r[0]).trim().replace(/^\w/, function (c) { return c.toUpperCase(); }));
@@ -160,8 +204,8 @@ function slotsData_() {
     if (!w || closed[d.ymd]) continue;
     var slots = [];
     for (var h = w[0]; h < w[1]; h += 0.5) {
-      var start = at_(d.ymd, h);
-      slots.push({ start: start.getTime(), time: f_(start, "h:mm"), ap: f_(start, "a").toLowerCase(), n: counts[start.getTime()] || 0 });
+      var start = at_(d.ymd, h), o = occ[start.getTime()] || { n: 0, blocked: false };
+      slots.push({ start: start.getTime(), time: f_(start, "h:mm"), ap: f_(start, "a").toLowerCase(), n: o.n, full: o.blocked || o.n >= S.capacity });
     }
     var a = at_(d.ymd, w[0]), z = at_(d.ymd, w[1]);
     var range = (f_(a, "a") === f_(z, "a") ? f_(a, w[0] % 1 ? "h:mm" : "h") : f_(a, w[0] % 1 ? "h:mm a" : "h a").toLowerCase()) +
@@ -177,17 +221,16 @@ function slotsData_() {
 /* ---------- Web app entry points ---------- */
 
 function doGet(e) {
-  var a = (e && e.parameter.action) || "slots";
+  var q = (e && e.parameter) || {}, a = q.action || "slots";
   try {
     settings_();
     if (a === "slots") return json_(slotsData_());
-    if (a === "cancel") return cancelPage_(e.parameter);
-    if (a === "packet") return packetPage_(e.parameter);
-    if (a === "ics") return icsFile_(e.parameter);
+    if (a === "cancel") return json_(cancel_(q));
+    if (a === "packet") return json_(packetFromEmail_(q));
+    if (a === "ics") return json_(ics_(q));
   } catch (err) {
     console.error(err);
-    if (a === "slots") return json_({ ok: false, error: "server" });
-    return page_("Something went wrong", "<p>Please text " + HOUSE.phone + ".</p>");
+    return json_({ ok: false, error: "server" });
   }
   return json_({ ok: false, error: "unknown" });
 }
@@ -201,8 +244,7 @@ function doPost(e) {
     if (body.action === "packet") {
       var email = String(body.email || "").trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: "invalid" });
-      if (limited_("p:" + email.toLowerCase(), 3)) return json_({ ok: true });
-      packetRequest_(email, "Website", "");
+      if (!limited_("p:" + email.toLowerCase(), 3)) packetRequest_(email, "Website", "");
       return json_({ ok: true });
     }
   } catch (err) {
@@ -245,7 +287,7 @@ function book_(b) {
     if (!slot) return { ok: false, error: "gone" };
     var booked = day.slots.some(function (s) { return s.n > 0; });
     if (slot.start - now < (booked ? data.shortLeadHours : data.leadHours) * 36e5) return { ok: false, error: "gone" };
-    if (slot.n >= data.capacity) return { ok: false, error: "full" };
+    if (slot.full) return { ok: false, error: "full" };
     if (v.role === "own" && now >= day.deadline) return { ok: false, error: "deadline" };
 
     var start = new Date(v.start), end = new Date(v.start + HOUSE.minutes * 60000);
@@ -266,18 +308,22 @@ function book_(b) {
       description: [v.email, v.phone, ROLES[v.role], v.agentPhone && "Agent: " + v.agentPhone, v.brokerage, v.license && "TREC " + v.license].filter(Boolean).join("\n")
     });
 
-    sheet_(TAB.showings).appendRow([new Date(), "Requested", start, v.name, v.email, v.phone, ROLES[v.role], v.agentName, v.agentPhone,
-      v.brokerage, v.license, v.role === "own" ? (v.proofHow === "upload" ? "Uploaded" : "Will email") : "", fileUrl, "", id, token, ev.getId()]);
+    addRecord_(sheet_(TAB.showings), {
+      "Requested at": new Date(), "Status": "Requested", "Showing": start, "Code sent": false, "Name": v.name, "Email": v.email, "Phone": v.phone,
+      "Role": ROLES[v.role], "Agent name": v.agentName, "Agent phone": v.agentPhone, "Brokerage": v.brokerage, "TREC license": v.license,
+      "Pre-approval": v.role === "own" ? (v.proofHow === "upload" ? "Uploaded" : "Will email") : "", "File": fileUrl,
+      "ID": id, "Token": token, "Event ID": ev.getId()
+    });
     SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();
   }
 
-  var base = scriptUrl_() + "?id=" + id + "&t=" + token;
+  var link = HOUSE.site + "?id=" + id + "&t=" + token + "&do=";
   var msg = buildConfirmation({
     id: id, role: v.role, name: v.name, email: v.email, phone: v.phone, agentName: v.agentName, agentPhone: v.agentPhone,
     brokerage: v.brokerage, license: v.license, proofHow: v.proofHow, start: start,
-    cancelUrl: base + "&action=cancel", icsUrl: base + "&action=ics", packetUrl: base + "&action=packet"
+    cancelUrl: link + "cancel", icsUrl: link + "calendar", packetUrl: link + "packet"
   });
   MailApp.sendEmail({
     to: v.email, subject: msg.subject, body: msg.text, htmlBody: msg.html, name: "5520 Toscana",
@@ -298,92 +344,55 @@ function notifyOwner_(subject, lines) {
   MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: subject, body: lines.filter(Boolean).join("\n"), name: "5520 Toscana site" });
 }
 
-/** Finds a booking row by id and token. Returns { row, values } or null. */
+/** The booking matching an id and token from an email link, or null. */
 function findBooking_(id, token) {
-  var sh = sheet_(TAB.showings), n = sh.getLastRow() - 1;
-  if (n < 1 || !id || !token) return null;
-  var vals = sh.getRange(2, 1, n, SHOW_COLS.length).getValues();
-  for (var i = 0; i < vals.length; i++) {
-    if (String(vals[i][SHOW_COLS.indexOf("ID")]) === String(id) && String(vals[i][SHOW_COLS.indexOf("Token")]) === String(token)) return { row: i + 2, values: vals[i] };
-  }
-  return null;
+  if (!id || !token) return null;
+  return records_(sheet_(TAB.showings)).filter(function (r) { return String(r["ID"]) === String(id) && String(r["Token"]) === String(token); })[0] || null;
 }
-function col_(rec, name) { return rec.values[SHOW_COLS.indexOf(name)]; }
 
-/* ---------- Cancel, packet and calendar links from the confirmation email ---------- */
+/* ---------- Links from the confirmation email (opened on the website, which calls these) ---------- */
 
-function cancelPage_(q) {
+function cancel_(q) {
   var rec = findBooking_(q.id, q.t);
-  if (!rec) return page_("Link not found", "<p>This link doesn't match a showing. Text " + HOUSE.phone + " for help.</p>");
-  var start = col_(rec, "Showing"), when = f_(start, "EEEE, MMMM d") + " at " + timeText_(start);
-  var again = '<p><a class="btn solid" href="' + HOUSE.site + '#visit" target="_top">Request a new time</a></p>';
-  if (col_(rec, "Status") === "Canceled") return page_("Already canceled", "<p>The showing on " + when + " is canceled.</p>" + again);
-  if (q.confirm !== "1") {
-    return page_("Cancel this showing?",
-      "<p><strong>" + when + "</strong><br>" + esc(HOUSE.address) + "</p>" +
-      '<form method="get" action="' + scriptUrl_() + '" target="_top">' +
-      '<input type="hidden" name="action" value="cancel"><input type="hidden" name="id" value="' + esc(q.id) + '"><input type="hidden" name="t" value="' + esc(q.t) + '"><input type="hidden" name="confirm" value="1">' +
-      '<button class="btn" type="submit">Cancel this showing</button></form>' +
-      '<p class="soft">To reschedule, cancel first. A link to request a new time appears after canceling.</p>');
-  }
+  if (!rec || !(rec["Showing"] instanceof Date)) return { ok: false, error: "notfound" };
+  var start = rec["Showing"], when = f_(start, "EEEE, MMMM d") + " at " + timeText_(start);
+  if (String(rec["Status"]) === "Canceled") return { ok: true, state: "already", when: when };
+  if (q.confirm !== "1") return { ok: true, state: "ask", when: when, address: HOUSE.address };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var sh = sheet_(TAB.showings);
-    sh.getRange(rec.row, SHOW_COLS.indexOf("Status") + 1).setValue("Canceled");
-    var notes = col_(rec, "Notes");
-    sh.getRange(rec.row, SHOW_COLS.indexOf("Notes") + 1).setValue((notes ? notes + " " : "") + "Canceled by visitor " + f_(new Date(), "MMM d h:mm a") + ".");
-    try { var ev = CalendarApp.getDefaultCalendar().getEventById(col_(rec, "Event ID")); if (ev) ev.setTitle("Canceled: " + ev.getTitle().replace(/^Canceled: /, "")); } catch (err) { console.error(err); }
+    setField_(sh, rec._row, "Status", "Canceled");
+    setField_(sh, rec._row, "Notes", (rec["Notes"] ? rec["Notes"] + " " : "") + "Canceled by visitor " + f_(new Date(), "MMM d h:mm a") + ".");
+    try { var ev = CalendarApp.getDefaultCalendar().getEventById(rec["Event ID"]); if (ev) ev.setTitle("Canceled: " + ev.getTitle().replace(/^Canceled: /, "")); } catch (err) { console.error(err); }
   } finally { lock.releaseLock(); }
-  notifyOwner_("Canceled: " + f_(start, "EEE MMM d") + " at " + timeText_(start) + ", " + col_(rec, "Name"),
-    ["Canceled by the visitor.", "Showing: " + when, "Name: " + col_(rec, "Name"), "Email: " + col_(rec, "Email"), "Phone: " + col_(rec, "Phone")]);
-  return page_("Your showing is canceled.", "<p>The showing on " + when + " is canceled.</p>" + again);
+  notifyOwner_("Canceled: " + f_(start, "EEE MMM d") + " at " + timeText_(start) + ", " + rec["Name"],
+    ["Canceled by the visitor.", "Showing: " + when, "Name: " + rec["Name"], "Email: " + rec["Email"], "Phone: " + rec["Phone"],
+      rec["Door code"] && "Door code to remove: " + rec["Door code"]]);
+  return { ok: true, state: "canceled", when: when };
 }
 
-function packetPage_(q) {
+function packetFromEmail_(q) {
   var rec = findBooking_(q.id, q.t);
-  if (!rec) return page_("Link not found", "<p>This link doesn't match a request. You can ask for the packet on the website.</p>" +
-    '<p><a class="btn" href="' + HOUSE.site + '#packet" target="_top">Go to the website</a></p>');
-  var email = col_(rec, "Email");
-  if (q.confirm !== "1") {
-    return page_("Send the buyer information packet?",
-      "<p>It will go to <strong>" + esc(email) + "</strong>.</p>" +
-      '<form method="get" action="' + scriptUrl_() + '" target="_top">' +
-      '<input type="hidden" name="action" value="packet"><input type="hidden" name="id" value="' + esc(q.id) + '"><input type="hidden" name="t" value="' + esc(q.t) + '"><input type="hidden" name="confirm" value="1">' +
-      '<button class="btn solid" type="submit">Send the packet</button></form>');
-  }
-  if (!limited_("p:" + String(email).toLowerCase(), 3)) packetRequest_(email, "Confirmation email", q.id);
-  return page_("Request received.", "<p>The buyer information packet is on its way to " + esc(email) + ".</p>");
+  if (!rec) return { ok: false, error: "notfound" };
+  var email = String(rec["Email"]);
+  if (!limited_("p:" + email.toLowerCase(), 3)) packetRequest_(email, "Confirmation email", q.id);
+  return { ok: true, email: email };
 }
 
 function packetRequest_(email, from, bookingId) {
   var S = settings_();
-  sheet_(TAB.packets).appendRow([new Date(), email, from, S.packet ? "Sent" : "Needs sending", bookingId || ""]);
+  addRecord_(sheet_(TAB.packets), { "Requested at": new Date(), "Email": email, "From": from, "Replied": false,
+    "Status": S.packet ? "Sent automatically" : "Needs sending", "Booking ID": bookingId || "" });
   if (S.packet) {
     var m = buildPacketEmail(S.packet);
     MailApp.sendEmail({ to: email, subject: m.subject, body: m.text, htmlBody: m.html, name: "5520 Toscana" });
-  } else {
-    notifyOwner_("Packet request: " + email, ["A buyer information packet was requested by " + email + " (" + from + ").",
-      "Add the packet link in the Settings tab to send these automatically. Until then, reply with the packet by hand."]);
   }
+  notifyOwner_("Packet request: " + email, ["A buyer information packet was requested by " + email + " (" + from + ").",
+    S.packet ? "It was sent automatically." : "Reply with the packet, then tick Replied in the Packet requests tab."]);
 }
 
-function icsFile_(q) {
+function ics_(q) {
   var rec = findBooking_(q.id, q.t);
-  if (!rec) return ContentService.createTextOutput("Not found");
-  return ContentService.createTextOutput(buildIcs({ id: q.id, start: col_(rec, "Showing") }))
-    .setMimeType(ContentService.MimeType.ICAL).downloadAsFile("5520-toscana-showing.ics");
-}
-
-/** A small page in the site's style for the cancel and packet links. */
-function page_(title, body) {
-  var html = '<!doctype html><html><head><meta charset="utf-8">' +
-    '<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">' +
-    '<style>body{margin:0;background:#fff;color:#17251D;font:16px/1.55 "Instrument Sans","Helvetica Neue",Arial,sans-serif}' +
-    'main{max-width:520px;margin:0 auto;padding:48px 20px}h1{font:400 30px/1.2 "Young Serif",Georgia,serif;margin:0 0 16px}' +
-    '.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.top a{font:400 20px "Young Serif",Georgia,serif;color:#1D3A2B;text-decoration:none}' +
-    '.btn{display:inline-block;margin-top:8px;padding:12px 22px;border-radius:999px;border:1.5px solid #1D3A2B;background:#fff;color:#1D3A2B;font:600 15px "Instrument Sans",Arial,sans-serif;text-decoration:none;cursor:pointer}' +
-    '.btn.solid{background:#1D3A2B;color:#fff}.soft{color:#5B6A60;font-size:14px;margin-top:20px}</style></head><body><main>' +
-    '<div class="top"><a href="' + HOUSE.site + '" target="_top">5520 Toscana</a><img src="' + HOUSE.logo + '" width="80" height="60" alt=""></div>' +
-    "<h1>" + esc(title) + "</h1>" + body + "</main></body></html>";
-  return HtmlService.createHtmlOutput(html).setTitle(title).addMetaTag("viewport", "width=device-width, initial-scale=1");
+  if (!rec || !(rec["Showing"] instanceof Date)) return { ok: false, error: "notfound" };
+  return { ok: true, ics: buildIcs({ id: q.id, start: rec["Showing"] }) };
 }
