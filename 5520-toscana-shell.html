@@ -819,6 +819,7 @@ html.lb-open { overflow: hidden; }
     <div class="wrap head">
       <p class="label">Visit</p>
       <h2>Come see it in person.</h2>
+      <p class="lede">Sold directly by the owner. The home is owner-occupied, so showings are by appointment only.</p>
     </div>
     <div class="wrap">
       <form class="form" id="form" novalidate>
@@ -1601,6 +1602,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
           return '<p class="q">'+(state.agent&&s[2]?s[2]:s[1])+'</p><div class="opts">'+s[3].map(function(a){
             return '<button type="button" class="opt" data-q="'+s[0]+'" data-a="'+a[0]+'" aria-pressed="'+(state.answers[s[0]]===a[0])+'">'+a[1]+'</button>'; }).join("")+'</div>';
         }).join("");
+        h+='<p class="note" id="fbErr" hidden style="margin-top:12px">That answer didn\'t save. Tap it again in a moment.</p>';
         h+=state.commented?'<p class="note" style="margin-top:20px">Your note was sent. Reply to the email anytime to add more.</p>'
           :'<label class="c" for="fbNote">Anything else? (optional)</label><textarea id="fbNote" maxlength="2000"></textarea><div class="row"><button class="send dark" type="button" id="fbSend">Send</button></div>';
         show("Thanks"+(state.name?", "+state.name:"")+".",h);
@@ -1608,9 +1610,20 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
       function save(qk,ak){
         return call("&q="+encodeURIComponent(qk)+"&a="+encodeURIComponent(ak)).then(function(out){ if(!out.ok) return trouble(out); state=out; render(); });
       }
+      /* Later taps show at once and are sent in the background, one after another, so the last choice is the one saved. */
+      var queue=Promise.resolve();
+      function saveQuietly(qk,ak){
+        queue=queue.then(function(){ return call("&q="+encodeURIComponent(qk)+"&a="+encodeURIComponent(ak)); })
+          .then(function(out){ if(out&&!out.ok) trouble(out); })
+          .catch(function(){ var n=document.getElementById("fbErr"); if(n) n.hidden=false; });
+      }
       body.addEventListener("click",function(e){
         var o=e.target.closest(".opt");
-        if(o){ body.querySelectorAll(".opt").forEach(function(b){ b.disabled=true; }); save(o.dataset.q,o.dataset.a).catch(function(){ trouble(); }); return; }
+        if(o){
+          state.answers[o.dataset.q]=o.dataset.a;
+          body.querySelectorAll('.opt[data-q="'+o.dataset.q+'"]').forEach(function(b){ b.setAttribute("aria-pressed",String(b===o)); });
+          saveQuietly(o.dataset.q,o.dataset.a); return;
+        }
         if(e.target.id!=="fbSend") return;
         var txt=document.getElementById("fbNote").value.trim(), btn=e.target;
         if(!txt) return;

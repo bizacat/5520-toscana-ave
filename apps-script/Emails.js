@@ -116,7 +116,7 @@ function access(b) {
   }
   if (b.role === "buyer-agent") {
     return { tone: "blue", title: "Access",
-      html: "<p>The door code will be texted to your agent, " + esc(b.agentName) + ", at " + esc(b.agentPhone || "the phone number provided") + " once the time is confirmed. Please attend the showing together.</p>" };
+      html: "<p>The door code will be texted to your agent, " + esc(b.agentName) + ", at " + esc(b.agentPhone || "the phone number provided") + " once the time is confirmed. Attending together is recommended. If your agent can't make it, just reply to this email.</p>" };
   }
   var idCard = { head: "Bring a photo ID.", body: "It is checked before entry, and the name has to match this request." };
   if (b.proofHow === "upload") {
@@ -345,7 +345,7 @@ function buildFollowUp(b) {
     '<td align="right" width="96" style="vertical-align:bottom;padding-left:16px;"><img src="' + esc(HOUSE.logo) + '" width="80" height="60" alt="" style="display:block;border:0;"></td>' +
   '</tr></table></td></tr>' +
   '<tr><td style="padding:12px 0 18px;font-size:15px;">' +
-    '<p style="margin:0;">' + (first ? "Hi " + esc(first) + ", t" : "T") + 'wo quick questions about the showing on ' + esc(w.day) + '. Tap an answer and it\'s saved right away.</p>' +
+    '<p style="margin:0;">' + (first ? "Hi " + esc(first) + ", t" : "T") + 'wo quick questions about the showing on <strong>' + esc(w.day) + '</strong>.</p>' +
   '</td></tr>' +
   '<tr><td style="padding:0 0 20px;">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + COLOR.forsythia + ';border-radius:10px;"><tr><td style="padding:20px 22px 12px;">' +
@@ -374,7 +374,7 @@ function buildFollowUp(b) {
   var text = [
     "Thanks for visiting 5520 Toscana.",
     "",
-    "Two quick questions about the showing on " + w.day + ". Open a link to answer:",
+    "Two quick questions about the showing on " + w.day + ":",
     ""
   ].concat(qs.map(function (q) { return q.ask + "\n" + q.links.map(function (l) { return "- " + l.text + ": " + l.href; }).join("\n") + "\n"; }), [
     "Anything else on your mind? Just reply to this email.",
