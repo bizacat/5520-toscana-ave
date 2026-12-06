@@ -497,25 +497,42 @@ function ics_(q) {
 /** 10 a.m. the day after the showing. */
 function followUpAt_(start) { return at_(addDays_(f_(start, "yyyy-MM-dd"), 1).ymd, FOLLOW_UP_HOUR); }
 
-/** Runs every hour. Sends each due follow-up once, and stamps "Follow-up sent". Can also be run by hand from the editor. */
+/** Why a Showings row would not get a follow-up right now, or "" when it is ready to send. */
+function followUpSkip_(r, now) {
+  var status = String(r["Status"]).trim();
+  if (FOLLOW_UP_STATUSES.indexOf(status) < 0) return "Status is \"" + status + "\", not Code sent or Done";
+  if (!r._start) return "Date or Time is missing or not readable";
+  if (r["Follow-up sent"]) return "already sent " + (r["Follow-up sent"] instanceof Date ? f_(r["Follow-up sent"], "EEE MMM d, h:mm a") : r["Follow-up sent"]) + " (clear Follow-up sent to send again)";
+  var due = followUpAt_(r._start);
+  if (now < due.getTime()) return "not due until " + f_(due, "EEE MMM d, h:mm a");
+  if (now - due.getTime() > 3 * 864e5) return "showing was more than 3 days ago (follow-ups only go out within 3 days of " + f_(due, "EEE MMM d, h:mm a") + ")";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(r["Email"]).trim())) return "Email doesn't look valid";
+  if (!r["ID"] || !r["Token"]) return "ID or Token is empty, so the answer links wouldn't work";
+  return "";
+}
+
+/** Runs every hour. Sends each due follow-up once, and stamps "Follow-up sent".
+ *  Run it by hand from the editor to send now; the execution log lists every row and why it was or wasn't sent. */
 function sendFollowUps() {
   var S = settings_();
-  if (!S.followUp) return;
+  if (!S.followUp) { console.log("Follow-up emails are Off in Settings."); return; }
   var lock = LockService.getScriptLock();
-  if (!lock.tryLock(10000)) return;
+  if (!lock.tryLock(10000)) { console.log("Another run is in progress. Try again in a minute."); return; }
   try {
-    var sh = sheet_(TAB.showings), now = Date.now();
+    var sh = sheet_(TAB.showings), now = Date.now(), quota = MailApp.getRemainingDailyQuota();
+    console.log("Emails left today: " + quota);
     records_(sh).forEach(function (r) {
-      if (FOLLOW_UP_STATUSES.indexOf(String(r["Status"]).trim()) < 0 || !r._start || r["Follow-up sent"]) return;
-      var due = followUpAt_(r._start).getTime();
-      if (now < due || now - due > 3 * 864e5) return;   // too early, or too old to be worth sending
-      var email = String(r["Email"]).trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || MailApp.getRemainingDailyQuota() < 5) return;
+      if ((!r["Name"] && !r["Status"]) || String(r["Status"]).trim() === "Blocked") return;
+      var who = "Row " + r._row + " (" + (r["Name"] || "no name") + ")";
+      var skip = followUpSkip_(r, now) || (quota < 5 ? "daily email limit almost used up" : "");
+      if (skip) { console.log(who + ": skipped, " + skip + "."); return; }
       var link = HOUSE.site + "?id=" + r["ID"] + "&t=" + r["Token"] + "&do=";
       var m = buildFollowUp({ role: r["Role"] === ROLES.agent ? "agent" : "", name: r["Name"], start: r._start,
         feedbackUrl: link + "feedback", packetUrl: link + "packet" });
-      MailApp.sendEmail({ to: email, subject: m.subject, body: m.text, htmlBody: m.html, name: "5520 Toscana" });
+      MailApp.sendEmail({ to: String(r["Email"]).trim(), subject: m.subject, body: m.text, htmlBody: m.html, name: "5520 Toscana" });
       setField_(sh, r._row, "Follow-up sent", new Date());
+      quota--;
+      console.log(who + ": sent to " + r["Email"] + ".");
     });
   } finally { lock.releaseLock(); }
 }
