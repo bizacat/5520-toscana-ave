@@ -118,6 +118,9 @@ main { padding-right: var(--rail); overflow-x: clip; }
 .ph { position: relative; margin: 0; overflow: hidden; background: color-mix(in srgb, var(--on) 9%, var(--now)); max-width: 100%; }
 .shot { position: absolute; left: 0; width: 100%; top: -9%; height: 118%; object-fit: cover; background: linear-gradient(180deg, color-mix(in srgb, var(--on) 5%, transparent), color-mix(in srgb, var(--on) 17%, transparent)); will-change: transform; }
 .ph.still .shot { top: 0; height: 100%; }
+/* The hero photo never runs taller than the screen leaves room for, so it shows whole above the fold. */
+.stage .ph.still { aspect-ratio: auto; height: min(calc((100vw - var(--rail)) * 2 / 3), max(340px, calc(100vh - 290px))); height: min(calc((100vw - var(--rail)) * 2 / 3), max(340px, calc(100svh - 290px))); }
+.stage .ph.still .shot { object-position: 50% 62%; }
 .pos-curb { object-position: 22% 60%; }
 @media (max-width: 760px) {
   .pos-curb { object-position: 40% 60%; }
@@ -142,10 +145,10 @@ main { padding-right: var(--rail); overflow-x: clip; }
 .float { position: absolute; z-index: 3; pointer-events: none; will-change: transform; }
 
 /* Hero */
-.hero-type { padding-top: clamp(40px, 7vw, 110px); padding-bottom: clamp(36px, 5vw, 72px); display: grid; gap: 22px; }
+.hero-type { padding-top: clamp(20px, 3.2vw, 52px); padding-bottom: clamp(18px, 2.4vw, 36px); display: grid; gap: 14px; }
 /* The address scales with the space it has, so it always sits on one line. */
 .hero-type { container-type: inline-size; }
-.hero-type h1 { white-space: nowrap; font-size: 9vw; font-size: min(11cqi, 12.5rem); }
+.hero-type h1 { white-space: nowrap; font-size: 7.5vw; font-size: min(9.2cqi, 10rem); }
 .status-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .status-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-width: 0; }
 .badge { justify-self: start; display: inline-block; padding: 7px 16px 6px; border-radius: 999px; background: #2F7C89; color: #FFFFFF; font-size: .85rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
@@ -169,7 +172,7 @@ main { padding-right: var(--rail); overflow-x: clip; }
 .glance dd { margin: 0; font-family: var(--display); font-size: clamp(1.35rem, 2.3vw, 2.3rem); line-height: 1.12; }
 @media (max-width: 700px) { .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.more { display: inline-block; background: var(--on); color: var(--now); padding: 16px 32px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+.more { display: inline-block; background: var(--ink); color: #FFFFFF; padding: 16px 32px; border-radius: 999px; font-weight: 600; text-decoration: none; }
 .reach { margin: 0; display: flex; flex-wrap: wrap; gap: 16px clamp(32px, 5vw, 72px); }
 .reach dt { font-size: .9rem; opacity: .75; }
 .reach dd { margin: 0; font-family: var(--display); font-size: clamp(1.25rem, 2.2vw, 2rem); overflow-wrap: anywhere; user-select: text; }
@@ -283,7 +286,38 @@ html.lb-open { overflow: hidden; }
 .form select option { color: var(--ink); }
 .form .full { grid-column: 1 / -1; }
 .send { justify-self: start; font: 600 1.1rem var(--body); background: var(--forsythia); color: var(--ink); border: 0; padding: 16px 32px; cursor: pointer; border-radius: 999px; }
-.place { margin-top: -8px; }
+.slots { border: 0; margin: 18px 0 8px; padding: 0; min-width: 0; display: grid; gap: 14px; }
+.slots legend { padding: 0; font-family: var(--display); font-size: clamp(1.4rem, 2.2vw, 1.9rem); line-height: 1.2; }
+.slots-sub { margin: -6px 0 4px; }
+.day-nav { display: flex; align-items: center; gap: 12px; max-width: 26em; }
+.day-arrow { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent); background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center; }
+.day-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.day-arrow:hover:not(:disabled) { border-color: currentColor; }
+.day-arrow:disabled { opacity: .3; cursor: default; }
+.day-label { flex: 1; text-align: center; display: grid; gap: 2px; }
+.day-label b { font: 400 clamp(1.2rem, 1.8vw, 1.45rem) var(--display); }
+.day-label span { font-size: .85rem; opacity: .75; }
+.day-body { max-width: 26em; display: grid; gap: 12px; }
+.day-body .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 420px) { .day-body .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.day-stop { margin: 0; padding: 14px 16px; border-left: 3px solid var(--forsythia); background: color-mix(in srgb, currentColor 7%, transparent); font-size: .95rem; line-height: 1.45; }
+.day-stop button { font: 600 .95rem var(--body); color: inherit; background: none; border: 0; padding: 0; margin-top: 6px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; display: block; }
+.agent-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 22px; }
+.agent-fields[hidden] { display: none; }
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.chip { font: 500 .95rem var(--body); color: inherit; background: transparent; border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 6px; padding: 8px 10px; cursor: pointer; display: grid; gap: 4px; text-align: left; font-variant-numeric: tabular-nums; }
+.chip:hover:not(:disabled) { border-color: currentColor; }
+.chip:focus-visible { outline: 2px solid var(--forsythia); outline-offset: 2px; }
+.chip .dots { display: flex; gap: 4px; align-items: center; font-size: .75rem; opacity: .85; }
+.chip .dots i { width: 7px; height: 7px; border-radius: 50%; border: 1.25px solid currentColor; }
+.chip .dots i.on { background: currentColor; }
+.chip[aria-pressed="true"] { background: var(--forsythia); border-color: var(--forsythia); color: var(--ink); }
+.chip:disabled { cursor: not-allowed; opacity: .4; }
+.chip:disabled .t { text-decoration: line-through; }
+.role-note { font-size: .85rem; font-weight: 400; opacity: .8; }
+.role-note:empty { display: none; }
+.role-note.stop { margin-top: 6px; padding: 14px 16px; border-left: 3px solid var(--forsythia); background: color-mix(in srgb, currentColor 7%, transparent); font-size: .95rem; opacity: 1; line-height: 1.45; }
+.place { margin-top: -4px; }
 .care-block { display: grid; gap: clamp(20px, 2.6vw, 36px); }
 .care-block > h2 { font-size: clamp(2.2rem, 5vw, 5rem); }
 .care-year { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; }
@@ -745,19 +779,36 @@ html.lb-open { overflow: hidden; }
     <div class="wrap head">
       <p class="label">Visit</p>
       <h2>Come see it in person.</h2>
-      <p class="lede">Showings are by appointment. Text or email works best for questions, showings and offers.</p>
       <dl class="reach">
         <div><dt>Text</dt><dd>(512) 920-0588</dd></div>
         <div><dt>Email</dt><dd>5520ToscanaAvenue@gmail.com</dd></div>
       </dl>
     </div>
     <div class="wrap">
-      <form class="form" id="form">
-        <label for="f-name">Your name<input id="f-name" name="name" autocomplete="off" required></label>
+      <form class="form" id="form" novalidate>
+        <label for="f-name">Your name<input id="f-name" name="name" autocomplete="name" required></label>
         <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
         <label for="f-phone">Phone<input id="f-phone" name="phone" type="tel" autocomplete="tel" required></label>
-        <label for="f-role" class="full">Which describes you?<select id="f-role" name="role"><option>Working with an agent</option><option>I am an agent</option><option>Buying on my own and ready, with pre-approval or proof of funds</option><option>Just looking for now</option></select></label>
-        <button class="send" type="submit">Request a showing</button>
+        <label for="f-role" class="full">Which describes you?<select id="f-role" name="role" required><option value="" selected disabled>Choose one</option><option value="buyer-agent">Buying with an agent</option><option value="agent">I am an agent</option><option value="own">Buying on my own, with pre-approval or proof of funds</option><option value="looking">Just looking for now</option></select><span class="role-note" id="roleNote"></span></label>
+        <div class="full agent-fields" id="agentFields" hidden>
+          <label for="a-name" data-for="buyer-agent">Agent's name<input id="a-name" name="agentName" autocomplete="off"></label>
+          <label for="a-broker">Brokerage<input id="a-broker" name="brokerage" autocomplete="organization"></label>
+          <label for="a-phone" data-for="buyer-agent">Agent's phone<input id="a-phone" name="agentPhone" type="tel" autocomplete="off"></label>
+          <label for="a-lic" data-for="agent">TREC license number<input id="a-lic" name="license" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <fieldset class="full slots" id="slots" hidden>
+          <legend>Pick a showing time</legend>
+          <p class="fine slots-sub">Each half hour fits up to three groups, so you may overlap with other buyers.</p>
+          <div class="day-nav">
+            <button type="button" class="day-arrow" id="dayPrev" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="day-label" id="dayLabel" aria-live="polite"></div>
+            <button type="button" class="day-arrow" id="dayNext" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="day-body" id="dayBody"></div>
+          <input type="hidden" name="slot" id="f-slot">
+          <p class="fine">None of these work? Text (512) 920-0588 and I'll find another time.</p>
+        </fieldset>
+        <button class="send" type="submit" id="sendBtn">Request a showing</button>
         <p class="fine full" id="formNote" role="status">This form is a preview and does not send anything yet.</p>
       </form>
     </div>
@@ -1169,7 +1220,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function closeDeck(){ if(lb.close) lb.close(); else { lb.removeAttribute("open"); document.documentElement.classList.remove("lb-open"); } }
   lb.addEventListener("close",function(){ document.documentElement.classList.remove("lb-open"); });
   deck.forEach(function(img,i){
-    var fig=img.closest("figure"); fig.classList.add("zoomable"); fig.tabIndex=0; fig.setAttribute("role","button"); fig.setAttribute("aria-label","Open slideshow cur photo "+(i+1)+" of "+deck.length+": "+img.alt);
+    var fig=img.closest("figure"); fig.classList.add("zoomable"); fig.tabIndex=0; fig.setAttribute("role","button"); fig.setAttribute("aria-label","Open slideshow at photo "+(i+1)+" of "+deck.length+": "+img.alt);
     fig.addEventListener("click",function(){ openDeck(i); });
     fig.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openDeck(i); } });
   });
@@ -1192,7 +1243,88 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   addEventListener("keydown",function(e){ if(e.key==="Escape"&&!mnav.hidden){ setMenu(false); menuBtn.focus(); } });
 
   document.getElementById("packetForm").addEventListener("submit",function(e){ e.preventDefault(); document.getElementById("packetNote").textContent="Preview only. Nothing was sent. Connect a form service before launch."; });
-  document.getElementById("form").addEventListener("submit",function(e){ e.preventDefault(); document.getElementById("formNote").textContent="Preview only. Nothing was sent. Connect a form service before launch."; });
+  /* Showing slots. The weekly schedule and booking counts are sample data for now;
+     later they come from the Showing slots tab of the Google Sheet. Add ?now=2026-12-11T15:00 to the URL to preview another moment. */
+  var form=document.getElementById("form"), slotsBox=document.getElementById("slots"), dayLabel=document.getElementById("dayLabel"), dayBody=document.getElementById("dayBody");
+  var dayPrev=document.getElementById("dayPrev"), dayNext=document.getElementById("dayNext"), slotInput=document.getElementById("f-slot");
+  var roleSel=document.getElementById("f-role"), roleNote=document.getElementById("roleNote"), agentFields=document.getElementById("agentFields"), sendBtn=document.getElementById("sendBtn"), formNote=document.getElementById("formNote");
+  var nowParam=new URLSearchParams(location.search).get("now"), NOW=nowParam?new Date(nowParam):new Date();
+  var SCHEDULE={4:[17,19],6:[10,13],0:[13,16]}, CAP=3, LEAD_HOURS=2, DAYS_AHEAD=7;
+  var DOW=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function hm(h){ var hr=Math.floor(h), m=h%1?"30":"00", ap=hr<12?"am":"pm"; hr=hr%12||12; return {t:hr+":"+m, ap:ap, short:hr+(m==="00"?"":":"+m)+" "+ap}; }
+  function dayName(d){ return DOW[d.getDay()]+", "+MON[d.getMonth()]+" "+d.getDate(); }
+  function docsDeadline(d){ var c=new Date(d); c.setDate(c.getDate()-1); while(c.getDay()===0||c.getDay()===6) c.setDate(c.getDate()-1); c.setHours(12,0,0,0); return c; }
+  var days=[], today=new Date(NOW); today.setHours(0,0,0,0);
+  for(var i=0;i<=DAYS_AHEAD;i++){
+    var d=new Date(today); d.setDate(d.getDate()+i); var w=SCHEDULE[d.getDay()]; if(!w) continue;
+    var slots=[];
+    for(var h=w[0]; h<w[1]; h+=.5){
+      var at=new Date(d); at.setHours(Math.floor(h),h%1?30:0,0,0);
+      if(at-NOW < LEAD_HOURS*36e5) continue;
+      var seed=(d.getDate()*7+h*6)%11, n=seed<4?0:seed<7?1:seed<9?2:3;
+      slots.push({h:h, n:n, label:dayName(d)+", "+hm(h).t+" "+hm(h).ap});
+    }
+    if(slots.length) days.push({date:d, range:[w[0],w[1]], slots:slots, offset:i, deadline:docsDeadline(d)});
+  }
+  var cur=0;
+  function role(){ return roleSel.value; }
+  function blocked(day){ return role()==="own" && NOW>=day.deadline; }
+  function firstOpen(from){ for(var k=from||0;k<days.length;k++) if(!blocked(days[k])) return k; return -1; }
+  function renderDay(){
+    if(!days.length){ dayLabel.innerHTML="<b>No times this week</b>"; dayBody.innerHTML=""; dayPrev.disabled=dayNext.disabled=true; return; }
+    var day=days[cur], a=hm(day.range[0]), z=hm(day.range[1]);
+    var total=day.slots.reduce(function(t,s){return t+s.n;},0);
+    var when=day.offset===0?"Today":day.offset===1?"Tomorrow":"";
+    var range=(a.ap===z.ap?a.short.replace(" "+a.ap,""):a.short)+"–"+z.short;
+    dayLabel.innerHTML="<b>"+dayName(day.date)+"</b><span>"+[when,range,total?total+" booked":""].filter(Boolean).join(" · ")+"</span>";
+    dayPrev.disabled=cur===0; dayNext.disabled=cur===days.length-1;
+    if(blocked(day)){
+      var nxt=firstOpen(cur+1), dl=day.deadline;
+      var h='<p class="day-stop">Your pre-approval or proof of funds has to be verified before you can see the home. For '+DOW[day.date.getDay()]+' showings it was due by noon '+(dl.getDay()===day.date.getDay()-1?"the day before":DOW[dl.getDay()])+', so this day is closed to buyers without an agent.';
+      h+= nxt>-1 ? '<button type="button" data-go="'+nxt+'">See '+dayName(days[nxt].date)+'</button>' : ' Text (512) 920-0588 to set up a time once your documents are verified.';
+      dayBody.innerHTML=h+'</p>'; return;
+    }
+    var c='<div class="chips">';
+    day.slots.forEach(function(s){
+      var full=s.n>=CAP, dots=""; for(var k=0;k<CAP;k++) dots+="<i"+(k<s.n?' class="on"':"")+"></i>";
+      c+='<button type="button" class="chip" aria-pressed="'+(slotInput.value===s.label)+'" data-slot="'+s.label+'"'+(full?" disabled":"")+' aria-label="'+s.label+(full?", full":", "+s.n+" of "+CAP+" booked")+'"><span class="t">'+hm(s.h).t+'</span><span class="dots">'+(full?"Full":dots)+"</span></button>";
+    });
+    dayBody.innerHTML=c+"</div>";
+  }
+  function go(k){ cur=Math.max(0,Math.min(days.length-1,k)); renderDay(); }
+  dayPrev.addEventListener("click",function(){ go(cur-1); });
+  dayNext.addEventListener("click",function(){ go(cur+1); });
+  dayBody.addEventListener("click",function(e){
+    var g=e.target.closest("[data-go]"); if(g){ go(+g.dataset.go); return; }
+    var b=e.target.closest(".chip"); if(!b||b.disabled) return;
+    slotInput.value=b.dataset.slot; renderDay();
+  });
+  var NOTES={
+    "buyer-agent":"I'll look up your agent's license with TREC, then text them a door code. Your agent comes to the showing with you.",
+    "agent":"I'll look up your license with TREC, then text you a door code.",
+    "own":"Your time is held until your pre-approval or proof of funds and a photo ID arrive by email and are verified. They're due by noon the business day before, or noon Friday for weekend showings.",
+    "looking":"Showings are for buyers who are ready to make an offer. You can still request the buyer packet above, or text (512) 920-0588 with questions."
+  };
+  function onRole(){
+    var r=role();
+    roleNote.textContent=NOTES[r]||""; roleNote.classList.toggle("stop",r==="looking");
+    agentFields.hidden=!(r==="buyer-agent"||r==="agent");
+    [].forEach.call(agentFields.querySelectorAll("label"),function(l){ var on=!agentFields.hidden&&(!l.dataset.for||l.dataset.for===r); l.hidden=!on; l.querySelector("input").required=on; });
+    slotsBox.hidden=!r||r==="looking"; sendBtn.hidden=r==="looking";
+    var picked=days.filter(function(d){ return d.slots.some(function(s){return s.label===slotInput.value;}); })[0];
+    if(picked&&blocked(picked)) slotInput.value="";
+    if(!picked||blocked(days[cur])){ var f=firstOpen(0); cur=f>-1?f:0; }
+    renderDay(); formNote.textContent="This form is a preview and does not send anything yet.";
+  }
+  roleSel.addEventListener("change",onRole); onRole();
+
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    if(role()==="looking") return;
+    if(!form.reportValidity()) return;
+    if(!slotInput.value){ formNote.textContent="Pick a time above first."; var c=dayBody.querySelector(".chip:not(:disabled)"); if(c) c.focus(); return; }
+    formNote.textContent="Preview only. Nothing was sent. You picked "+slotInput.value+".";
+  });
 })();
 </script>
 
