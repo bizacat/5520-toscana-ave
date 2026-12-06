@@ -307,13 +307,21 @@ var SURVEY = {
 };
 
 /** Offer instructions, shared by the follow-up email. Edit here to change them. */
-var OFFER_STEPS = [
-  "Use the TREC One to Four Family Residential Contract (Resale), with the addendum for property subject to the Agave POA, and the Third Party Financing Addendum if financing.",
-  "Include a pre-approval letter or proof of funds dated within the last 30 days.",
-  "Title is through Rise Title, 1317 W 6th St, Austin, TX 78703.",
-  "An existing survey and T-47 affidavit are available.",
+var OFFER_INTRO = "Texas offers use standard forms from the Texas Real Estate Commission (TREC), free at trec.texas.gov. An offer includes:";
+var OFFER_FORMS = [
+  "The One to Four Family Residential Contract (Resale), the main purchase contract.",
+  "The Addendum for Property Subject to Mandatory Membership in a Property Owners Association, since the home is part of the Agave POA.",
+  "The Third Party Financing Addendum, if a loan is involved.",
+  "A pre-approval letter or proof of funds dated within the last 30 days."
+];
+var OFFER_TERMS = [
+  "Title: Rise Title, 1317 W 6th St, Austin, TX 78703.",
+  "Earnest money of at least 1% of the price is preferred.",
+  "A strong offer includes an option fee of at least $300, with an option period of 7 days or fewer.",
+  "The existing survey can be used, and a T-47 affidavit will be provided.",
   "Buyer's agents: include the requested compensation in the contract.",
-  "Email the offer to " + HOUSE.email + " with the subject \"Offer: " + HOUSE.short + "\". Expect a response within 24 to 48 hours."
+  "Email the offer to " + HOUSE.email + " with the subject \"Offer: " + HOUSE.short + "\".",
+  "Offers are reviewed with an attorney during business hours and get a response within 24 to 48 hours. Offers received after 12 p.m. Friday or on a weekend get a response by the end of the day Monday."
 ];
 
 function answerButton(href, text) {
@@ -329,6 +337,7 @@ function buildFollowUp(b) {
   var w = whenText(b.start), agent = b.role === "agent";
   var subject = "Two quick questions about " + HOUSE.short;
   var first = String(b.name || "").split(" ")[0];
+  var list = function (xs) { return '<ul style="margin:0;padding:0 0 0 20px;">' + xs.map(function (x) { return '<li style="margin:0 0 6px;">' + esc(x) + '</li>'; }).join("") + '</ul>'; };
   var qs = ["compare", "interest"].map(function (k) {
     var q = SURVEY[k], ask = agent && q.askAgent ? q.askAgent : q.ask;
     return { ask: ask, links: q.answers.map(function (a) { return { href: b.feedbackUrl + "&q=" + k + "&a=" + a[0], text: a[1] }; }) };
@@ -363,7 +372,8 @@ function buildFollowUp(b) {
   '</td></tr>' +
   '<tr><td style="padding:24px 0;border-top:1px solid ' + COLOR.line + ';font-size:15px;">' +
     '<h2 style="margin:0 0 8px;font:400 20px/1.3 ' + SERIF + ';">Making an offer</h2>' +
-    '<ul style="margin:0;padding:0 0 0 20px;">' + OFFER_STEPS.map(function (x) { return '<li style="margin:0 0 6px;">' + esc(x) + '</li>'; }).join("") + '</ul>' +
+    '<p style="margin:0 0 8px;">' + esc(OFFER_INTRO) + '</p>' + list(OFFER_FORMS) +
+    '<div style="font:600 15px ' + SANS + ';margin:16px 0 8px;">Terms and next steps</div>' + list(OFFER_TERMS) +
   '</td></tr>' +
   '<tr><td style="padding:24px 0 0;border-top:1px solid ' + COLOR.line + ';font-size:13px;color:' + COLOR.soft + ';">' +
     'Questions? Reply to this email or text ' + HOUSE.phone + '.<br>' +
@@ -382,7 +392,8 @@ function buildFollowUp(b) {
     "Buyer information packet: " + (b.packetUrl || HOUSE.site + "#packet"),
     "",
     "MAKING AN OFFER",
-    OFFER_STEPS.map(function (x) { return "- " + x; }).join("\n"),
+    OFFER_INTRO, OFFER_FORMS.map(function (x) { return "- " + x; }).join("\n"), "",
+    "Terms and next steps:", OFFER_TERMS.map(function (x) { return "- " + x; }).join("\n"),
     "",
     "Questions? Reply to this email or text " + HOUSE.phone + "."
   ]).join("\n");
