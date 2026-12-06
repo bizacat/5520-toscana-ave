@@ -23,4 +23,5 @@ for (const [name, b] of Object.entries(samples)) {
 }
 const fu = buildFollowUp({ role: "own", name: "Jane Doe", start, feedbackUrl: "#?do=feedback", packetUrl: "#packet" });
 fs.writeFileSync(path.join(out, "follow-up.html"), fu.html);
+fs.writeFileSync(path.join(out, "follow-up-agent.html"), buildFollowUp({ role: "agent", name: "Sam Lee", start, feedbackUrl: "#?do=feedback", packetUrl: "#packet" }).html);
 console.log("follow-up: " + fu.subject);

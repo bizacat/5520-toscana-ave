@@ -334,7 +334,9 @@ function answerButton(href, text) {
  * Each answer is a link: one tap saves it on the website, which then offers the other question and a comment box.
  */
 function buildFollowUp(b) {
-  var w = whenText(b.start), agent = b.role === "agent";
+  var w = whenText(b.start), agent = b.role === "agent", own = b.role === "own";
+  // Which forms to use is only spelled out for buyers without an agent; the agent's note only matters to agents.
+  var terms = OFFER_TERMS.filter(function (x) { return own ? !/^Buyer's agents/.test(x) : true; });
   var subject = "Two quick questions about " + HOUSE.short;
   var first = String(b.name || "").split(" ")[0];
   var list = function (xs) { return '<ul style="margin:0;padding:0 0 0 20px;">' + xs.map(function (x) { return '<li style="margin:0 0 6px;">' + esc(x) + '</li>'; }).join("") + '</ul>'; };
@@ -372,8 +374,8 @@ function buildFollowUp(b) {
   '</td></tr>' +
   '<tr><td style="padding:24px 0;border-top:1px solid ' + COLOR.line + ';font-size:15px;">' +
     '<h2 style="margin:0 0 8px;font:400 20px/1.3 ' + SERIF + ';">Making an offer</h2>' +
-    '<p style="margin:0 0 8px;">' + esc(OFFER_INTRO) + '</p>' + list(OFFER_FORMS) +
-    '<div style="font:600 15px ' + SANS + ';margin:16px 0 8px;">Terms and next steps</div>' + list(OFFER_TERMS) +
+    (own ? '<p style="margin:0 0 8px;">' + esc(OFFER_INTRO) + '</p>' + list(OFFER_FORMS) +
+      '<div style="font:600 15px ' + SANS + ';margin:16px 0 8px;">Terms and next steps</div>' : "") + list(terms) +
     '<p style="margin:14px 0 0;">' + esc(OFFER_TIMING) + '</p>' +
   '</td></tr>' +
   '<tr><td style="padding:24px 0 0;border-top:1px solid ' + COLOR.line + ';font-size:13px;color:' + COLOR.soft + ';">' +
@@ -393,8 +395,8 @@ function buildFollowUp(b) {
     "Buyer information packet: " + (b.packetUrl || HOUSE.site + "#packet"),
     "",
     "MAKING AN OFFER",
-    OFFER_INTRO, OFFER_FORMS.map(function (x) { return "- " + x; }).join("\n"), "",
-    "Terms and next steps:", OFFER_TERMS.map(function (x) { return "- " + x; }).join("\n"), "", OFFER_TIMING,
+    own ? OFFER_INTRO + "\n" + OFFER_FORMS.map(function (x) { return "- " + x; }).join("\n") + "\n\nTerms and next steps:" : "",
+    terms.map(function (x) { return "- " + x; }).join("\n"), "", OFFER_TIMING,
     "",
     "Questions? Reply to this email or text " + HOUSE.phone + "."
   ]).join("\n");

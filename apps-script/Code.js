@@ -527,7 +527,7 @@ function sendFollowUps() {
       var skip = followUpSkip_(r, now) || (quota < 5 ? "daily email limit almost used up" : "");
       if (skip) { console.log(who + ": skipped, " + skip + "."); return; }
       var link = HOUSE.site + "?id=" + r["ID"] + "&t=" + r["Token"] + "&do=";
-      var m = buildFollowUp({ role: r["Role"] === ROLES.agent ? "agent" : "", name: r["Name"], start: r._start,
+      var m = buildFollowUp({ role: Object.keys(ROLES).filter(function (k) { return ROLES[k] === r["Role"]; })[0] || "", name: r["Name"], start: r._start,
         feedbackUrl: link + "feedback", packetUrl: link + "packet" });
       MailApp.sendEmail({ to: String(r["Email"]).trim(), subject: m.subject, body: m.text, htmlBody: m.html, name: "5520 Toscana" });
       setField_(sh, r._row, "Follow-up sent", new Date());
