@@ -93,7 +93,7 @@ p { margin: 0; }
 @media (min-width: 1100px) {
   .stem { display: block; position: fixed; z-index: 15; right: 0; top: calc(50% + 30px); transform: translateY(-50%); width: var(--rail); }
   .stem ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; position: relative; }
-  .stem ol::before, .stem ol::after { content: ""; position: absolute; left: 30px; top: 14px; bottom: 14px; width: 1.5px; background: currentColor; opacity: .25; transform-origin: top; }
+  .stem ol::before, .stem ol::after { content: ""; position: absolute; left: 30px; top: 14px; bottom: 2px; width: 1.5px; background: currentColor; opacity: .25; transform-origin: top; }
   .stem ol::after { opacity: 1; transform: scaleY(var(--grown, 0)); }
   .stem li { position: relative; }
   .stem a { position: relative; display: flex; align-items: center; min-height: 28px; padding-left: 52px; font-size: .85rem; font-weight: 500; line-height: 1.2; text-decoration: none; opacity: .78; transition: opacity .2s; }
@@ -294,6 +294,10 @@ html.lb-open { overflow: hidden; }
 .asks details { border-top: 1px solid color-mix(in srgb, var(--on) 18%, transparent); padding-block: 16px; }
 .asks summary { cursor: pointer; font-family: var(--display); font-size: clamp(1.2rem, 1.8vw, 1.6rem); line-height: 1.25; }
 .asks details p { margin-top: 10px; max-width: 38em; }
+.asks details ul { margin: 8px 0 0; padding-left: 1.2em; max-width: 38em; }
+.asks details li { margin-top: 4px; }
+.asks details li::marker { color: color-mix(in srgb, var(--on) 55%, transparent); }
+.asks details p.sub { margin-top: 18px; font-weight: 600; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: clamp(48px, 6vw, 96px); align-items: start; }
 .stack { display: grid; gap: 24px; min-width: 0; }
 
@@ -516,6 +520,7 @@ html.lb-open { overflow: hidden; }
     <li><a href="#nearby"><span>Nearby</span></a></li>
     <li><a href="#details"><span>Details</span></a></li>
     <li><a href="#packet"><span>Buyer info</span></a></li>
+    <li><a href="#faq"><span>FAQ</span></a></li>
     <li><a href="#visit"><span>Visit</span></a></li>
   </ol>
 </nav>
@@ -812,7 +817,7 @@ html.lb-open { overflow: hidden; }
     </div>
   </section>
 
-  <section id="faq" class="band" data-tone="paper">
+  <section id="faq" class="band" data-tone="paper" data-chapter>
     <div class="wrap head">
       <h2>FAQ</h2>
     </div>
@@ -822,8 +827,39 @@ html.lb-open { overflow: hidden; }
         <details><summary>How did you arrive at the price?</summary><p><span class="todo">Recent nearby sales and the appraisal, if you get one</span></p></details>
         <details><summary>How do showings work?</summary><p>The home is owner-occupied, so showings are by appointment. Buyers without an agent are asked for a pre-approval letter or proof of funds, which is deleted after the showing, and a photo ID at the door. It's needed by 12 p.m. on the day of a weekday showing, or by 12 p.m. Friday for a weekend showing.</p></details>
         <details><summary>Do you work with buyer's agents?</summary><p>Yes. I'm open to all written offers. Feel free to include your requested commission in the contract. I evaluate every offer on its net terms.</p></details>
-        <details><summary>How do I make an offer?</summary><p>Texas offers use standard forms from the Texas Real Estate Commission, free at <a href="https://www.trec.texas.gov/forms">trec.texas.gov</a>: the One to Four Family Residential Contract (Resale), the addendum for property in a property owners association (the home is part of the Agave POA), and the Third Party Financing Addendum if you're using a loan. Email it to <a href="mailto:5520ToscanaAvenue@gmail.com">5520ToscanaAvenue@gmail.com</a> with a pre-approval letter or proof of funds dated within the last 30 days. Title is through Rise Title. Offers are reviewed with an attorney during business hours and get a response within 24 to 48 hours. Offers received after 12 p.m. Friday or on a weekend get a response by the end of the day Monday. The buyer information packet has the full offer instructions.</p></details>
-        <details><summary>What stays with the house?</summary><p>The Wyze security system, the rain barrel and the garden care guide.<span class="todo">Add appliances, shades and anything else</span></p></details>
+        <details><summary>How do I make an offer?</summary>
+          <p>Texas offers use standard forms from the Texas Real Estate Commission (TREC), free at <a href="https://www.trec.texas.gov/forms">trec.texas.gov</a>. An offer includes:</p>
+          <ul>
+            <li>The One to Four Family Residential Contract (Resale), the main purchase contract</li>
+            <li>The Addendum for Property Subject to Mandatory Membership in a Property Owners Association, since the home is part of the Agave POA</li>
+            <li>The Third Party Financing Addendum, if a loan is involved</li>
+            <li>A pre-approval letter or proof of funds dated within the last 30 days</li>
+          </ul>
+          <p class="sub">Terms and next steps</p>
+          <ul>
+            <li>Title: Rise Title, 1317 W 6th St, Austin, TX 78703</li>
+            <li>Earnest money of at least 1% of the price is preferred</li>
+            <li>A strong offer includes an option fee of at least $300, with an option period of 7 days or fewer</li>
+            <li>The existing survey can be used, and a T-47 affidavit will be provided</li>
+            <li>Buyer's agents: include the requested compensation in the contract</li>
+            <li>Email the offer to <a href="mailto:5520ToscanaAvenue@gmail.com?subject=Offer%3A%205520%20Toscana%20Ave">5520ToscanaAvenue@gmail.com</a> with the subject "Offer: 5520 Toscana Ave"</li>
+          </ul>
+          <p>Offers are reviewed with an attorney during business hours and get a response within 24 to 48 hours. Offers received after 12 p.m. Friday or on a weekend get a response by the end of the day Monday.</p>
+        </details>
+        <details><summary>What stays with the house?</summary>
+          <ul>
+            <li>All window treatments: curtains and rods, blinds, shades and privacy film</li>
+            <li>The lighted headboard and floating nightstands in the primary bedroom</li>
+            <li>All hardwired light fixtures</li>
+            <li>All major appliances, except the washer and dryer</li>
+            <li>Garage shelving, lighting and the retractable overhead extension cord</li>
+            <li>Wyze exterior cameras, video doorbell and front door lock, reset and transferred to the new owner</li>
+            <li>Sensi smart thermostat, reset and transferred</li>
+            <li>The transferable Alamo Air service plan, including a fall heating check</li>
+            <li>Two rain barrels connected to the gutter downspouts, for watering the native beds</li>
+            <li>The printed garden care guide</li>
+          </ul>
+        </details>
       </div>
       </div>
     </div>

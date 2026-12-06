@@ -320,9 +320,9 @@ var OFFER_TERMS = [
   "A strong offer includes an option fee of at least $300, with an option period of 7 days or fewer.",
   "The existing survey can be used, and a T-47 affidavit will be provided.",
   "Buyer's agents: include the requested compensation in the contract.",
-  "Email the offer to " + HOUSE.email + " with the subject \"Offer: " + HOUSE.short + "\".",
-  "Offers are reviewed with an attorney during business hours and get a response within 24 to 48 hours. Offers received after 12 p.m. Friday or on a weekend get a response by the end of the day Monday."
+  "Email the offer to " + HOUSE.email + " with the subject \"Offer: " + HOUSE.short + "\"."
 ];
+var OFFER_TIMING = "Offers are reviewed with an attorney during business hours and get a response within 24 to 48 hours. Offers received after 12 p.m. Friday or on a weekend get a response by the end of the day Monday.";
 
 function answerButton(href, text) {
   return '<a href="' + esc(href) + '" style="display:inline-block;margin:0 8px 8px 0;padding:10px 16px;border-radius:999px;background:#ffffff;border:1.5px solid ' + COLOR.oak +
@@ -374,6 +374,7 @@ function buildFollowUp(b) {
     '<h2 style="margin:0 0 8px;font:400 20px/1.3 ' + SERIF + ';">Making an offer</h2>' +
     '<p style="margin:0 0 8px;">' + esc(OFFER_INTRO) + '</p>' + list(OFFER_FORMS) +
     '<div style="font:600 15px ' + SANS + ';margin:16px 0 8px;">Terms and next steps</div>' + list(OFFER_TERMS) +
+    '<p style="margin:14px 0 0;">' + esc(OFFER_TIMING) + '</p>' +
   '</td></tr>' +
   '<tr><td style="padding:24px 0 0;border-top:1px solid ' + COLOR.line + ';font-size:13px;color:' + COLOR.soft + ';">' +
     'Questions? Reply to this email or text ' + HOUSE.phone + '.<br>' +
@@ -393,7 +394,7 @@ function buildFollowUp(b) {
     "",
     "MAKING AN OFFER",
     OFFER_INTRO, OFFER_FORMS.map(function (x) { return "- " + x; }).join("\n"), "",
-    "Terms and next steps:", OFFER_TERMS.map(function (x) { return "- " + x; }).join("\n"),
+    "Terms and next steps:", OFFER_TERMS.map(function (x) { return "- " + x; }).join("\n"), "", OFFER_TIMING,
     "",
     "Questions? Reply to this email or text " + HOUSE.phone + "."
   ]).join("\n");
