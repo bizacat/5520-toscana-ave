@@ -45,7 +45,7 @@ class Sheet {
 const sheets = {};
 const ss = { getId: () => "SHEET", getUrl: () => "https://sheet", setSpreadsheetTimeZone() {}, getSheetByName: n => sheets[n] || null,
   insertSheet: n => (sheets[n] = new Sheet(n)), getSheets: () => Object.values(sheets), deleteSheet: s => delete sheets[s.name] };
-const props = {}, cache = {}, mail = [], events = [], files = [];
+const props = {}, cache = {}, mail = [], events = [], files = [], triggers = [];
 const ctx = {
   console, JSON, Math, Date, String, Number, Object, Array, RegExp, Intl, parseInt,
   SpreadsheetApp: { getActiveSpreadsheet: () => ss, openById: () => ss, newDataValidation: () => ({ requireValueInList() { return this; }, requireCheckbox() { this.cb = true; return this; }, setAllowInvalid() { return this; }, build() { return { checkbox: !!this.cb }; } }), flush() {} },
@@ -55,13 +55,14 @@ const ctx = {
     getEventById: id => ({ getTitle: () => events[+id.slice(2) - 1].t, setTitle: t => events[+id.slice(2) - 1].t = t }) }) },
   MailApp: { sendEmail: m => mail.push(m), getRemainingDailyQuota: () => 100 },
   Session: { getEffectiveUser: () => ({ getEmail: () => "owner@example.com" }) },
-  LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+  LockService: { getScriptLock: () => ({ waitLock() {}, tryLock: () => true, releaseLock() {} }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k], put: (k, v) => cache[k] = v }) },
   Utilities: { formatDate, getUuid: () => Math.random().toString(16).slice(2) + "-abcd-ef01", base64Decode: s => Buffer.from(s, "base64"),
     newBlob: (bytes, type, name) => ({ getBytes: () => bytes, type, name }) },
   ContentService: { MimeType: { JSON: "json", ICAL: "ical" }, createTextOutput: t => ({ text: t, setMimeType() { return this; }, downloadAsFile() { return this; } }) },
   HtmlService: { createHtmlOutput: h => ({ html: h, setTitle() { return this; }, addMetaTag() { return this; } }) },
-  ScriptApp: { getService: () => ({ getUrl: () => "https://script/exec" }) },
+  ScriptApp: { getService: () => ({ getUrl: () => "https://script/exec" }), getProjectTriggers: () => triggers,
+    newTrigger: fn => ({ timeBased() { return this; }, everyHours() { return this; }, create() { triggers.push({ getHandlerFunction: () => fn }); } }) },
   Logger: { log() {} }
 };
 vm.createContext(ctx);
@@ -81,10 +82,12 @@ assert.strictEqual(sheets.Showings.rows[1][H0.indexOf("ID")], "old1", "stray row
 assert.strictEqual(sheets.Showings.rows[1][H0.indexOf("Time")], "5:00 PM", "time copied out");
 assert.strictEqual(formatDate(sheets.Showings.rows[1][H0.indexOf("Date")], "America/Chicago", "yyyy-MM-dd HH:mm"), "2026-12-10 00:00", "date kept, time dropped");
 ctx.setup();
-assert.strictEqual(sheets.Showings.rows[0].length, 19, "running setup twice adds nothing");
+assert.strictEqual(sheets.Showings.rows[0].length, 20, "running setup twice adds nothing");
 assert.ok(!sheets.Showings.rows.slice(1).some(r => r.includes(false)), "no checkboxes left in Showings");
 assert.strictEqual(sheets["Packet requests"].rows[999][sheets["Packet requests"].rows[0].indexOf("Replied")], false, "Replied checkboxes fill the column, like in Sheets");
-assert.deepStrictEqual(Object.keys(sheets).sort(), ["Closed dates", "Packet requests", "Settings", "Showings", "Windows"]);
+assert.deepStrictEqual(Object.keys(sheets).sort(), ["Closed dates", "Feedback", "Packet requests", "Settings", "Showings", "Windows"]);
+assert.strictEqual(triggers.length, 1, "hourly follow-up trigger installed once");
+assert.strictEqual(sheets.Settings.rows.filter(r => r[0] === "Follow-up emails").length, 1, "follow-up setting added once");
 
 const slots = JSON.parse(ctx.doGet({ parameter: {} }).text);
 assert.ok(slots.ok, "slots ok");
@@ -148,5 +151,38 @@ const after = lastDay().slots[2], after3 = lastDay().slots[3];
 assert.deepStrictEqual([after.n, after.full], [0, true], "blocked slot is full with no bookings shown");
 assert.deepStrictEqual([after3.n, after3.full], [0, true], "typed text date like 12/13 works too");
 assert.deepStrictEqual(post({ ...person, start: bs.start, email: "zed@example.com", name: "Zed Ash" }), { ok: false, error: "full" }, "blocked slot refuses bookings");
+
+// Follow-up: only for "Code sent" or "Done", the morning after, once.
+const patRow = sheets.Showings.rows.find(r => r[col("Name")] === "Pat Low"), patR = sheets.Showings.rows.indexOf(patRow) + 1;
+const pid = patRow[col("ID")], pt = patRow[col("Token")];
+const due = ctx.followUpAt_(new Date(later.slots[1].start)).getTime();
+const realNow = Date.now, at = t => { Date.now = () => t; };
+const followUps = () => mail.filter(m => /Two quick questions/.test(m.subject)).length;
+at(due + 36e5); ctx.sendFollowUps();
+assert.strictEqual(followUps(), 0, "not sent while Status is Requested");
+sheets.Showings.rows[patR - 1][col("Status")] = "Code sent";
+at(due - 36e5); ctx.sendFollowUps();
+assert.strictEqual(followUps(), 0, "not sent before 10 a.m. the next day");
+at(due + 36e5); ctx.sendFollowUps(); ctx.sendFollowUps();
+Date.now = realNow;
+assert.strictEqual(followUps(), 1, "sent once");
+const fu = mail.find(m => /Two quick questions/.test(m.subject));
+assert.strictEqual(fu.to, "pat@example.com");
+assert.ok(fu.htmlBody.includes("do=feedback&amp;q=interest&amp;a=offer") && fu.htmlBody.includes("Rise Title"), "answer links and offer steps");
+assert.ok(sheets.Showings.rows[patR - 1][col("Follow-up sent")] instanceof Date, "stamped");
+
+const fb1 = get({ action: "feedback", id: pid, t: pt, q: "interest", a: "offer" });
+assert.deepStrictEqual([fb1.ok, fb1.answers.interest, fb1.answers.compare], [true, "offer", ""]);
+get({ action: "feedback", id: pid, t: pt, q: "compare", a: "better" });
+const fb2 = get({ action: "feedback", id: pid, t: pt, q: "compare", a: "better" });
+assert.deepStrictEqual(fb2.answers, { compare: "better", interest: "offer" });
+const FH = sheets.Feedback.rows[0];
+assert.strictEqual(ctx.lastDataRow_(sheets.Feedback), 2, "one Feedback row per showing");
+assert.strictEqual(sheets.Feedback.rows[1][FH.indexOf("Interest")], "Likely to make an offer");
+assert.strictEqual(mail.filter(m => /^Feedback: Pat/.test(m.subject)).length, 2, "owner told once per new answer");
+assert.deepStrictEqual(post({ action: "comment", id: pid, t: pt, comment: "Loved the yard." }), { ok: true });
+assert.strictEqual(sheets.Feedback.rows[1][FH.indexOf("Comments")], "Loved the yard.");
+assert.ok(get({ action: "feedback", id: pid, t: pt }).commented, "comment remembered");
+assert.strictEqual(get({ action: "feedback", id: pid, t: "nope", q: "compare", a: "better" }).error, "notfound");
 
 console.log("All checks passed.", mail.length, "emails would be sent.");

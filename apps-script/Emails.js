@@ -296,4 +296,97 @@ function buildPacketEmail(link) {
   return { subject: subject, html: html, text: text };
 }
 
-if (typeof module !== "undefined") module.exports = { buildConfirmation: buildConfirmation, buildPacketEmail: buildPacketEmail, buildIcs: buildIcs, proofDeadline: proofDeadline, HOUSE: HOUSE };
+/* ---------- Follow-up after a showing ---------- */
+
+/** One-tap survey questions. Keys are stored in the Feedback tab as the label text. */
+var SURVEY = {
+  compare: { ask: "How did the home compare to the listing?", col: "Compared to listing",
+    answers: [["better", "Better than expected"], ["expected", "As expected"], ["below", "Not as expected"]] },
+  interest: { ask: "Where are you landing?", askAgent: "Where are your buyers landing?", col: "Interest",
+    answers: [["offer", "Likely to make an offer"], ["considering", "Still considering"], ["no", "Not the right fit"]] }
+};
+
+/** Offer instructions, shared by the follow-up email. Edit here to change them. */
+var OFFER_STEPS = [
+  "Use the TREC One to Four Family Residential Contract (Resale), with the addendum for property subject to the Agave POA, and the Third Party Financing Addendum if financing.",
+  "Include a pre-approval letter or proof of funds dated within the last 30 days.",
+  "Title is through Rise Title, 1317 W 6th St, Austin, TX 78703.",
+  "An existing survey and T-47 affidavit are available.",
+  "Buyer's agents: include the requested compensation in the contract.",
+  "Email the offer to " + HOUSE.email + " with the subject \"Offer: " + HOUSE.short + "\". Expect a response within 24 to 48 hours."
+];
+
+function answerButton(href, text) {
+  return '<a href="' + esc(href) + '" style="display:inline-block;margin:0 8px 8px 0;padding:10px 16px;border-radius:999px;background:#ffffff;border:1.5px solid ' + COLOR.oak +
+    ';color:' + COLOR.oak + ';font:600 14px ' + SANS + ';text-decoration:none;">' + esc(text) + '</a>';
+}
+
+/**
+ * b: { role, name, start: Date, feedbackUrl: base link ending in "&do=feedback", packetUrl }
+ * Each answer is a link: one tap saves it on the website, which then offers the other question and a comment box.
+ */
+function buildFollowUp(b) {
+  var w = whenText(b.start), agent = b.role === "agent";
+  var subject = "Two quick questions about " + HOUSE.short;
+  var first = String(b.name || "").split(" ")[0];
+  var qs = ["compare", "interest"].map(function (k) {
+    var q = SURVEY[k], ask = agent && q.askAgent ? q.askAgent : q.ask;
+    return { ask: ask, links: q.answers.map(function (a) { return { href: b.feedbackUrl + "&q=" + k + "&a=" + a[0], text: a[1] }; }) };
+  });
+
+  var html =
+'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+'<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">' +
+'<title>' + esc(subject) + '</title></head><body style="margin:0;padding:0;background:#ffffff;">' +
+'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;"><tr><td align="center" style="padding:32px 16px;">' +
+'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:' + SANS + ';color:' + COLOR.ink + ';line-height:1.5;">' +
+  '<tr><td style="padding:0 0 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
+    '<td style="vertical-align:bottom;"><h1 style="margin:0;font:400 30px/1.2 ' + SERIF + ';">Thanks for visiting <a href="' + HOUSE.site + '" style="color:' + COLOR.oak + ';text-underline-offset:4px;white-space:nowrap;">5520 Toscana</a>.</h1></td>' +
+    '<td align="right" width="96" style="vertical-align:bottom;padding-left:16px;"><img src="' + esc(HOUSE.logo) + '" width="80" height="60" alt="" style="display:block;border:0;"></td>' +
+  '</tr></table></td></tr>' +
+  '<tr><td style="padding:12px 0 18px;font-size:15px;">' +
+    '<p style="margin:0;">' + (first ? "Hi " + esc(first) + ", t" : "T") + 'wo quick questions about the showing on ' + esc(w.day) + '. Tap an answer and it\'s saved right away.</p>' +
+  '</td></tr>' +
+  '<tr><td style="padding:0 0 20px;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + COLOR.forsythia + ';border-radius:10px;"><tr><td style="padding:20px 22px 12px;">' +
+      qs.map(function (q, i) {
+        return '<div style="font:400 19px/1.3 ' + SERIF + ';margin:' + (i ? "14px" : "0") + ' 0 10px;">' + esc(q.ask) + '</div>' +
+          q.links.map(function (l) { return answerButton(l.href, l.text); }).join("");
+      }).join("") +
+    '</td></tr></table>' +
+  '</td></tr>' +
+  '<tr><td style="padding:0 0 24px;font-size:15px;">Anything else on your mind? Just reply to this email.</td></tr>' +
+  '<tr><td style="padding:24px 0;border-top:1px solid ' + COLOR.line + ';font-size:15px;">' +
+    '<h2 style="margin:0 0 8px;font:400 20px/1.3 ' + SERIF + ';">Buyer information packet</h2>' +
+    '<p style="margin:0 0 14px;">The seller\'s disclosure, survey, tax bill, utility costs and service records, in one place.</p>' +
+    button(b.packetUrl || HOUSE.site + "#packet", "Request the packet") +
+  '</td></tr>' +
+  '<tr><td style="padding:24px 0;border-top:1px solid ' + COLOR.line + ';font-size:15px;">' +
+    '<h2 style="margin:0 0 8px;font:400 20px/1.3 ' + SERIF + ';">Making an offer</h2>' +
+    '<ul style="margin:0;padding:0 0 0 20px;">' + OFFER_STEPS.map(function (x) { return '<li style="margin:0 0 6px;">' + esc(x) + '</li>'; }).join("") + '</ul>' +
+  '</td></tr>' +
+  '<tr><td style="padding:24px 0 0;border-top:1px solid ' + COLOR.line + ';font-size:13px;color:' + COLOR.soft + ';">' +
+    'Questions? Reply to this email or text ' + HOUSE.phone + '.<br>' +
+    '<a href="' + HOUSE.site + '" style="color:' + COLOR.soft + ';">' + HOUSE.siteLabel + '</a> &middot; ' + esc(HOUSE.address) +
+  '</td></tr>' +
+'</table></td></tr></table></body></html>';
+
+  var text = [
+    "Thanks for visiting 5520 Toscana.",
+    "",
+    "Two quick questions about the showing on " + w.day + ". Open a link to answer:",
+    ""
+  ].concat(qs.map(function (q) { return q.ask + "\n" + q.links.map(function (l) { return "- " + l.text + ": " + l.href; }).join("\n") + "\n"; }), [
+    "Anything else on your mind? Just reply to this email.",
+    "",
+    "Buyer information packet: " + (b.packetUrl || HOUSE.site + "#packet"),
+    "",
+    "MAKING AN OFFER",
+    OFFER_STEPS.map(function (x) { return "- " + x; }).join("\n"),
+    "",
+    "Questions? Reply to this email or text " + HOUSE.phone + "."
+  ]).join("\n");
+  return { subject: subject, html: html, text: text };
+}
+
+if (typeof module !== "undefined") module.exports = { buildConfirmation: buildConfirmation, buildPacketEmail: buildPacketEmail, buildFollowUp: buildFollowUp, SURVEY: SURVEY, buildIcs: buildIcs, proofDeadline: proofDeadline, HOUSE: HOUSE };

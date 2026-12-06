@@ -15,7 +15,7 @@ Everything below happens in the **5520ToscanaAvenue** Google account. It takes a
 
 1. In the toolbar's function menu, pick **setup**, then click **Run**.
 2. Google asks for permission. Click **Review permissions**, choose the 5520ToscanaAvenue account, then **Advanced → Go to 5520 Toscana showings (unsafe)** → **Allow**. The warning appears because the script is yours and hasn't gone through Google's review. It only touches this sheet, one Drive folder, your calendar and sending email.
-3. When it finishes, the sheet has five tabs: **Showings, Packet requests, Windows, Closed dates, Settings**. Drive has a new folder, **5520 Toscana pre-approvals**.
+3. When it finishes, the sheet has six tabs: **Showings, Packet requests, Feedback, Windows, Closed dates, Settings**. Drive has a new folder, **5520 Toscana pre-approvals**.
 
 ## 3. Publish it as a web app
 
@@ -35,6 +35,8 @@ Everything below happens in the **5520ToscanaAvenue** Google account. It takes a
   - **Door code:** type the code you programmed into the lock for that visitor. If they cancel, your cancellation notice reminds you which code to remove.
 - **Blocking a time:** add a row in Showings with **Status** set to **Blocked**, the **Date**, and the half-hour start in **Time**, like `10:30 am`. That half hour shows as Full on the site without counting as a booking. Add one row per half hour. Delete the row or change its Status to reopen it. To close a whole day, use **Closed dates** instead.
 - **Packet requests tab:** every request from the website or a confirmation email lands here and you get a note. Tick **Replied** once you've sent the packet. When a Buyer packet link is in Settings, it goes out automatically and Status says so.
+- **Follow-up emails:** at 10 a.m. the day after a showing whose Status is **Code sent** or **Done**, the visitor gets two one-tap questions, the packet link and offer instructions. **Follow-up sent** is stamped with the time so it never goes twice. Showings left as Requested or Canceled get nothing. Showings more than 3 days past aren't sent, so set the Status within a couple of days. To pause all follow-ups, set **Follow-up emails** to Off in Settings. Offer instructions live in `OFFER_STEPS` in Emails.
+- **Feedback tab:** one row per showing, filled in as the visitor taps answers or adds a note. You get an email for each new answer and note.
 - **Windows tab:** the weekly showing times. Change a day or time here and the website updates on the next page load. One window per day.
 - **Closed dates tab:** add a date to hide that day's showings, for example while you're away.
 - **Settings tab:** groups per half hour, notice times, days shown ahead.
@@ -45,7 +47,7 @@ Everything below happens in the **5520ToscanaAvenue** Google account. It takes a
 ## Changing the code or email wording later
 
 1. Edit `Code` or `Emails` in the Apps Script editor (or paste in the new version) and save.
-2. If columns were added, pick **setup** in the function menu and click **Run**. It only adds what's missing and leaves your rows alone.
+2. If columns were added, pick **setup** in the function menu and click **Run**. It only adds what's missing and leaves your rows alone. If Google asks for permission again (for example, to run the hourly follow-up), approve it the same way as the first time.
 3. **Deploy → Manage deployments → pencil icon → Version: New version → Deploy**. The web address stays the same. Saving alone doesn't change what the live site uses.
 
 ## Limits

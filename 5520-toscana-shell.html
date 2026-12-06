@@ -233,6 +233,15 @@ html.lb-open { overflow: hidden; }
 .act .send { padding: 13px 26px; font-size: 1rem; text-decoration: none; }
 .act .send.dark { background: var(--ink); color: var(--paper); }
 .act .send:disabled { opacity: .55; cursor: default; }
+.act .q { font: 400 1.15rem/1.3 var(--display); margin: 18px 0 10px; }
+.act .q:first-child { margin-top: 0; }
+.act .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.act .opt { font: 500 .95rem var(--body); padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--oak); background: transparent; color: var(--oak); cursor: pointer; }
+.act .opt[aria-pressed="true"] { background: var(--oak); color: var(--paper); }
+.act .opt:disabled { opacity: .6; cursor: default; }
+.act textarea { display: block; width: 100%; box-sizing: border-box; min-height: 84px; margin: 6px 0 12px; padding: 10px 12px; font: 400 1rem/1.45 var(--body); color: var(--ink); background: #fff; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 6px; resize: vertical; }
+.act label.c { display: block; margin-top: 20px; font-size: .95rem; }
+.act .note { font-size: .95rem; margin: 0; }
 .act .x { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center; }
 .act .x:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .lb-btn:focus-visible { outline: 2px solid #F4F6EA; outline-offset: 2px; }
@@ -510,7 +519,7 @@ html.lb-open { overflow: hidden; }
     </div>
     <div class="wrap intro">
       <dl class="glance nums">
-        <div><dt>Price</dt><dd><span class="todo">To be set</span></dd></div>
+        <div><dt>Price</dt><dd>$340,000</dd></div>
         <div><dt>Bedrooms</dt><dd>3, plus a flex room</dd></div>
         <div><dt>Bathrooms</dt><dd>2 full</dd></div>
         <div><dt>Living area</dt><dd>1,289 sq ft</dd></div>
@@ -573,7 +582,7 @@ html.lb-open { overflow: hidden; }
           <li>A studio</li>
           <li>A home gym</li>
         </ul>
-        <p><span class="todo">Add internet providers and speeds</span></p>
+        <p>Spectrum and AT&amp;T both serve the house, and AT&amp;T Fiber was installed in winter 2026. Fast, steady internet makes remote work and video calls easy.</p>
       </div>
       <figure class="ph r32 c7"><img class="shot" data-drift src="assets/office-doors.jpg" alt="The office's French doors open onto the hall, with the kitchen beyond" loading="lazy"></figure>
     </div>
@@ -601,7 +610,7 @@ html.lb-open { overflow: hidden; }
     <div class="wrap">
       <div class="copy">
         <h3>Comfortable, year-round</h3>
-        <p>The living room and dining room windows were replaced in 2025 with Anlin Panoramic low-E glass. They open easily, filter the sun and heat, and help soften outside noise. With mature trees shading the hottest part of the day, utility costs stay low. <span class="todo">Add your 12-month average</span></p>
+        <p>The living room and dining room windows were replaced in 2025 with Anlin Panoramic low-E glass. They open easily, filter the sun and heat, and help soften outside noise. With mature trees shading the hottest part of the day, utility costs stay low: about $286 a month on average in 2026, with $154 for electricity, $55 for gas and $77 for water.</p>
       </div>
     </div>
     <div class="grid wrap">
@@ -719,7 +728,7 @@ html.lb-open { overflow: hidden; }
     </div>
     <div class="wrap">
       <dl class="spec spec-wide nums">
-        <dt>Price</dt><dd><span class="todo">To be set</span></dd>
+        <dt>Price</dt><dd>$340,000</dd>
         <dt>Bedrooms</dt><dd>3, plus a flex room</dd>
         <dt>Bathrooms</dt><dd>2 full</dd>
         <dt>Living area</dt><dd>1,289 sq ft</dd>
@@ -735,7 +744,9 @@ html.lb-open { overflow: hidden; }
         <dt>Flooring</dt><dd>Tile in main living areas, carpet in bedrooms</dd>
         <dt>Smart home</dt><dd>Smart thermostat, keyless entry, transferable Wyze security</dd>
         <dt>Agave POA</dt><dd>$70 per quarter</dd>
-        <dt>Property tax</dt><dd>$6,841 (2024) <span class="todo">Update</span></dd>
+        <dt>Property tax</dt><dd>$4,946 (2026)</dd>
+        <dt>Internet</dt><dd>AT&amp;T Fiber, installed winter 2026, and Spectrum</dd>
+        <dt>Utilities</dt><dd>About $286 a month in 2026: electricity $154, gas $55, water $77</dd>
         <dt>School district</dt><dd>Manor ISD</dd>
         <dt>County</dt><dd>Travis</dd>
       </dl>
@@ -1530,8 +1541,8 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* Links from the confirmation email land here as ?id=…&t=…&do=cancel|calendar|packet.
      The site calls the script with fetch, which works even when the browser is signed into several Google accounts. */
   (function(){
-    var q=new URLSearchParams(location.search), act=q.get("do"), id=q.get("id"), tok=q.get("t");
-    if(!act||!id||!tok||!/^(cancel|calendar|packet)$/.test(act)) return;
+    var q=new URLSearchParams(location.search), act=q.get("do"), id=q.get("id"), tok=q.get("t"), fq=q.get("q")||"", fa=q.get("a")||"";
+    if(!act||!id||!tok||!/^(cancel|calendar|packet|feedback)$/.test(act)) return;
     history.replaceState(null,"",location.pathname+location.hash);
     var dlg=document.getElementById("actPanel"), title=document.getElementById("actTitle"), body=document.getElementById("actBody");
     var TEXT='Text <a href="sms:+15129200588">(512) 920-0588</a> or email <a href="mailto:5520ToscanaAvenue@gmail.com">5520ToscanaAvenue@gmail.com</a>';
@@ -1579,6 +1590,36 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
         if(!out.ok) return trouble(out);
         show("Request received.","<p>The buyer information packet is on its way to "+esc(out.email)+".</p>");
       }).catch(function(){ trouble(); });
+    }
+    if(act==="feedback"){
+      /* One-tap survey from the follow-up email. Matches SURVEY in apps-script/Emails.js. */
+      var SURVEY=[["compare","How did the home compare to the listing?",null,[["better","Better than expected"],["expected","As expected"],["below","Not as expected"]]],
+                  ["interest","Where are you landing?","Where are your buyers landing?",[["offer","Likely to make an offer"],["considering","Still considering"],["no","Not the right fit"]]]];
+      var state=null;
+      function render(){
+        var h=SURVEY.map(function(s){
+          return '<p class="q">'+(state.agent&&s[2]?s[2]:s[1])+'</p><div class="opts">'+s[3].map(function(a){
+            return '<button type="button" class="opt" data-q="'+s[0]+'" data-a="'+a[0]+'" aria-pressed="'+(state.answers[s[0]]===a[0])+'">'+a[1]+'</button>'; }).join("")+'</div>';
+        }).join("");
+        h+=state.commented?'<p class="note" style="margin-top:20px">Your note was sent. Reply to the email anytime to add more.</p>'
+          :'<label class="c" for="fbNote">Anything else? (optional)</label><textarea id="fbNote" maxlength="2000"></textarea><div class="row"><button class="send dark" type="button" id="fbSend">Send</button></div>';
+        show("Thanks"+(state.name?", "+state.name:"")+".",h);
+      }
+      function save(qk,ak){
+        return call("&q="+encodeURIComponent(qk)+"&a="+encodeURIComponent(ak)).then(function(out){ if(!out.ok) return trouble(out); state=out; render(); });
+      }
+      body.addEventListener("click",function(e){
+        var o=e.target.closest(".opt");
+        if(o){ body.querySelectorAll(".opt").forEach(function(b){ b.disabled=true; }); save(o.dataset.q,o.dataset.a).catch(function(){ trouble(); }); return; }
+        if(e.target.id!=="fbSend") return;
+        var txt=document.getElementById("fbNote").value.trim(), btn=e.target;
+        if(!txt) return;
+        btn.disabled=true; btn.textContent="Sending…";
+        fetch(SCRIPT_URL,{method:"POST", body:JSON.stringify({action:"comment", id:id, t:tok, comment:txt})}).then(function(r){ return r.json(); })
+          .then(function(out){ if(!out.ok) return trouble(out); state.commented=true; render(); }).catch(function(){ trouble(); });
+      });
+      show("Saving your answer…","<p>One moment.</p>");
+      save(fq,fa).catch(function(){ trouble(); });
     }
     if(act==="calendar"){
       show("Add to your calendar","<p>Getting the calendar file…</p>");

@@ -10,15 +10,23 @@
  *   GET  ?action=cancel&id=&t=[&confirm=1]      cancel from the confirmation email (the site asks first)
  *   GET  ?action=packet&id=&t=                  packet request from the confirmation email
  *   GET  ?action=ics&id=&t=                     calendar file for Apple Calendar
+ *   GET  ?action=feedback&id=&t=&q=&a=          one-tap survey answer from the follow-up email
+ *   POST {action:"comment", id, t, comment}     optional comment after a survey answer
+ *
+ * sendFollowUps runs every hour (setup installs the trigger). The morning after a showing marked
+ * "Code sent" or "Done", it emails the visitor two one-tap questions, the packet link and offer instructions.
  *
  * Columns are found by their header names, so columns can be moved around in the sheet.
  */
 
 var TZ = "America/Chicago";
-var TAB = { showings: "Showings", packets: "Packet requests", windows: "Windows", closed: "Closed dates", settings: "Settings" };
+var TAB = { showings: "Showings", packets: "Packet requests", feedback: "Feedback", windows: "Windows", closed: "Closed dates", settings: "Settings" };
 var SHOW_COLS = ["Requested at", "Status", "Date", "Time", "Door code", "Name", "Email", "Phone", "Role", "Agent name", "Agent phone",
-  "Brokerage", "TREC license", "Pre-approval", "File", "Notes", "ID", "Token", "Event ID"];
+  "Brokerage", "TREC license", "Pre-approval", "File", "Notes", "Follow-up sent", "ID", "Token", "Event ID"];
 var PACKET_COLS = ["Requested at", "Email", "From", "Replied", "Status", "Booking ID"];
+var FEEDBACK_COLS = ["Received at", "Showing", "Name", "Email", "Role", "Compared to listing", "Interest", "Comments", "Booking ID"];
+var FOLLOW_UP_HOUR = 10;          // 10 a.m. the day after the showing
+var FOLLOW_UP_STATUSES = ["Code sent", "Done"];
 var STATUSES = ["Requested", "Verified", "Code sent", "Done", "Canceled", "Blocked"];
 var ROLES = { "buyer-agent": "Buying with an agent", "agent": "Agent", "own": "Buying without an agent" };
 var DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -39,10 +47,13 @@ function setup() {
   colRange_(sh, c["Date"]).setNumberFormat("ddd, mmm d");
   colRange_(sh, c["Time"]).setNumberFormat("h:mm am/pm");
   colRange_(sh, c["Requested at"]).setNumberFormat("mmm d, h:mm am/pm");
+  colRange_(sh, c["Follow-up sent"]).setNumberFormat("mmm d, h:mm am/pm");
   colRange_(sh, c["Status"]).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(true).build());
 
   var pk = ensureTab_(ss, TAB.packets, PACKET_COLS), pc = cols_(pk);
   compact_(sh); compact_(pk);
+  var fb = ensureTab_(ss, TAB.feedback, FEEDBACK_COLS);
+  colRange_(fb, cols_(fb)["Received at"]).setNumberFormat("mmm d, h:mm am/pm");
   colRange_(pk, pc["Requested at"]).setNumberFormat("mmm d, h:mm am/pm");
   colRange_(pk, pc["Replied"]).setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());
 
@@ -63,6 +74,10 @@ function setup() {
       ["Buyer packet link", "", "Link to the packet in Drive, shared as Anyone with the link can view. Until it is filled in, packet requests are emailed to you to send by hand."],
       ["Website", HOUSE.site, "Change this when the custom domain is live"]
     ]);
+  }
+  ensureSetting_(st, "Follow-up emails", "On", "On or Off. The morning after a showing marked Code sent or Done, the visitor gets two quick questions, the packet link and offer instructions.");
+  if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "sendFollowUps"; })) {
+    ScriptApp.newTrigger("sendFollowUps").timeBased().everyHours(1).create();
   }
   var s1 = ss.getSheetByName("Sheet1");
   if (s1 && ss.getSheets().length > 1 && s1.getLastRow() === 0) ss.deleteSheet(s1);
@@ -90,6 +105,11 @@ function splitShowing_(sh) {
     return d instanceof Date ? [at_(f_(d, "yyyy-MM-dd"), 0), f_(d, "h:mm a")] : [d, ""];
   });
   sh.getRange(2, col, n, 2).setValues(rows);
+}
+
+function ensureSetting_(st, name, value, note) {
+  var have = st.getDataRange().getValues().some(function (r) { return String(r[0]).trim() === name; });
+  if (!have) st.getRange(lastDataRow_(st) + 1, 1, 1, 3).setValues([[name, value, note]]);
 }
 
 function dropColumn_(sh, name) {
@@ -206,7 +226,8 @@ function settings_() {
     shortLead: (sl === "" || sl == null) ? 0.5 : +sl,
     ahead: +o["Days shown ahead"] || 7,
     packet: String(o["Buyer packet link"] || "").trim(),
-    site: String(o["Website"] || HOUSE.site).trim()
+    site: String(o["Website"] || HOUSE.site).trim(),
+    followUp: !/^(off|no|false)$/i.test(String(o["Follow-up emails"] == null ? "On" : o["Follow-up emails"]).trim())
   };
   if (!/\/$/.test(s.site)) s.site += "/";
   HOUSE.site = s.site;
@@ -300,6 +321,7 @@ function doGet(e) {
     if (a === "cancel") return json_(cancel_(q));
     if (a === "packet") return json_(packetFromEmail_(q));
     if (a === "ics") return json_(ics_(q));
+    if (a === "feedback") return json_(feedback_(q));
   } catch (err) {
     console.error(err);
     return json_({ ok: false, error: "server" });
@@ -319,6 +341,7 @@ function doPost(e) {
       if (!limited_("p:" + email.toLowerCase(), 3)) packetRequest_(email, "Website", "");
       return json_({ ok: true });
     }
+    if (body.action === "comment") return json_(comment_(body));
   } catch (err) {
     console.error(err);
     return json_({ ok: false, error: "server" });
@@ -467,4 +490,90 @@ function ics_(q) {
   var rec = findBooking_(q.id, q.t);
   if (!rec || !rec._start) return { ok: false, error: "notfound" };
   return { ok: true, ics: buildIcs({ id: q.id, start: rec._start }) };
+}
+
+/* ---------- Follow-up after a showing ---------- */
+
+/** 10 a.m. the day after the showing. */
+function followUpAt_(start) { return at_(addDays_(f_(start, "yyyy-MM-dd"), 1).ymd, FOLLOW_UP_HOUR); }
+
+/** Runs every hour. Sends each due follow-up once, and stamps "Follow-up sent". Can also be run by hand from the editor. */
+function sendFollowUps() {
+  var S = settings_();
+  if (!S.followUp) return;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return;
+  try {
+    var sh = sheet_(TAB.showings), now = Date.now();
+    records_(sh).forEach(function (r) {
+      if (FOLLOW_UP_STATUSES.indexOf(String(r["Status"]).trim()) < 0 || !r._start || r["Follow-up sent"]) return;
+      var due = followUpAt_(r._start).getTime();
+      if (now < due || now - due > 3 * 864e5) return;   // too early, or too old to be worth sending
+      var email = String(r["Email"]).trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || MailApp.getRemainingDailyQuota() < 5) return;
+      var link = HOUSE.site + "?id=" + r["ID"] + "&t=" + r["Token"] + "&do=";
+      var m = buildFollowUp({ role: r["Role"] === ROLES.agent ? "agent" : "", name: r["Name"], start: r._start,
+        feedbackUrl: link + "feedback", packetUrl: link + "packet" });
+      MailApp.sendEmail({ to: email, subject: m.subject, body: m.text, htmlBody: m.html, name: "5520 Toscana" });
+      setField_(sh, r._row, "Follow-up sent", new Date());
+    });
+  } finally { lock.releaseLock(); }
+}
+
+/** The Feedback row for a booking, creating it on the first answer. */
+function feedbackRow_(rec) {
+  var fb = sheet_(TAB.feedback);
+  var row = records_(fb).filter(function (r) { return String(r["Booking ID"]) === String(rec["ID"]); })[0];
+  if (row) return { sh: fb, row: row };
+  addRecord_(fb, { "Received at": new Date(), "Showing": f_(rec._start, "EEE MMM d") + ", " + timeText_(rec._start), "Name": rec["Name"],
+    "Email": rec["Email"], "Role": rec["Role"], "Booking ID": rec["ID"] });
+  return { sh: fb, row: records_(fb).filter(function (r) { return String(r["Booking ID"]) === String(rec["ID"]); })[0] };
+}
+
+/** What has been answered so far, as survey keys. */
+function feedbackState_(row) {
+  var out = {};
+  Object.keys(SURVEY).forEach(function (k) {
+    var hit = SURVEY[k].answers.filter(function (a) { return a[1] === String(row[SURVEY[k].col] || ""); })[0];
+    out[k] = hit ? hit[0] : "";
+  });
+  return out;
+}
+
+function feedback_(q) {
+  var rec = findBooking_(q.id, q.t);
+  if (!rec || !rec._start) return { ok: false, error: "notfound" };
+  var survey = SURVEY[q.q], ans = survey && survey.answers.filter(function (a) { return a[0] === q.a; })[0];
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  var fr, changed = false;
+  try {
+    fr = feedbackRow_(rec);
+    if (ans && String(fr.row[survey.col] || "") !== ans[1]) {
+      setField_(fr.sh, fr.row._row, survey.col, ans[1]);
+      setField_(fr.sh, fr.row._row, "Received at", new Date());
+      fr.row[survey.col] = ans[1];
+      changed = true;
+    }
+  } finally { lock.releaseLock(); }
+  if (changed) notifyOwner_("Feedback: " + rec["Name"] + ", " + ans[1], [
+    survey.ask + " " + ans[1], "Showing: " + f_(rec._start, "EEEE, MMMM d") + " at " + timeText_(rec._start),
+    "Name: " + rec["Name"], "Email: " + rec["Email"], "Phone: " + rec["Phone"], "Type: " + rec["Role"]]);
+  return { ok: true, name: String(rec["Name"]).split(" ")[0], when: f_(rec._start, "EEEE, MMMM d"), agent: rec["Role"] === ROLES.agent,
+    answers: feedbackState_(fr.row), commented: !!fr.row["Comments"] };
+}
+
+function comment_(b) {
+  var rec = findBooking_(b.id, b.t), text = String(b.comment || "").trim().slice(0, 2000);
+  if (!rec || !rec._start) return { ok: false, error: "notfound" };
+  if (!text) return { ok: false, error: "invalid" };
+  if (limited_("c:" + rec["ID"], 5)) return { ok: false, error: "limit" };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var fr = feedbackRow_(rec), old = String(fr.row["Comments"] || "");
+    setField_(fr.sh, fr.row._row, "Comments", old ? old + "\n" + text : text);
+    setField_(fr.sh, fr.row._row, "Received at", new Date());
+  } finally { lock.releaseLock(); }
+  notifyOwner_("Feedback comment: " + rec["Name"], [text, "", "Showing: " + f_(rec._start, "EEEE, MMMM d") + " at " + timeText_(rec._start),
+    "Email: " + rec["Email"], "Phone: " + rec["Phone"]]);
+  return { ok: true };
 }

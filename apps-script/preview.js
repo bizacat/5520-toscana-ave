@@ -2,7 +2,7 @@
 // Run: node apps-script/preview.js
 const fs = require("fs");
 const path = require("path");
-const { buildConfirmation, HOUSE } = require("./Emails.js");
+const { buildConfirmation, buildFollowUp, HOUSE } = require("./Emails.js");
 HOUSE.logo = "data:image/png;base64," + fs.readFileSync(path.join(__dirname, "../assets/email-plant.png")).toString("base64");
 
 const start = new Date("2026-12-08T17:00:00-06:00");
@@ -21,3 +21,6 @@ for (const [name, b] of Object.entries(samples)) {
   fs.writeFileSync(path.join(out, name + ".html"), m.html);
   console.log(name + ": " + m.subject);
 }
+const fu = buildFollowUp({ role: "own", name: "Jane Doe", start, feedbackUrl: "#?do=feedback", packetUrl: "#packet" });
+fs.writeFileSync(path.join(out, "follow-up.html"), fu.html);
+console.log("follow-up: " + fu.subject);
