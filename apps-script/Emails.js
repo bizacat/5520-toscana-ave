@@ -109,18 +109,19 @@ function buildIcs(b) {
  * Returns { tone, title, html, id } where id says whether to show the photo ID callout.
  */
 function access(b) {
+  var to = function (phone) { return "texted to " + esc(phone || "the phone number provided"); };
   if (b.role === "agent") {
     return { tone: "blue", title: "Access",
-      html: "<p>The door code will be sent to this email once the time is confirmed.</p>" };
+      html: "<p>The door code will be " + to(b.phone) + " once the time is confirmed.</p>" };
   }
   if (b.role === "buyer-agent") {
     return { tone: "blue", title: "Access",
-      html: "<p>The door code will be sent to your agent, " + esc(b.agentName) + ", once the time is confirmed. Please attend the showing together.</p>" };
+      html: "<p>The door code will be texted to your agent, " + esc(b.agentName) + ", at " + esc(b.agentPhone || "the phone number provided") + " once the time is confirmed. Please attend the showing together.</p>" };
   }
   var idCard = { head: "Bring a photo ID.", body: "It is checked before entry, and the name has to match this request." };
   if (b.proofHow === "upload") {
     return { tone: "blue", title: "Access", cards: [idCard],
-      html: "<p>Your pre-approval or proof of funds was received. The door code will be sent once it is verified with the institution.</p>" };
+      html: "<p>Your pre-approval or proof of funds was received. The door code will be " + to(b.phone) + " once it is verified with the institution.</p>" };
   }
   return { tone: "coral", title: "Action needed before access",
     html: "<p>Buyers without an agent need a pre-approval letter or proof of funds from a verifiable institution before a showing is confirmed.</p>",
@@ -130,7 +131,7 @@ function access(b) {
         due: "Needed by " + proofDeadline(b.start) },
       idCard
     ],
-    after: "<p>The door code will be sent once it is verified with the institution.</p>" };
+    after: "<p>The door code will be " + to(b.phone) + " once it is verified with the institution.</p>" };
 }
 
 var TONE = {
