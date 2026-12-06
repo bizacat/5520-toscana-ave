@@ -30,10 +30,10 @@ Everything below happens in the **5520ToscanaAvenue** Google account. It takes a
 
 ## Day to day
 
-- **Showings tab:** one row per request. Nothing is ever deleted. A visitor's cancellation changes **Status** to Canceled and frees the slot. Set Status yourself as you go: Verified, Done.
+- **Showings tab:** one row per request. Nothing is ever deleted. A visitor's cancellation changes **Status** to Canceled and frees the slot. Set Status yourself as you go: Verified, Code sent, Done.
+  - **Date** and **Time** are separate columns. Type a date like `12/12` and a time like `10:30 am`.
   - **Door code:** type the code you programmed into the lock for that visitor. If they cancel, your cancellation notice reminds you which code to remove.
-  - **Code sent:** tick it once you've texted or emailed the code.
-- **Blocking a time:** add a row in Showings with **Status** set to **Blocked** and **Showing** set to the exact half-hour start, like `12/12/2026 10:30:00`. That half hour shows as Full on the site without counting as a booking. Add one row per half hour. Delete the row or change its Status to reopen it. To close a whole day, use **Closed dates** instead.
+- **Blocking a time:** add a row in Showings with **Status** set to **Blocked**, the **Date**, and the half-hour start in **Time**, like `10:30 am`. That half hour shows as Full on the site without counting as a booking. Add one row per half hour. Delete the row or change its Status to reopen it. To close a whole day, use **Closed dates** instead.
 - **Packet requests tab:** every request from the website or a confirmation email lands here and you get a note. Tick **Replied** once you've sent the packet. When a Buyer packet link is in Settings, it goes out automatically and Status says so.
 - **Windows tab:** the weekly showing times. Change a day or time here and the website updates on the next page load. One window per day.
 - **Closed dates tab:** add a date to hide that day's showings, for example while you're away.

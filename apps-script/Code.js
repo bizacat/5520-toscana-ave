@@ -16,10 +16,10 @@
 
 var TZ = "America/Chicago";
 var TAB = { showings: "Showings", packets: "Packet requests", windows: "Windows", closed: "Closed dates", settings: "Settings" };
-var SHOW_COLS = ["Requested at", "Status", "Showing", "Door code", "Code sent", "Name", "Email", "Phone", "Role", "Agent name", "Agent phone",
+var SHOW_COLS = ["Requested at", "Status", "Date", "Time", "Door code", "Name", "Email", "Phone", "Role", "Agent name", "Agent phone",
   "Brokerage", "TREC license", "Pre-approval", "File", "Notes", "ID", "Token", "Event ID"];
 var PACKET_COLS = ["Requested at", "Email", "From", "Replied", "Status", "Booking ID"];
-var STATUSES = ["Requested", "Verified", "Done", "Canceled", "Blocked"];
+var STATUSES = ["Requested", "Verified", "Code sent", "Done", "Canceled", "Blocked"];
 var ROLES = { "buyer-agent": "Buying with an agent", "agent": "Agent", "own": "Buying without an agent" };
 var DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -31,15 +31,18 @@ function setup() {
   var p = PropertiesService.getScriptProperties();
   p.setProperty("SHEET_ID", ss.getId());
 
+  splitShowing_(ss.getSheetByName(TAB.showings));
+  dropColumn_(ss.getSheetByName(TAB.showings), "Code sent"); // briefly a checkbox column; Status has "Code sent" instead
   var sh = ensureTab_(ss, TAB.showings, SHOW_COLS);
   var c = cols_(sh);
   ["Phone", "Agent phone", "TREC license", "Door code"].forEach(function (n) { colRange_(sh, c[n]).setNumberFormat("@"); });
-  colRange_(sh, c["Showing"]).setNumberFormat("ddd mmm d, h:mm am/pm");
+  colRange_(sh, c["Date"]).setNumberFormat("ddd, mmm d");
+  colRange_(sh, c["Time"]).setNumberFormat("h:mm am/pm");
   colRange_(sh, c["Requested at"]).setNumberFormat("mmm d, h:mm am/pm");
   colRange_(sh, c["Status"]).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(true).build());
-  colRange_(sh, c["Code sent"]).setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());
 
   var pk = ensureTab_(ss, TAB.packets, PACKET_COLS), pc = cols_(pk);
+  compact_(sh); compact_(pk);
   colRange_(pk, pc["Requested at"]).setNumberFormat("mmm d, h:mm am/pm");
   colRange_(pk, pc["Replied"]).setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());
 
@@ -70,6 +73,40 @@ function setup() {
   CalendarApp.getDefaultCalendar();
   MailApp.getRemainingDailyQuota();
   Logger.log("Setup finished.");
+}
+
+/** First version kept date and time together in one "Showing" column. Splits it into Date and Time. */
+function splitShowing_(sh) {
+  if (!sh || sh.getLastRow() === 0) return;
+  var c = cols_(sh);
+  if (!c["Showing"] || c["Date"]) return;
+  var col = c["Showing"], n = lastDataRow_(sh) - 1;
+  sh.insertColumnAfter(col);
+  sh.getRange(1, col).setValue("Date");
+  sh.getRange(1, col + 1).setValue("Time").setFontWeight("bold");
+  if (n < 1) return;
+  var rows = sh.getRange(2, col, n, 1).getValues().map(function (r) {
+    var d = r[0];
+    return d instanceof Date ? [at_(f_(d, "yyyy-MM-dd"), 0), f_(d, "h:mm a")] : [d, ""];
+  });
+  sh.getRange(2, col, n, 2).setValues(rows);
+}
+
+function dropColumn_(sh, name) {
+  if (!sh || sh.getLastRow() === 0) return;
+  var c = cols_(sh)[name];
+  if (c) sh.deleteColumn(c);
+}
+
+/** Moves rows that ended up far below the others (after an empty stretch) back up under them. */
+function compact_(sh) {
+  var last = lastDataRow_(sh);
+  if (last < 3) return;
+  var w = sh.getLastColumn(), vals = sh.getRange(2, 1, last - 1, w).getValues();
+  var keep = vals.filter(function (r) { return !blank_(r); });
+  if (keep.length === vals.length) return;
+  while (keep.length < vals.length) keep.push(vals[0].map(function () { return ""; }));
+  sh.getRange(2, 1, vals.length, w).setValues(keep);
 }
 
 /** Creates the tab if needed and adds any missing columns in their intended place. */
@@ -104,22 +141,57 @@ function cols_(sh) {
   sh.getRange(1, 1, 1, w).getValues()[0].forEach(function (h, i) { if (h !== "") out[String(h).trim()] = i + 1; });
   return out;
 }
-function colRange_(sh, col) { return sh.getRange(2, col, 999, 1); }
+function colRange_(sh, col) { return sh.getRange(2, col, Math.max(sh.getMaxRows() - 1, 1), 1); }
 
-/** All data rows as objects keyed by header, each with its sheet row number in _row. */
+/** Empty cells and unticked checkboxes both count as blank. */
+function blank_(r) { return r.every(function (v) { return v === "" || v === false || v == null; }); }
+
+/** The last row with real content. Unticked checkboxes run to the bottom of the sheet, so getLastRow alone isn't enough. */
+function lastDataRow_(sh) {
+  var n = sh.getLastRow();
+  if (n < 2) return n;
+  var vals = sh.getRange(1, 1, n, Math.max(sh.getLastColumn(), 1)).getValues();
+  while (n > 1 && blank_(vals[n - 1])) n--;
+  return n;
+}
+
+/** All data rows as objects keyed by header, each with its sheet row number in _row.
+ *  Showings rows also get _start: the showing's date and time as one moment, or null. */
 function records_(sh) {
-  var n = sh.getLastRow() - 1, w = sh.getLastColumn();
+  var n = lastDataRow_(sh) - 1, w = sh.getLastColumn();
   if (n < 1) return [];
-  var heads = sh.getRange(1, 1, 1, w).getValues()[0];
-  return sh.getRange(2, 1, n, w).getValues().map(function (r, i) {
-    var o = { _row: i + 2 }; heads.forEach(function (h, j) { if (h !== "") o[String(h).trim()] = r[j]; }); return o;
+  var heads = sh.getRange(1, 1, 1, w).getValues()[0], rng = sh.getRange(2, 1, n, w), shown = rng.getDisplayValues();
+  return rng.getValues().map(function (r, i) {
+    var o = { _row: i + 2 }, d = {};
+    heads.forEach(function (h, j) { if (h !== "") { o[String(h).trim()] = r[j]; d[String(h).trim()] = shown[i][j]; } });
+    o._start = startOf_(o, d);
+    return o;
   });
 }
 
-/** Appends a row from an object keyed by header names. */
+/** Combines the Date and Time cells. Accepts real dates and times, or typed text like "12/8" and "5:00 PM". */
+function startOf_(o, shown) {
+  if (o["Showing"] instanceof Date) return o["Showing"];
+  var d = o["Date"], ymd = null;
+  if (d instanceof Date) ymd = f_(d, "yyyy-MM-dd");
+  else if (String(d).trim()) {
+    var txt = String(d).trim().replace(/^[A-Za-z]{3,9},?\s+/, ""), now = new Date(), t;
+    if (/\d{4}/.test(txt)) t = new Date(txt);
+    else { // No year typed: this year, or next year if that date has already passed by months (typing 1/5 in December)
+      t = new Date(txt.replace(/^(\d{1,2})[\/\-](\d{1,2})$/, "$1/$2") + "/" + now.getFullYear());
+      if (isNaN(t)) t = new Date(txt + " " + now.getFullYear());
+      if (!isNaN(t) && now - t > 180 * 864e5) t.setFullYear(t.getFullYear() + 1);
+    }
+    if (t && !isNaN(t)) ymd = t.getFullYear() + "-" + pad_(t.getMonth() + 1) + "-" + pad_(t.getDate());
+  }
+  var h = hourOf_(shown["Time"] || "");
+  return ymd && h != null ? at_(ymd, h) : null;
+}
+
+/** Writes a row under the last real row, from an object keyed by header names. */
 function addRecord_(sh, obj) {
-  var heads = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
-  sh.appendRow(heads.map(function (h) { var v = obj[String(h).trim()]; return v === undefined ? "" : v; }));
+  var w = sh.getLastColumn(), heads = sh.getRange(1, 1, 1, w).getValues()[0];
+  sh.getRange(lastDataRow_(sh) + 1, 1, 1, w).setValues([heads.map(function (h) { var v = obj[String(h).trim()]; return v === undefined ? "" : v; })]);
 }
 
 function setField_(sh, row, name, value) { sh.getRange(row, cols_(sh)[name]).setValue(value); }
@@ -144,9 +216,9 @@ function settings_() {
 
 /** "5:00 PM" or "17:00" -> 17; "5:30 PM" -> 17.5 */
 function hourOf_(v) {
-  var m = String(v).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+  var m = String(v).trim().match(/^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(am|pm|a\.m\.|p\.m\.)?$/i);
   if (!m) return null;
-  var h = m[3] ? +m[1] % 12 + (/pm/i.test(m[3]) ? 12 : 0) : +m[1];
+  var h = m[3] ? +m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0) : +m[1];
   return h + (m[2] ? +m[2] / 60 : 0);
 }
 
@@ -176,8 +248,8 @@ function timeText_(d) { return f_(d, "h:mm a").toLowerCase(); }
 function occupancy_() {
   var out = {};
   records_(sheet_(TAB.showings)).forEach(function (r) {
-    var s = String(r["Status"]).trim(), t = r["Showing"];
-    if (s === "Canceled" || !(t instanceof Date)) return;
+    var s = String(r["Status"]).trim(), t = r._start;
+    if (s === "Canceled" || !t) return;
     var k = t.getTime(), o = out[k] || (out[k] = { n: 0, blocked: false });
     if (s === "Blocked") o.blocked = true; else o.n++;
   });
@@ -309,7 +381,7 @@ function book_(b) {
     });
 
     addRecord_(sheet_(TAB.showings), {
-      "Requested at": new Date(), "Status": "Requested", "Showing": start, "Code sent": false, "Name": v.name, "Email": v.email, "Phone": v.phone,
+      "Requested at": new Date(), "Status": "Requested", "Date": at_(f_(start, "yyyy-MM-dd"), 0), "Time": f_(start, "h:mm a"), "Name": v.name, "Email": v.email, "Phone": v.phone,
       "Role": ROLES[v.role], "Agent name": v.agentName, "Agent phone": v.agentPhone, "Brokerage": v.brokerage, "TREC license": v.license,
       "Pre-approval": v.role === "own" ? (v.proofHow === "upload" ? "Uploaded" : "Will email") : "", "File": fileUrl,
       "ID": id, "Token": token, "Event ID": ev.getId()
@@ -354,8 +426,8 @@ function findBooking_(id, token) {
 
 function cancel_(q) {
   var rec = findBooking_(q.id, q.t);
-  if (!rec || !(rec["Showing"] instanceof Date)) return { ok: false, error: "notfound" };
-  var start = rec["Showing"], when = f_(start, "EEEE, MMMM d") + " at " + timeText_(start);
+  if (!rec || !rec._start) return { ok: false, error: "notfound" };
+  var start = rec._start, when = f_(start, "EEEE, MMMM d") + " at " + timeText_(start);
   if (String(rec["Status"]) === "Canceled") return { ok: true, state: "already", when: when };
   if (q.confirm !== "1") return { ok: true, state: "ask", when: when, address: HOUSE.address };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -393,6 +465,6 @@ function packetRequest_(email, from, bookingId) {
 
 function ics_(q) {
   var rec = findBooking_(q.id, q.t);
-  if (!rec || !(rec["Showing"] instanceof Date)) return { ok: false, error: "notfound" };
-  return { ok: true, ics: buildIcs({ id: q.id, start: rec["Showing"] }) };
+  if (!rec || !rec._start) return { ok: false, error: "notfound" };
+  return { ok: true, ics: buildIcs({ id: q.id, start: rec._start }) };
 }

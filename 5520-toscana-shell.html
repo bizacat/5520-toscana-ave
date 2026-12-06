@@ -776,10 +776,11 @@ html.lb-open { overflow: hidden; }
           <li>Garden care guide</li>
         </ul>
       </div>
-      <form class="form packet" id="packetForm">
+      <form class="form packet" id="packetForm" aria-labelledby="packetHead">
+        <h3 class="full" id="packetHead">Request a buyer information packet</h3>
         <label for="p-email" class="full">Email<input id="p-email" name="email" type="email" autocomplete="email" required></label>
         <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-        <button class="send" type="submit">Request the Complete Buyer Information Packet</button>
+        <button class="send" type="submit">Request</button>
         <p class="fine full" id="packetNote" role="status"></p>
       </form>
     </div>
@@ -1546,7 +1547,15 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     }
     document.getElementById("actClose").addEventListener("click",function(){ dlg.close(); });
     dlg.addEventListener("click",function(e){ if(e.target===dlg) dlg.close(); });
-    body.addEventListener("click",function(e){ var b=e.target.closest("[data-go]"); if(!b) return; e.preventDefault(); dlg.close(); location.hash=b.getAttribute("data-go"); });
+        /* Jumps straight to the section, then re-aligns while photos above it finish loading and push it down. */
+    body.addEventListener("click",function(e){
+      var b=e.target.closest("[data-go]"); if(!b) return; e.preventDefault(); dlg.close();
+      var el=document.querySelector(b.getAttribute("data-go")), stop=false;
+      history.replaceState(null,"",b.getAttribute("data-go"));
+      function align(){ if(!stop) el.scrollIntoView({behavior:"instant", block:"start"}); }
+      ["wheel","touchstart","keydown"].forEach(function(t){ addEventListener(t,function(){ stop=true; },{once:true, passive:true}); });
+      align(); [150,400,800,1500].forEach(function(ms){ setTimeout(align,ms); });
+    });
 
     if(act==="cancel"){
       show("Cancel this showing?","<p>Checking…</p>");

@@ -19,17 +19,22 @@ function formatDate(d, tz, pat) {
 
 class Sheet {
   constructor(name) { this.name = name; this.rows = []; }
+  // Like Sheets: a cell holding FALSE (an unticked checkbox) counts as content.
   getLastRow() { let n = this.rows.length; while (n && !(this.rows[n - 1] || []).some(v => v !== "" && v != null)) n--; return n; }
+  getMaxRows() { return Math.max(1000, this.rows.length); }
   getLastColumn() { return Math.max(0, ...this.rows.map(r => r.length)); }
   insertColumnAfter(c) { this.rows.forEach(r => r.splice(c, 0, "")); }
+  deleteColumn(c) { this.rows.forEach(r => r.splice(c - 1, 1)); }
   insertColumnBefore(c) { this.rows.forEach(r => r.splice(c - 1, 0, "")); }
   getRange(r, c, nr = 1, nc = 1) {
     const sh = this;
     return {
       setValues(v) { v.forEach((row, i) => row.forEach((x, j) => { (sh.rows[r - 1 + i] ||= [])[c - 1 + j] = x; })); return this; },
       setValue(x) { (sh.rows[r - 1] ||= [])[c - 1] = x; return this; },
+      getDisplayValues() { return this.getValues().map(r => r.map(v => v instanceof Date ? formatDate(v, "America/Chicago", "MM/dd/yyyy") : String(v))); },
       getValues() { return Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (sh.rows[r - 1 + i] || [])[c - 1 + j] ?? "")); },
-      setFontWeight() { return this; }, setNumberFormat() { return this; }, setDataValidation() { return this; }
+      setFontWeight() { return this; }, setNumberFormat() { return this; },
+      setDataValidation(v) { if (v && v.checkbox) for (let i = 0; i < nr; i++) { const row = (sh.rows[r - 1 + i] ||= []); if (row[c - 1] == null || row[c - 1] === "") row[c - 1] = false; } return this; }
     };
   }
   getDataRange() { const w = Math.max(...this.rows.map(r => r.length), 1); const g = this.getRange(1, 1, this.rows.length, w);
@@ -43,7 +48,7 @@ const ss = { getId: () => "SHEET", getUrl: () => "https://sheet", setSpreadsheet
 const props = {}, cache = {}, mail = [], events = [], files = [];
 const ctx = {
   console, JSON, Math, Date, String, Number, Object, Array, RegExp, Intl, parseInt,
-  SpreadsheetApp: { getActiveSpreadsheet: () => ss, openById: () => ss, newDataValidation: () => ({ requireValueInList() { return this; }, requireCheckbox() { return this; }, setAllowInvalid() { return this; }, build() {} }), flush() {} },
+  SpreadsheetApp: { getActiveSpreadsheet: () => ss, openById: () => ss, newDataValidation: () => ({ requireValueInList() { return this; }, requireCheckbox() { this.cb = true; return this; }, setAllowInvalid() { return this; }, build() { return { checkbox: !!this.cb }; } }), flush() {} },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k], setProperty: (k, v) => props[k] = v }) },
   DriveApp: { createFolder: () => ({ getId: () => "FOLDER" }), getFolderById: () => ({ createFile: b => (files.push(b), { getUrl: () => "https://drive/file" }) }) },
   CalendarApp: { getDefaultCalendar: () => ({ createEvent: (t, s, e, o) => (events.push({ t, s, e, o }), { getId: () => "EV" + events.length }),
@@ -62,13 +67,23 @@ const ctx = {
 vm.createContext(ctx);
 for (const f of ["Emails.js", "Code.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, f), "utf8"), ctx, { filename: f });
 
-// An existing sheet from the first version, with one booking, to check setup adds the new columns in place.
+// An existing sheet from the first version: one Showing column, and one row that landed far down below the checkboxes.
 sheets.Showings = new Sheet("Showings");
-sheets.Showings.rows = [["Requested at", "Status", "Showing", "Name", "Email", "Phone", "Role", "Agent name", "Agent phone", "Brokerage", "TREC license", "Pre-approval", "File", "Notes", "ID", "Token", "Event ID"]];
+const oldHead = ["Requested at", "Status", "Showing", "Door code", "Code sent", "Name", "Email", "Phone", "Role", "Agent name", "Agent phone", "Brokerage", "TREC license", "Pre-approval", "File", "Notes", "ID", "Token", "Event ID"];
+const oldRow = oldHead.map(h => ({ "Requested at": new Date(), Status: "Canceled", Showing: new Date("2026-12-10T17:00:00-06:00"), "Code sent": false, Name: "Old Test", ID: "old1", Token: "tok" })[h] ?? "");
+sheets.Showings.rows = [oldHead];
+for (let i = 2; i <= 1000; i++) sheets.Showings.rows.push(oldHead.map(h => h === "Code sent" ? false : ""));
+sheets.Showings.rows.push(oldRow);
 ctx.setup();
-assert.deepStrictEqual(sheets.Showings.rows[0].slice(0, 6), ["Requested at", "Status", "Showing", "Door code", "Code sent", "Name"], "new columns inserted after Showing");
+assert.deepStrictEqual(sheets.Showings.rows[0].slice(0, 6), ["Requested at", "Status", "Date", "Time", "Door code", "Name"], "Showing split into Date and Time, Code sent removed");
+const H0 = sheets.Showings.rows[0];
+assert.strictEqual(sheets.Showings.rows[1][H0.indexOf("ID")], "old1", "stray row moved up to row 2");
+assert.strictEqual(sheets.Showings.rows[1][H0.indexOf("Time")], "5:00 PM", "time copied out");
+assert.strictEqual(formatDate(sheets.Showings.rows[1][H0.indexOf("Date")], "America/Chicago", "yyyy-MM-dd HH:mm"), "2026-12-10 00:00", "date kept, time dropped");
 ctx.setup();
 assert.strictEqual(sheets.Showings.rows[0].length, 19, "running setup twice adds nothing");
+assert.ok(!sheets.Showings.rows.slice(1).some(r => r.includes(false)), "no checkboxes left in Showings");
+assert.strictEqual(sheets["Packet requests"].rows[999][sheets["Packet requests"].rows[0].indexOf("Replied")], false, "Replied checkboxes fill the column, like in Sheets");
 assert.deepStrictEqual(Object.keys(sheets).sort(), ["Closed dates", "Packet requests", "Settings", "Showings", "Windows"]);
 
 const slots = JSON.parse(ctx.doGet({ parameter: {} }).text);
@@ -82,7 +97,7 @@ const post = b => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(b
 const person = { action: "book", name: "Jane Doe", email: "jane@example.com", phone: "512-555-0123", role: "agent", brokerage: "Example Realty", license: "0123456", start: s0.start };
 assert.deepStrictEqual(post({ ...person, name: "Jane" }), { ok: false, error: "invalid" }, "one-word name rejected");
 assert.deepStrictEqual(post({ ...person, website: "spam" }), { ok: true }, "honeypot accepted silently");
-assert.strictEqual(sheets.Showings.rows.length, 1, "honeypot did not book");
+assert.strictEqual(ctx.lastDataRow_(sheets.Showings), 2, "honeypot did not book");
 assert.deepStrictEqual(post(person), { ok: true });
 assert.deepStrictEqual(post({ ...person, email: "sam@example.com", name: "Sam Lee" }), { ok: true });
 assert.deepStrictEqual(post({ ...person, email: "kim@example.com", name: "Kim Ray" }), { ok: false, error: "full" }, "third group refused");
@@ -100,35 +115,38 @@ assert.ok(/Showing requested/.test(confirm.subject) && confirm.attachments.lengt
 assert.ok(mail.some(m => m.to === "owner@example.com" && /New showing/.test(m.subject)), "owner notified");
 
 const H = sheets.Showings.rows[0], col = n => H.indexOf(n);
-const row = sheets.Showings.rows[1];
-assert.strictEqual(row[col("Code sent")], false, "Code sent starts unticked");
+const row = sheets.Showings.rows[2];
+assert.strictEqual(row[col("Name")], "Jane Doe", "new booking lands right under the last real row, not below the checkboxes");
 const id = row[col("ID")], t = row[col("Token")];
 const get = q => JSON.parse(ctx.doGet({ parameter: q }).text);
 const m1 = mail.find(m => m.to === "jane@example.com");
 assert.ok(m1.htmlBody.includes("bizacat.github.io/5520-toscana-ave/?id=") && !m1.htmlBody.includes("script/exec"), "email links go to the website");
 assert.strictEqual(get({ action: "cancel", id, t }).state, "ask", "cancel asks first");
-assert.strictEqual(sheets.Showings.rows[1][col("Status")], "Requested", "not canceled before confirming");
+assert.strictEqual(sheets.Showings.rows[2][col("Status")], "Requested", "not canceled before confirming");
 assert.strictEqual(get({ action: "cancel", id, t, confirm: "1" }).state, "canceled");
 assert.strictEqual(get({ action: "cancel", id, t, confirm: "1" }).state, "already");
-assert.strictEqual(sheets.Showings.rows[1][col("Status")], "Canceled", "status updated, row kept");
+assert.strictEqual(sheets.Showings.rows[2][col("Status")], "Canceled", "status updated, row kept");
 assert.ok(/^Canceled: /.test(events[0].t), "calendar event marked");
 const freed = JSON.parse(ctx.doGet({ parameter: {} }).text).days.find(d => d.date === later.date);
 assert.strictEqual(freed.slots[0].n, 1, "canceled slot opens up");
 
 assert.strictEqual(get({ action: "packet", id, t }).email, "jane@example.com");
-assert.strictEqual(sheets["Packet requests"].rows.length, 2, "packet request logged");
+assert.strictEqual(sheets["Packet requests"].rows[1][1], "jane@example.com", "packet request logged in row 2");
 assert.ok(mail.some(m => m.to === "owner@example.com" && /Packet request/.test(m.subject)), "owner told about packet request");
 assert.deepStrictEqual(post({ action: "packet", email: "lee@example.com" }), { ok: true });
-assert.strictEqual(sheets["Packet requests"].rows.length, 3);
+assert.strictEqual(sheets["Packet requests"].rows[2][1], "lee@example.com", "website packet request in row 3");
 assert.ok(/BEGIN:VCALENDAR/.test(get({ action: "ics", id, t }).ics));
 assert.strictEqual(get({ action: "cancel", id, t: "wrong" }).error, "notfound", "bad token refused");
 
-// A Blocked row closes a slot without showing as booked.
-const blockDay = JSON.parse(ctx.doGet({ parameter: {} }).text).days.slice(-1)[0], bs = blockDay.slots[2];
-const blockRow = H.map(h => h === "Status" ? "Blocked" : h === "Showing" ? new Date(bs.start) : "");
-sheets.Showings.rows.push(blockRow);
-const after = JSON.parse(ctx.doGet({ parameter: {} }).text).days.slice(-1)[0].slots[2];
+// A Blocked row closes a slot without showing as booked. Typed by hand: date as a real date or as text, time as text.
+const lastDay = () => JSON.parse(ctx.doGet({ parameter: {} }).text).days.slice(-1)[0];
+const bs = lastDay().slots[2], bs3 = lastDay().slots[3];
+const typed = (date, time) => H.map(h => h === "Status" ? "Blocked" : h === "Date" ? date : h === "Time" ? time : "");
+ctx.addRecord_(sheets.Showings, Object.fromEntries(typed(ctx.at_(formatDate(new Date(bs.start), "America/Chicago", "yyyy-MM-dd"), 0), formatDate(new Date(bs.start), "America/Chicago", "h:mm a")).map((v, i) => [H[i], v])));
+ctx.addRecord_(sheets.Showings, Object.fromEntries(typed(formatDate(new Date(bs3.start), "America/Chicago", "MM/dd"), formatDate(new Date(bs3.start), "America/Chicago", "h:mm a").toLowerCase()).map((v, i) => [H[i], v])));
+const after = lastDay().slots[2], after3 = lastDay().slots[3];
 assert.deepStrictEqual([after.n, after.full], [0, true], "blocked slot is full with no bookings shown");
+assert.deepStrictEqual([after3.n, after3.full], [0, true], "typed text date like 12/13 works too");
 assert.deepStrictEqual(post({ ...person, start: bs.start, email: "zed@example.com", name: "Zed Ash" }), { ok: false, error: "full" }, "blocked slot refuses bookings");
 
 console.log("All checks passed.", mail.length, "emails would be sent.");
