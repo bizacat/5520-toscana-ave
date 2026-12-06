@@ -372,7 +372,6 @@ function book_(b) {
     (v.role === "agent" && (!v.brokerage || !v.license)) ||
     (v.role === "own" && v.proofHow === "upload" && !(b.file && b.file.data));
   if (bad) return { ok: false, error: "invalid" };
-  if (limited_("b:" + v.email.toLowerCase(), 4)) return { ok: false, error: "limit" };
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
