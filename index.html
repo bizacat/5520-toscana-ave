@@ -72,7 +72,8 @@ p { margin: 0; }
   padding-left: max(var(--gut), env(safe-area-inset-left, 0px));
   padding-right: max(var(--gut), env(safe-area-inset-right, 0px));
 }
-.bar { transition: background-color .35s ease, color .35s ease; }
+/* The bar fades; its text flips at the halfway point so it never matches the background mid-fade. */
+.bar { transition: background-color .3s linear, color 0s linear .14s; }
 .bar.dark { background: var(--ink); color: var(--paper); }
 .bar-links { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 28px); }
 .menu-btn { appearance: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
@@ -118,9 +119,6 @@ main { padding-right: var(--rail); overflow-x: clip; }
 .ph { position: relative; margin: 0; overflow: hidden; background: color-mix(in srgb, var(--on) 9%, var(--now)); max-width: 100%; }
 .shot { position: absolute; left: 0; width: 100%; top: -9%; height: 118%; object-fit: cover; background: linear-gradient(180deg, color-mix(in srgb, var(--on) 5%, transparent), color-mix(in srgb, var(--on) 17%, transparent)); will-change: transform; }
 .ph.still .shot { top: 0; height: 100%; }
-/* The hero photo never runs taller than the screen leaves room for, so it shows whole above the fold. */
-.stage .ph.still { aspect-ratio: auto; height: min(calc((100vw - var(--rail)) * 2 / 3), max(340px, calc(100vh - 290px))); height: min(calc((100vw - var(--rail)) * 2 / 3), max(340px, calc(100svh - 290px))); }
-.stage .ph.still .shot { object-position: 50% 62%; }
 .pos-curb { object-position: 22% 60%; }
 @media (max-width: 760px) {
   .pos-curb { object-position: 40% 60%; }
@@ -172,7 +170,7 @@ main { padding-right: var(--rail); overflow-x: clip; }
 .glance dd { margin: 0; font-family: var(--display); font-size: clamp(1.35rem, 2.3vw, 2.3rem); line-height: 1.12; }
 @media (max-width: 700px) { .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.more { display: inline-block; background: var(--ink); color: #FFFFFF; padding: 16px 32px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+.more { display: inline-block; background: var(--on); color: var(--now); padding: 16px 32px; border-radius: 999px; font-weight: 600; text-decoration: none; }
 .reach { margin: 0; display: flex; flex-wrap: wrap; gap: 16px clamp(32px, 5vw, 72px); }
 .reach dt { font-size: .9rem; opacity: .75; }
 .reach dd { margin: 0; font-family: var(--display); font-size: clamp(1.25rem, 2.2vw, 2rem); overflow-wrap: anywhere; user-select: text; }
@@ -288,7 +286,43 @@ html.lb-open { overflow: hidden; }
 .send { justify-self: start; font: 600 1.1rem var(--body); background: var(--forsythia); color: var(--ink); border: 0; padding: 16px 32px; cursor: pointer; border-radius: 999px; }
 .slots { border: 0; margin: 18px 0 8px; padding: 0; min-width: 0; display: grid; gap: 14px; }
 .slots legend { padding: 0; font-family: var(--display); font-size: clamp(1.4rem, 2.2vw, 1.9rem); line-height: 1.2; }
-.slots-sub { margin: -6px 0 4px; }
+.slots .day-nav { margin-top: 22px; }
+#visit { gap: clamp(36px, 4.5vw, 64px); }
+.contact { margin-block: 0; display: grid; gap: 14px; }
+.contact h3 { margin: 0; font: 600 .8rem var(--body); letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.form #formNote:empty, #packetNote:empty { display: none; }
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.sent h3 { margin: 0 0 8px; font: 400 clamp(1.4rem, 2.2vw, 1.9rem) var(--display); }
+.sent p { margin: 0; max-width: 34em; }
+.send-wrap { justify-self: start; display: inline-block; cursor: not-allowed; }
+.send-wrap:has(.send:not(:disabled)) { cursor: auto; }
+.send:disabled { opacity: .45; pointer-events: none; }
+.err.warn { color: inherit; opacity: .85; font-style: italic; }
+.form input[aria-invalid="true"] { border-bottom-color: var(--salvia); }
+.err { font-size: .8rem; font-weight: 400; color: var(--salvia); min-height: 0; }
+.err:empty { display: none; }
+[data-tone="oak"] .err { color: #F4A592; }
+[data-tone="oak"] .form input[aria-invalid="true"] { border-bottom-color: #F4A592; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.own-fields { display: grid; gap: 22px; }
+.own-fields[hidden] { display: none; }
+.proof { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
+.proof legend { padding: 0; margin-bottom: 4px; font-size: .9rem; font-weight: 500; }
+.up-hint a, .slots a.tel { color: inherit; text-underline-offset: 3px; white-space: nowrap; }
+.proof .upload { margin: 4px 0 0 32px; }
+.proof > .up-hint { margin: -8px 0 0 32px; }
+.upload[hidden], .up-hint[hidden] { display: none; }
+.upload { display: grid; gap: 8px; font-size: .9rem; font-weight: 500; }
+.upload .opt { font-weight: 400; opacity: .7; }
+.up-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.up-btn { font: 600 .95rem var(--body); border: 1.5px solid currentColor; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.up-btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.upload input:focus-visible + .up-name, .up-row:focus-within .up-btn { outline: 2px solid var(--forsythia); outline-offset: 2px; }
+.up-name { font-weight: 400; overflow-wrap: anywhere; }
+.up-hint { font-size: .8rem; font-weight: 400; opacity: .75; }
+.up-hint.bad { color: #F4A592; opacity: 1; }
+.form label.check { display: flex; align-items: flex-start; gap: 12px; font-weight: 400; font-size: .95rem; line-height: 1.45; cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--forsythia); }
 .day-nav { display: flex; align-items: center; gap: 12px; max-width: 26em; }
 .day-arrow { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent); background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center; }
 .day-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -298,8 +332,7 @@ html.lb-open { overflow: hidden; }
 .day-label b { font: 400 clamp(1.2rem, 1.8vw, 1.45rem) var(--display); }
 .day-label span { font-size: .85rem; opacity: .75; }
 .day-body { max-width: 26em; display: grid; gap: 12px; }
-.day-body .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 420px) { .day-body .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.day-body .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .day-stop { margin: 0; padding: 14px 16px; border-left: 3px solid var(--forsythia); background: color-mix(in srgb, currentColor 7%, transparent); font-size: .95rem; line-height: 1.45; }
 .day-stop button { font: 600 .95rem var(--body); color: inherit; background: none; border: 0; padding: 0; margin-top: 6px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; display: block; }
 .agent-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 22px; }
@@ -308,15 +341,13 @@ html.lb-open { overflow: hidden; }
 .chip { font: 500 .95rem var(--body); color: inherit; background: transparent; border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 6px; padding: 8px 10px; cursor: pointer; display: grid; gap: 4px; text-align: left; font-variant-numeric: tabular-nums; }
 .chip:hover:not(:disabled) { border-color: currentColor; }
 .chip:focus-visible { outline: 2px solid var(--forsythia); outline-offset: 2px; }
-.chip .dots { display: flex; gap: 4px; align-items: center; font-size: .75rem; opacity: .85; }
-.chip .dots i { width: 7px; height: 7px; border-radius: 50%; border: 1.25px solid currentColor; }
-.chip .dots i.on { background: currentColor; }
+.chip .booked { font-size: .75rem; opacity: .8; min-height: 1.3em; }
 .chip[aria-pressed="true"] { background: var(--forsythia); border-color: var(--forsythia); color: var(--ink); }
 .chip:disabled { cursor: not-allowed; opacity: .4; }
 .chip:disabled .t { text-decoration: line-through; }
 .role-note { font-size: .85rem; font-weight: 400; opacity: .8; }
 .role-note:empty { display: none; }
-.role-note.stop { margin-top: 6px; padding: 14px 16px; border-left: 3px solid var(--forsythia); background: color-mix(in srgb, currentColor 7%, transparent); font-size: .95rem; opacity: 1; line-height: 1.45; }
+.role-note.stop { margin: 10px 0 16px; padding: 18px 20px; font-size: 1.1rem; border-left: 3px solid var(--forsythia); background: color-mix(in srgb, currentColor 7%, transparent); opacity: 1; line-height: 1.5; }
 .place { margin-top: -4px; }
 .care-block { display: grid; gap: clamp(20px, 2.6vw, 36px); }
 .care-block > h2 { font-size: clamp(2.2rem, 5vw, 5rem); }
@@ -751,8 +782,9 @@ html.lb-open { overflow: hidden; }
       </div>
       <form class="form packet" id="packetForm">
         <label for="p-email" class="full">Email<input id="p-email" name="email" type="email" autocomplete="email" required></label>
+        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         <button class="send" type="submit">Request the Complete Buyer Information Packet</button>
-        <p class="fine full" id="packetNote" role="status">This form is a preview and does not send anything yet.</p>
+        <p class="fine full" id="packetNote" role="status"></p>
       </form>
     </div>
   </section>
@@ -765,7 +797,7 @@ html.lb-open { overflow: hidden; }
       <div class="asks faq">
         <details><summary>Why are you selling?</summary><p>I'm relocating out of state, and I have flexibility on the timeline.</p></details>
         <details><summary>How did you arrive at the price?</summary><p><span class="todo">Recent nearby sales and the appraisal, if you get one</span></p></details>
-        <details><summary>How do showings work?</summary><p>The home is owner-occupied, so showings are by appointment. Buyers without an agent are asked for a pre-approval letter or proof of funds and a photo ID, which are deleted after the showing. For weekend showings, documents are due by noon on Friday.</p></details>
+        <details><summary>How do showings work?</summary><p>The home is owner-occupied, so showings are by appointment. Buyers without an agent are asked for a pre-approval letter or proof of funds, which is deleted after the showing, and a photo ID at the door. It's needed by 12 p.m. on the day of a weekday showing, or by 12 p.m. Friday for a weekend showing.</p></details>
         <details><summary>Do you work with buyer's agents?</summary><p>Yes. I'm open to all written offers. Feel free to include your requested commission in the contract. I evaluate every offer on its net terms.</p></details>
         <details><summary>How do I make an offer?</summary><p>Use the standard TREC One to Four Family Residential Contract and email it with a pre-approval letter or proof of funds dated within the last 30 days. Title is through Rise Title. Please allow 24 to 48 hours for a response.</p></details>
         <details><summary>What stays with the house?</summary><p>The Wyze security system, the rain barrel and the garden care guide.<span class="todo">Add appliances, shades and anything else</span></p></details>
@@ -779,26 +811,35 @@ html.lb-open { overflow: hidden; }
     <div class="wrap head">
       <p class="label">Visit</p>
       <h2>Come see it in person.</h2>
-      <dl class="reach">
-        <div><dt>Text</dt><dd>(512) 920-0588</dd></div>
-        <div><dt>Email</dt><dd>5520ToscanaAvenue@gmail.com</dd></div>
-      </dl>
     </div>
     <div class="wrap">
       <form class="form" id="form" novalidate>
-        <label for="f-name">Your name<input id="f-name" name="name" autocomplete="name" required></label>
-        <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
-        <label for="f-phone">Phone<input id="f-phone" name="phone" type="tel" autocomplete="tel" required></label>
-        <label for="f-role" class="full">Which describes you?<select id="f-role" name="role" required><option value="" selected disabled>Choose one</option><option value="buyer-agent">Buying with an agent</option><option value="agent">I am an agent</option><option value="own">Buying on my own, with pre-approval or proof of funds</option><option value="looking">Just looking for now</option></select><span class="role-note" id="roleNote"></span></label>
+        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <label for="f-name">First and last name<input id="f-name" name="name" autocomplete="name" data-check="name" required><span class="err" aria-live="polite"></span></label>
+        <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" data-check="email" required><span class="err" aria-live="polite"></span></label>
+        <label for="f-phone">Phone<input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="512-555-0123" data-check="phone" required><span class="err" aria-live="polite"></span></label>
+        <label for="f-role" class="full">Which describes you?<select id="f-role" name="role" required><option value="" selected disabled>Choose one</option><option value="buyer-agent">Buying with an agent</option><option value="agent">I am an agent</option><option value="own">Buying on my own, with pre-approval or proof of funds</option><option value="looking">Just looking for now</option></select><span class="err" aria-live="polite"></span><span class="role-note" id="roleNote"></span></label>
         <div class="full agent-fields" id="agentFields" hidden>
-          <label for="a-name" data-for="buyer-agent">Agent's name<input id="a-name" name="agentName" autocomplete="off"></label>
-          <label for="a-broker">Brokerage<input id="a-broker" name="brokerage" autocomplete="organization"></label>
-          <label for="a-phone" data-for="buyer-agent">Agent's phone<input id="a-phone" name="agentPhone" type="tel" autocomplete="off"></label>
-          <label for="a-lic" data-for="agent">TREC license number<input id="a-lic" name="license" inputmode="numeric" autocomplete="off"></label>
+          <label for="a-name" data-for="buyer-agent">Agent's first and last name<input id="a-name" name="agentName" autocomplete="off" data-check="name"><span class="err" aria-live="polite"></span></label>
+          <label for="a-broker" data-for="agent">Brokerage<input id="a-broker" name="brokerage" autocomplete="organization"><span class="err" aria-live="polite"></span></label>
+          <label for="a-phone" data-for="buyer-agent">Agent's phone<input id="a-phone" name="agentPhone" type="tel" inputmode="numeric" autocomplete="off" placeholder="512-555-0123" data-check="phone"><span class="err" aria-live="polite"></span></label>
+          <label for="a-lic" data-for="agent">TREC license number<input id="a-lic" name="license" inputmode="numeric" autocomplete="off"><span class="err" aria-live="polite"></span></label>
+        </div>
+        <div class="full own-fields" id="ownFields" hidden>
+          <fieldset class="proof">
+            <legend>Pre-approval or proof of funds to be verified before the showing is confirmed</legend>
+            <label class="check" for="pr-em"><input type="radio" id="pr-em" name="proofHow" value="email"><span>Email it after booking</span></label>
+            <p class="up-hint" id="emailHint" hidden>Reply to the booking confirmation with it attached, or send it to <a href="mailto:5520ToscanaAvenue@gmail.com?subject=Pre-approval%20for%205520%20Toscana%20showing">5520ToscanaAvenue@gmail.com</a>.</p>
+            <label class="check" for="pr-up"><input type="radio" id="pr-up" name="proofHow" value="upload" checked><span>Upload it now</span></label>
+            <div class="upload" id="uploadBox" hidden>
+              <div class="up-row"><label class="up-btn" for="o-file">Choose a file</label><input type="file" id="o-file" name="proof" class="sr" accept=".pdf,.jpg,.jpeg,.png,.heic,application/pdf,image/*"><span class="up-name" id="upName"></span></div>
+              <span class="up-hint" id="upHint">PDF or photo, up to 10 MB. Kept private and deleted after the showing.</span>
+            </div>
+            <span class="err" aria-live="polite"></span>
+          </fieldset>
         </div>
         <fieldset class="full slots" id="slots" hidden>
           <legend>Pick a showing time</legend>
-          <p class="fine slots-sub">Each half hour fits up to three groups, so you may overlap with other buyers.</p>
           <div class="day-nav">
             <button type="button" class="day-arrow" id="dayPrev" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
             <div class="day-label" id="dayLabel" aria-live="polite"></div>
@@ -806,11 +847,18 @@ html.lb-open { overflow: hidden; }
           </div>
           <div class="day-body" id="dayBody"></div>
           <input type="hidden" name="slot" id="f-slot">
-          <p class="fine">None of these work? Text (512) 920-0588 and I'll find another time.</p>
+          <span class="err" aria-live="polite"></span>
         </fieldset>
-        <button class="send" type="submit" id="sendBtn">Request a showing</button>
-        <p class="fine full" id="formNote" role="status">This form is a preview and does not send anything yet.</p>
+        <span class="send-wrap" id="sendWrap"><button class="send" type="submit" id="sendBtn">Request a showing</button></span>
+        <p class="fine full" id="formNote" role="status"></p>
       </form>
+    </div>
+    <div class="wrap contact">
+      <h3>Contact</h3>
+      <dl class="reach">
+        <div><dt>Text</dt><dd>(512) 920-0588</dd></div>
+        <div><dt>Email</dt><dd>5520ToscanaAvenue@gmail.com</dd></div>
+      </dl>
     </div>
     <div class="wrap">
       <p class="fine" style="max-width:38em">5520 Toscana Ave, Austin, TX 78724. Offered by the owner without regard to race, color, religion, sex, disability, familial status or national origin. Details are believed accurate but are not guaranteed. Buyers should verify them independently.</p>
@@ -1242,52 +1290,73 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   mnav.addEventListener("click",function(e){ if(e.target.closest("a")) setMenu(false); });
   addEventListener("keydown",function(e){ if(e.key==="Escape"&&!mnav.hidden){ setMenu(false); menuBtn.focus(); } });
 
-  document.getElementById("packetForm").addEventListener("submit",function(e){ e.preventDefault(); document.getElementById("packetNote").textContent="Preview only. Nothing was sent. Connect a form service before launch."; });
-  /* Showing slots. The weekly schedule and booking counts are sample data for now;
-     later they come from the Showing slots tab of the Google Sheet. Add ?now=2026-12-11T15:00 to the URL to preview another moment. */
+  /* Showing slots come from the Google Apps Script web app (apps-script/Code.js).
+     If SCRIPT_URL is ever emptied, the picker falls back to sample times and the forms send nothing. */
+  var SCRIPT_URL="https://script.google.com/macros/s/AKfycbyGuZCFQ6c6UKemGwFuOcnYIBlMVo52Cz0wg5_KksnR6-ki9ibQUSrLbDe7_WgEb_eTNA/exec";
   var form=document.getElementById("form"), slotsBox=document.getElementById("slots"), dayLabel=document.getElementById("dayLabel"), dayBody=document.getElementById("dayBody");
   var dayPrev=document.getElementById("dayPrev"), dayNext=document.getElementById("dayNext"), slotInput=document.getElementById("f-slot");
-  var roleSel=document.getElementById("f-role"), roleNote=document.getElementById("roleNote"), agentFields=document.getElementById("agentFields"), sendBtn=document.getElementById("sendBtn"), formNote=document.getElementById("formNote");
+  var roleSel=document.getElementById("f-role"), roleNote=document.getElementById("roleNote"), agentFields=document.getElementById("agentFields"), ownFields=document.getElementById("ownFields"), proofHow=[].slice.call(document.querySelectorAll("[name=proofHow]")), uploadBox=document.getElementById("uploadBox"), emailHint=document.getElementById("emailHint"), sendBtn=document.getElementById("sendBtn"), formNote=document.getElementById("formNote");
   var nowParam=new URLSearchParams(location.search).get("now"), NOW=nowParam?new Date(nowParam):new Date();
-  var SCHEDULE={4:[17,19],6:[10,13],0:[13,16]}, CAP=3, LEAD_HOURS=2, DAYS_AHEAD=7;
-  var DOW=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  function hm(h){ var hr=Math.floor(h), m=h%1?"30":"00", ap=hr<12?"am":"pm"; hr=hr%12||12; return {t:hr+":"+m, ap:ap, short:hr+(m==="00"?"":":"+m)+" "+ap}; }
-  function dayName(d){ return DOW[d.getDay()]+", "+MON[d.getMonth()]+" "+d.getDate(); }
-  function docsDeadline(d){ var c=new Date(d); c.setDate(c.getDate()-1); while(c.getDay()===0||c.getDay()===6) c.setDate(c.getDate()-1); c.setHours(12,0,0,0); return c; }
-  var days=[], today=new Date(NOW); today.setHours(0,0,0,0);
-  for(var i=0;i<=DAYS_AHEAD;i++){
-    var d=new Date(today); d.setDate(d.getDate()+i); var w=SCHEDULE[d.getDay()]; if(!w) continue;
-    var slots=[];
-    for(var h=w[0]; h<w[1]; h+=.5){
-      var at=new Date(d); at.setHours(Math.floor(h),h%1?30:0,0,0);
-      if(at-NOW < LEAD_HOURS*36e5) continue;
-      var seed=(d.getDate()*7+h*6)%11, n=seed<4?0:seed<7?1:seed<9?2:3;
-      slots.push({h:h, n:n, label:dayName(d)+", "+hm(h).t+" "+hm(h).ap});
+  var CAP=2, days=[], loadState="loading";
+
+  /* Sample data in the same shape the script returns. */
+  function sampleData(){
+    var SCHEDULE={2:[17,19],4:[17,19],6:[10,12],0:[13,15]}, DOW=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    function t(h){ var hr=Math.floor(h); return {time:(hr%12||12)+":"+(h%1?"30":"00"), ap:hr<12?"am":"pm", short:(hr%12||12)+(h%1?":30":"")}; }
+    function deadline(d,first){ var c=new Date(d), wk=c.getDay()>0&&c.getDay()<6; if(!(wk&&first>=13)){ c.setDate(c.getDate()-1); while(c.getDay()===0||c.getDay()===6) c.setDate(c.getDate()-1); } c.setHours(12,0,0,0); return c.getTime(); }
+    var out=[], today=new Date(NOW); today.setHours(0,0,0,0);
+    for(var i=0;i<=7;i++){
+      var d=new Date(today); d.setDate(d.getDate()+i); var w=SCHEDULE[d.getDay()]; if(!w) continue;
+      var slots=[];
+      for(var h=w[0];h<w[1];h+=.5){ var at=new Date(d); at.setHours(Math.floor(h),h%1?30:0,0,0); var seed=(d.getDate()*7+h*6)%11; slots.push({start:at.getTime(), time:t(h).time, ap:t(h).ap, n:seed<5?0:seed<9?1:2}); }
+      var a=t(w[0]), z=t(w[1]);
+      out.push({date:d.toISOString().slice(0,10), label:DOW[d.getDay()]+", "+MON[d.getMonth()]+" "+d.getDate(), rel:i===0?"Today":i===1?"Tomorrow":"", range:(a.ap===z.ap?a.short:a.short+" "+a.ap)+"–"+z.short+" "+z.ap, weekend:d.getDay()===0||d.getDay()===6, deadline:deadline(d,w[0]), slots:slots});
     }
-    if(slots.length) days.push({date:d, range:[w[0],w[1]], slots:slots, offset:i, deadline:docsDeadline(d)});
+    return {ok:true, capacity:2, leadHours:2, shortLeadHours:.5, days:out};
   }
+
+  /* Keeps the days and times that can still be booked: an empty window needs leadHours of notice, one with a booking needs shortLeadHours. */
+  function setData(data){
+    CAP=data.capacity||2;
+    days=data.days.map(function(d){
+      var lead=(d.slots.some(function(s){return s.n>0;})?data.shortLeadHours:data.leadHours)*36e5;
+      var slots=d.slots.filter(function(s){ return s.start-NOW>=lead; }).map(function(s){ s.label=d.label+", "+s.time+" "+s.ap; return s; });
+      return {label:d.label, rel:d.rel, range:d.range, weekend:d.weekend, deadline:d.deadline, slots:slots};
+    }).filter(function(d){ return d.slots.length; });
+    loadState="ready";
+  }
+  function loadSlots(){
+    if(!SCRIPT_URL){ setData(sampleData()); return Promise.resolve(); }
+    loadState="loading";
+    return fetch(SCRIPT_URL+"?action=slots").then(function(r){ return r.json(); }).then(function(data){
+      if(!data.ok) throw new Error("slots");
+      setData(data);
+    }).catch(function(){ days=[]; loadState="error"; });
+  }
+
   var cur=0;
   function role(){ return roleSel.value; }
   function blocked(day){ return role()==="own" && NOW>=day.deadline; }
   function firstOpen(from){ for(var k=from||0;k<days.length;k++) if(!blocked(days[k])) return k; return -1; }
   function renderDay(){
-    if(!days.length){ dayLabel.innerHTML="<b>No times this week</b>"; dayBody.innerHTML=""; dayPrev.disabled=dayNext.disabled=true; return; }
-    var day=days[cur], a=hm(day.range[0]), z=hm(day.range[1]);
+    if(!days.length){
+      dayLabel.innerHTML="<b>"+(loadState==="loading"?"Loading times…":loadState==="error"?"Times couldn't load":"No open times this week")+"</b>"+(loadState==="loading"?"":"<span>Text (512) 920-0588 to set up a showing.</span>");
+      dayBody.innerHTML=""; dayPrev.disabled=dayNext.disabled=true; return;
+    }
+    var day=days[cur];
     var total=day.slots.reduce(function(t,s){return t+s.n;},0);
-    var when=day.offset===0?"Today":day.offset===1?"Tomorrow":"";
-    var range=(a.ap===z.ap?a.short.replace(" "+a.ap,""):a.short)+"–"+z.short;
-    dayLabel.innerHTML="<b>"+dayName(day.date)+"</b><span>"+[when,range,total?total+" booked":""].filter(Boolean).join(" · ")+"</span>";
+    dayLabel.innerHTML="<b>"+day.label+"</b><span>"+[day.rel,day.range,total?total+" booked":""].filter(Boolean).join(" · ")+"</span>";
     dayPrev.disabled=cur===0; dayNext.disabled=cur===days.length-1;
     if(blocked(day)){
-      var nxt=firstOpen(cur+1), dl=day.deadline;
-      var h='<p class="day-stop">Your pre-approval or proof of funds has to be verified before you can see the home. For '+DOW[day.date.getDay()]+' showings it was due by noon '+(dl.getDay()===day.date.getDay()-1?"the day before":DOW[dl.getDay()])+', so this day is closed to buyers without an agent.';
-      h+= nxt>-1 ? '<button type="button" data-go="'+nxt+'">See '+dayName(days[nxt].date)+'</button>' : ' Text (512) 920-0588 to set up a time once your documents are verified.';
+      var nxt=firstOpen(cur+1);
+      var h='<p class="day-stop">Your pre-approval or proof of funds has to be verified before you can see the home. Buyers without an agent need to schedule in advance so there is time to verify it before '+(day.weekend?'weekend showings':'the showing')+'.';
+      h+= nxt>-1 ? '<button type="button" data-go="'+nxt+'">Next available</button>' : ' Text (512) 920-0588 to set up a time once your documents are verified.';
       dayBody.innerHTML=h+'</p>'; return;
     }
     var c='<div class="chips">';
     day.slots.forEach(function(s){
-      var full=s.n>=CAP, dots=""; for(var k=0;k<CAP;k++) dots+="<i"+(k<s.n?' class="on"':"")+"></i>";
-      c+='<button type="button" class="chip" aria-pressed="'+(slotInput.value===s.label)+'" data-slot="'+s.label+'"'+(full?" disabled":"")+' aria-label="'+s.label+(full?", full":", "+s.n+" of "+CAP+" booked")+'"><span class="t">'+hm(s.h).t+'</span><span class="dots">'+(full?"Full":dots)+"</span></button>";
+      var full=s.n>=CAP, note=full?"Full":s.n?s.n+" booked":"";
+      c+='<button type="button" class="chip" aria-pressed="'+(slotInput.value===String(s.start))+'" data-slot="'+s.start+'"'+(full?" disabled":"")+' aria-label="'+s.label+(full?", full":", "+s.n+" of "+CAP+" booked")+'"><span class="t">'+s.time+'</span><span class="booked">'+note+"</span></button>";
     });
     dayBody.innerHTML=c+"</div>";
   }
@@ -1297,12 +1366,9 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   dayBody.addEventListener("click",function(e){
     var g=e.target.closest("[data-go]"); if(g){ go(+g.dataset.go); return; }
     var b=e.target.closest(".chip"); if(!b||b.disabled) return;
-    slotInput.value=b.dataset.slot; renderDay();
+    slotInput.value=b.dataset.slot; renderDay(); updateSend();
   });
   var NOTES={
-    "buyer-agent":"I'll look up your agent's license with TREC, then text them a door code. Your agent comes to the showing with you.",
-    "agent":"I'll look up your license with TREC, then text you a door code.",
-    "own":"Your time is held until your pre-approval or proof of funds and a photo ID arrive by email and are verified. They're due by noon the business day before, or noon Friday for weekend showings.",
     "looking":"Showings are for buyers who are ready to make an offer. You can still request the buyer packet above, or text (512) 920-0588 with questions."
   };
   function onRole(){
@@ -1310,20 +1376,152 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     roleNote.textContent=NOTES[r]||""; roleNote.classList.toggle("stop",r==="looking");
     agentFields.hidden=!(r==="buyer-agent"||r==="agent");
     [].forEach.call(agentFields.querySelectorAll("label"),function(l){ var on=!agentFields.hidden&&(!l.dataset.for||l.dataset.for===r); l.hidden=!on; l.querySelector("input").required=on; });
+    ownFields.hidden=r!=="own"; proofHow[0].required=r==="own"; onProof();
     slotsBox.hidden=!r||r==="looking"; sendBtn.hidden=r==="looking";
-    var picked=days.filter(function(d){ return d.slots.some(function(s){return s.label===slotInput.value;}); })[0];
-    if(picked&&blocked(picked)) slotInput.value="";
-    if(!picked||blocked(days[cur])){ var f=firstOpen(0); cur=f>-1?f:0; }
-    renderDay(); formNote.textContent="This form is a preview and does not send anything yet.";
+    refreshDays(); formNote.textContent="";
   }
-  roleSel.addEventListener("change",onRole); onRole();
+  /* Keeps the picked time if it is still bookable for this visitor, and opens on the first day they can book. */
+  function refreshDays(){
+    var picked=days.filter(function(d){ return d.slots.some(function(s){return String(s.start)===slotInput.value&&s.n<CAP;}); })[0];
+    if(!picked||blocked(picked)) slotInput.value="";
+    if(!picked||!days[cur]||blocked(days[cur])){ var f=firstOpen(0); cur=f>-1?f:0; }
+    renderDay(); updateSend();
+  }
 
+  /* Field checks: names are letters only with a first and last name, phones are 10 digits shown as 512-555-0123. */
+  var CHECKS={
+    name:{clean:function(v){ return v.replace(/[^A-Za-z\u00C0-\u024F' .\-\u2019]/g,"").replace(/\s{2,}/g," "); },
+          test:function(v){ return /^[A-Za-z\u00C0-\u024F'.\-\u2019]+( [A-Za-z\u00C0-\u024F'.\-\u2019]+)+$/.test(v.trim()); }, msg:"Enter a first and last name."},
+    phone:{clean:function(v){ var d=v.replace(/\D/g,""); if(d.length===11&&d[0]==="1") d=d.slice(1); d=d.slice(0,10); return d.length>6?d.slice(0,3)+"-"+d.slice(3,6)+"-"+d.slice(6):d.length>3?d.slice(0,3)+"-"+d.slice(3):d; },
+          test:function(v){ return /^[2-9]\d{2}-\d{3}-\d{4}$/.test(v); }, msg:"Enter a 10-digit phone number."},
+    email:{test:function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }, msg:"Enter a full email address, like name@example.com."}
+  };
+  var checked=[].slice.call(form.querySelectorAll("[data-check]")), touched={};
+  function check(el){ var c=CHECKS[el.dataset.check]; el.setCustomValidity(el.value&&!c.test(el.value)?c.msg:""); }
+  checked.forEach(function(el){
+    var c=CHECKS[el.dataset.check];
+    if(el.dataset.check==="phone") el.addEventListener("beforeinput",function(e){ if(e.inputType==="insertText"&&e.data&&e.data.length===1&&/\D/.test(e.data)) e.preventDefault(); });
+    el.addEventListener("input",function(){ if(c.clean){ var v=c.clean(el.value); if(v!==el.value) el.value=v; } check(el); });
+    el.addEventListener("blur",function(){ if(el.dataset.check==="name") el.value=el.value.trim(); check(el); if(el.value) touched[el.id]=true; paint(); updateSend(); });
+  });
+
+  var fileIn=document.getElementById("o-file"), upName=document.getElementById("upName"), upHint=document.getElementById("upHint"), HINT=upHint.textContent;
+  fileIn.addEventListener("change",function(){
+    var f=fileIn.files[0]; upHint.classList.remove("bad"); upHint.textContent=HINT; upName.textContent="";
+    if(!f) return;
+    var okType=/\.(pdf|jpe?g|png|heic)$/i.test(f.name);
+    if(!okType||f.size>10*1024*1024){ fileIn.value=""; upHint.classList.add("bad"); upHint.textContent=!okType?"Please choose a PDF or a photo (JPG, PNG or HEIC).":"That file is over 10 MB. Try a smaller copy, or email it instead."; return; }
+    upName.textContent=f.name;
+  });
+
+  function onProof(){
+    var how=(proofHow.filter(function(x){return x.checked;})[0]||{}).value;
+    uploadBox.hidden=how!=="upload"; emailHint.hidden=how!=="email";
+    fileIn.required=role()==="own"&&how==="upload";
+  }
+  proofHow.forEach(function(x){ x.addEventListener("change",onProof); });
+  /* Fill-in order: touching any part of the form flags required fields above it that are still incomplete. */
+  function $(id){ return document.getElementById(id); }
+  function field(id,test,msg){ var el=$(id); return {id:id, box:el.closest("label"), ctl:el, shown:function(){ return !el.closest("[hidden]"); }, missing:function(){ return !test(el.value); }, msg:msg}; }
+  function filled(v){ return !!v.trim(); }
+  var steps=[
+    field("f-name",CHECKS.name.test,CHECKS.name.msg),
+    field("f-email",CHECKS.email.test,CHECKS.email.msg),
+    field("f-phone",CHECKS.phone.test,CHECKS.phone.msg),
+    field("f-role",filled,"Choose one."),
+    field("a-name",CHECKS.name.test,CHECKS.name.msg),
+    field("a-broker",filled,"Enter the brokerage."),
+    field("a-phone",CHECKS.phone.test,CHECKS.phone.msg),
+    field("a-lic",filled,"Enter the license number."),
+    {id:"proof", box:ownFields.querySelector(".proof"), shown:function(){ return !ownFields.hidden; }, missing:function(){ return $("pr-up").checked&&!fileIn.files.length; }, msg:"Choose a file, or pick Email it after booking."},
+    {id:"slot", box:slotsBox, shown:function(){ return !slotsBox.hidden; }, missing:function(){ return !slotInput.value; }, msg:"Pick a time."}
+  ];
+  var flagged={}, current=-1;
+  function errOf(st){ var e=st.box.querySelectorAll(".err"); return e[e.length-1]; }
+  function paint(){
+    var above=false;
+    steps.forEach(function(st,i){
+      var err=errOf(st), msg="", warn=false;
+      if(st.shown()){
+        var miss=st.missing();
+        if(!miss) flagged[st.id]=false;
+        if(miss&&(flagged[st.id]||(touched[st.id]&&st.ctl&&st.ctl.value))) msg=st.msg;
+        if(!msg&&i===current&&above){ msg="Complete the fields above first."; warn=true; }
+        if(miss&&i<current) above=true;
+      }
+      if(err){ err.textContent=msg; err.classList.toggle("warn",warn); }
+      if(st.ctl&&st.ctl.tagName==="INPUT") st.ctl.setAttribute("aria-invalid",msg&&!warn?"true":"false");
+    });
+  }
+  function reach(t){
+    var idx=-1; steps.forEach(function(st,i){ if(st.box.contains(t)) idx=i; });
+    if(idx<0) return;
+    current=idx;
+    steps.forEach(function(st,i){ if(i<idx&&st.shown()&&st.missing()) flagged[st.id]=true; });
+    paint();
+  }
+  ["focusin","click","input","change"].forEach(function(ev){ form.addEventListener(ev,function(e){ reach(e.target); },true); });
+  $("sendWrap").addEventListener("click",function(){
+    if(!sendBtn.disabled) return;
+    current=-1; var first=null;
+    steps.forEach(function(st){ if(st.shown()&&st.missing()){ flagged[st.id]=true; if(!first) first=st; } });
+    paint(); if(first){ var f=first.ctl||first.box.querySelector("button:not(:disabled),input"); if(f) f.focus({preventScroll:false}); }
+  });
+  function updateSend(){ sendBtn.disabled=!(roleSel.value&&roleSel.value!=="looking"&&slotInput.value&&form.checkValidity()); paint(); }
+  form.addEventListener("input",updateSend); form.addEventListener("change",updateSend);
+  roleSel.selectedIndex=0;
+  addEventListener("pageshow",function(){ roleSel.selectedIndex=0; onRole(); });
+  roleSel.addEventListener("change",onRole); onRole();
+  loadSlots().then(refreshDays);
+
+  function chosen(){ for(var k=0;k<days.length;k++) for(var j=0;j<days[k].slots.length;j++) if(String(days[k].slots[j].start)===slotInput.value) return days[k].slots[j]; return null; }
+  function readFile(f){ return new Promise(function(ok,fail){ var r=new FileReader(); r.onload=function(){ ok(String(r.result).split(",")[1]); }; r.onerror=fail; r.readAsDataURL(f); }); }
+  var ERRORS={
+    full:"That time just filled up. Pick another time above.",
+    gone:"That time is no longer available. Pick another time above.",
+    deadline:"That day is now closed to buyers without an agent. Pick another time above.",
+    limit:"Several requests were already sent from this email. Text (512) 920-0588 for help.",
+    invalid:"Something in the form needs a second look. Check the fields above."
+  };
   form.addEventListener("submit",function(e){
     e.preventDefault();
-    if(role()==="looking") return;
+    if(role()==="looking"||sendBtn.disabled) return;
     if(!form.reportValidity()) return;
-    if(!slotInput.value){ formNote.textContent="Pick a time above first."; var c=dayBody.querySelector(".chip:not(:disabled)"); if(c) c.focus(); return; }
-    formNote.textContent="Preview only. Nothing was sent. You picked "+slotInput.value+".";
+    var slot=chosen(); if(!slot){ formNote.textContent="Pick a time above first."; return; }
+    if(!SCRIPT_URL){ formNote.textContent="Preview only. Nothing was sent. You picked "+slot.label+"."; return; }
+    var v=function(id){ return document.getElementById(id).value.trim(); }, r=role();
+    var body={action:"book", website:form.elements.website.value, name:v("f-name"), email:v("f-email"), phone:v("f-phone"), role:r, start:slot.start,
+      agentName:r==="buyer-agent"?v("a-name"):"", agentPhone:r==="buyer-agent"?v("a-phone"):"", brokerage:r==="agent"?v("a-broker"):"", license:r==="agent"?v("a-lic"):"",
+      proofHow:r==="own"?(document.getElementById("pr-up").checked?"upload":"email"):""};
+    var f=r==="own"&&body.proofHow==="upload"?fileIn.files[0]:null;
+    sendBtn.disabled=true; sendBtn.textContent="Sending…"; formNote.textContent="";
+    (f?readFile(f).then(function(data){ body.file={name:f.name, type:f.type, data:data}; }):Promise.resolve())
+    .then(function(){ return fetch(SCRIPT_URL,{method:"POST", body:JSON.stringify(body)}); })
+    .then(function(res){ return res.json(); })
+    .then(function(out){
+      if(out.ok){
+        form.innerHTML='<div class="full sent" role="status"><h3>Request sent.</h3><p>A confirmation is on its way to '+body.email.replace(/[<>&"]/g,"")+'.'+(r==="own"&&body.proofHow==="email"?' It says when your pre-approval or proof of funds is needed.':'')+'</p></div>';
+        return;
+      }
+      formNote.textContent=ERRORS[out.error]||"Something went wrong. Text (512) 920-0588 to book.";
+      if(out.error==="full"||out.error==="gone"||out.error==="deadline"){ slotInput.value=""; return loadSlots().then(refreshDays); }
+    })
+    .catch(function(){ formNote.textContent="Something went wrong. Text (512) 920-0588 to book."; })
+    .then(function(){ if(sendBtn.isConnected){ sendBtn.textContent="Request a showing"; updateSend(); } });
+  });
+
+  /* Buyer packet form */
+  var packetForm=document.getElementById("packetForm"), packetNote=document.getElementById("packetNote");
+  packetForm.addEventListener("submit",function(e){
+    e.preventDefault();
+    var em=document.getElementById("p-email").value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){ packetNote.textContent="Enter a full email address, like name@example.com."; return; }
+    if(!SCRIPT_URL){ packetNote.textContent="Preview only. Nothing was sent."; return; }
+    var btn=packetForm.querySelector("button"); btn.disabled=true; packetNote.textContent="Sending…";
+    fetch(SCRIPT_URL,{method:"POST", body:JSON.stringify({action:"packet", email:em, website:packetForm.elements.website.value})})
+      .then(function(r){ return r.json(); })
+      .then(function(out){ packetNote.textContent=out.ok?"Request received. The packet is on its way to "+em+".":"Something went wrong. Text (512) 920-0588 for the packet."; if(!out.ok) btn.disabled=false; })
+      .catch(function(){ packetNote.textContent="Something went wrong. Text (512) 920-0588 for the packet."; btn.disabled=false; });
   });
 })();
 </script>
