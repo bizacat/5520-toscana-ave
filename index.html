@@ -30,7 +30,8 @@ img { max-width: 100%; }
   --oak: #1D3A2B;
   --leaf: #C8DBBF;
   --stucco: #A3CBD2;
-  --salvia: #EC8068;
+  --salvia: #F9A48E; /* front door: Glidden PPG1193-5 Coral Serenade */
+  --alert: #B4432E;
   --mist: #EEF3E6;
   --display: "Young Serif", Georgia, "Times New Roman", serif;
   --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
@@ -184,7 +185,7 @@ main { padding-right: var(--rail); overflow-x: clip; }
 .names small { display: block; margin-top: 2px; font: 400 .95rem/1.4 var(--body); opacity: .75; }
 body.on-plants .stem { display: none; }
 [hidden] { display: none !important; }
-.bleed-l { padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
+.bleed-l { padding-right: 0; }
 @media (max-width: 760px) { .grid > * { grid-column: span 12; } }
 .note { display: grid; gap: 14px; align-self: center; padding-block: clamp(8px, 2vw, 32px); }
 
@@ -217,6 +218,22 @@ body.on-plants .stem { display: none; }
 .plate .specimen { width: 100%; height: 100%; }
 .plate img.specimen { object-fit: contain; object-position: center bottom; }
 .plan { margin: 0; }
+/* Photos stacked full width, evenly and tightly spaced */
+.pstack { display: grid; gap: clamp(10px, 1.2vw, 18px); }
+.yard { display: grid; gap: clamp(10px, 1.2vw, 18px); }
+.bullets ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 6px; }
+/* Desktop: the first row of facts sits on a soft panel; the rest step down a size */
+@media (min-width: 701px) {
+  .glance { isolation: isolate; border-top: 0; padding-top: 0; }
+  .glance::before { content: ""; grid-row: 1; grid-column: 1 / -1; z-index: -1; margin: -18px -22px; border-radius: 6px; background: color-mix(in srgb, var(--on) 6%, transparent); }
+  .glance > div:nth-child(-n+4) { grid-row: 1; }
+  .glance > div:nth-child(1) { grid-column: 1; } .glance > div:nth-child(2) { grid-column: 2; } .glance > div:nth-child(3) { grid-column: 3; } .glance > div:nth-child(4) { grid-column: 4; }
+  .glance > div:nth-child(n+5) dd { font-size: clamp(1.15rem, 1.7vw, 1.75rem); }
+  .glance > div:nth-child(n+5):nth-child(-n+8) { margin-top: 14px; }
+}
+/* Header showing link: full words where there is room */
+.bar-book .bk-short { display: none; }
+@media (max-width: 459px) { .bar-book .bk-long { display: none; } .bar-book .bk-short { display: inline; } }
 
 /* Photo slideshow: one deck, opened at whichever photo was clicked. */
 .zoomable { cursor: zoom-in; }
@@ -312,6 +329,8 @@ html.lb-open { overflow: hidden; }
 .slots legend { padding: 0; font-family: var(--display); font-size: clamp(1.4rem, 2.2vw, 1.9rem); line-height: 1.2; }
 .slots .day-nav { margin-top: 22px; }
 #visit { gap: clamp(36px, 4.5vw, 64px); }
+#visit .contact { margin-top: clamp(16px, 2vw, 32px); }
+.yard-head { padding-block: clamp(77px, 12vw, 184px) clamp(40px, 5vw, 72px); }
 .contact { margin-block: 0; display: grid; gap: 14px; }
 .contact h3 { margin: 0; font: 600 .8rem var(--body); letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
 .form #formNote:empty, #packetNote:empty { display: none; }
@@ -322,8 +341,8 @@ html.lb-open { overflow: hidden; }
 .send-wrap:has(.send:not(:disabled)) { cursor: auto; }
 .send:disabled { opacity: .45; pointer-events: none; }
 .err.warn { color: inherit; opacity: .85; font-style: italic; }
-.form input[aria-invalid="true"] { border-bottom-color: var(--salvia); }
-.err { font-size: .8rem; font-weight: 400; color: var(--salvia); min-height: 0; }
+.form input[aria-invalid="true"] { border-bottom-color: var(--alert); }
+.err { font-size: .8rem; font-weight: 400; color: var(--alert); min-height: 0; }
 .err:empty { display: none; }
 [data-tone="oak"] .err { color: #F4A592; }
 [data-tone="oak"] .form input[aria-invalid="true"] { border-bottom-color: #F4A592; }
@@ -470,6 +489,9 @@ html.lb-open { overflow: hidden; }
 .checklist li { padding: 10px 0 10px 28px; border-top: 1px solid color-mix(in srgb, var(--on) 18%, transparent); position: relative; }
 .checklist li::before { content: ""; position: absolute; left: 4px; top: 50%; width: 12px; height: 6px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-70%) rotate(-45deg); }
 .packet { grid-template-columns: 1fr; max-width: 30em; }
+.packet-cta { margin-top: clamp(48px, 6vw, 88px); }
+.packet-cta .packet { max-width: none; align-items: end; }
+@media (min-width: 640px) { .packet-cta .packet { grid-template-columns: minmax(0, 1fr) auto; } }
 .packet .send { background: var(--ink); color: var(--paper); text-align: center; line-height: 1.3; }
 .fine { font-size: .9rem; opacity: .8; max-width: 52em; }
 
@@ -486,7 +508,7 @@ html.lb-open { overflow: hidden; }
   <a class="mark" href="#top">5520 Toscana</a>
   <div class="bar-links">
     <a class="go bar-details" href="#details">Details</a>
-    <a class="go" href="#visit">Visit</a>
+    <a class="go bar-book" href="#visit"><span class="bk-long">Book a showing</span><span class="bk-short">Showings</span></a>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu">
       <svg class="i-open" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       <svg class="i-close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -499,13 +521,13 @@ html.lb-open { overflow: hidden; }
     <li><a href="#arrive">Arrive</a></li>
     <li><a href="#work">Work</a></li>
     <li><a href="#inside">Inside</a></li>
-    <li><a href="#rest">Rest</a></li>
+    <li><a href="#rest">Bedrooms</a></li>
     <li><a href="#outback">Outside</a></li>
     <li><a href="#nearby">Nearby</a></li>
     <li><a href="#details">Details</a></li>
     <li><a href="#packet">Buyer info</a></li>
     <li><a href="#faq">FAQ</a></li>
-    <li><a href="#visit">Visit</a></li>
+    <li><a href="#visit">Book a showing</a></li>
   </ul>
 </nav>
 
@@ -515,13 +537,12 @@ html.lb-open { overflow: hidden; }
     <li><a href="#arrive"><span>Arrive</span></a></li>
     <li><a href="#work"><span>Work</span></a></li>
     <li><a href="#inside"><span>Inside</span></a></li>
-    <li><a href="#rest"><span>Rest</span></a></li>
+    <li><a href="#rest"><span>Bedrooms</span></a></li>
     <li><a href="#outback"><span>Outside</span></a></li>
     <li><a href="#nearby"><span>Nearby</span></a></li>
     <li><a href="#details"><span>Details</span></a></li>
-    <li><a href="#packet"><span>Buyer info</span></a></li>
     <li><a href="#faq"><span>FAQ</span></a></li>
-    <li><a href="#visit"><span>Visit</span></a></li>
+    <li><a href="#visit"><span>Showings</span></a></li>
   </ol>
 </nav>
 
@@ -540,20 +561,24 @@ html.lb-open { overflow: hidden; }
     <div class="wrap intro">
       <dl class="glance nums">
         <div><dt>Price</dt><dd>$340,000</dd></div>
-        <div><dt>Bedrooms</dt><dd>3, plus a flex room</dd></div>
+        <div><dt>Bedrooms</dt><dd>3, plus a bonus room</dd></div>
         <div><dt>Bathrooms</dt><dd>2 full</dd></div>
         <div><dt>Living area</dt><dd>1,289 sq ft</dd></div>
         <div><dt>Ceilings</dt><dd>10 ft</dd></div>
         <div><dt>Lot</dt><dd>0.14 acre, fenced</dd></div>
         <div><dt>Parking</dt><dd>2-car garage</dd></div>
         <div><dt>Built</dt><dd>2006, one story</dd></div>
+        <div><dt>HOA</dt><dd>$23/mo</dd></div>
+        <div><dt>Property tax</dt><dd>$412/mo</dd></div>
+        <div><dt>Avg. utilities</dt><dd>$286/mo</dd></div>
+        <div><dt>Schools</dt><dd>Manor ISD</dd></div>
       </dl>
       <div class="intro-lead">
         <p class="say">Bright, move-in ready <em>Agave</em> home with mature native gardens and oaks.</p>
         <div class="intro-plant" data-plant="white"></div>
       </div>
       <div class="intro-actions">
-        <a class="more" href="#visit">Schedule a Visit</a>
+        <a class="more" href="#visit">Book a Showing</a>
         <a class="go" href="#details">View More Details</a>
       </div>
     </div>
@@ -565,12 +590,11 @@ html.lb-open { overflow: hidden; }
       <h2>From the curb.</h2>
       <p class="lede">A blue stucco Tuscan home with a classic terracotta tile roof and a coral front door. A live oak shades the front, and a drought-tolerant native yard reduces lawn maintenance.</p>
     </div>
-    <div class="bleed-l">
+    <div class="pstack">
       <figure class="ph r32 fit-m"><img class="shot" data-drift src="assets/entry.jpg" alt="Curved front walk to the coral front door, with shade plantings on either side" loading="lazy"></figure>
-    </div>
-    <div class="yard-step"><div class="yard-stage">
-      <figure class="ph"><img class="shot" src="assets/front-angle.jpg" style="object-position:100% 50%" alt="The house and two-car garage under the live oak, seen from the driveway" loading="lazy"></figure>
-      <div class="yard-copy right">
+      <div class="yard-step"><div class="yard-stage">
+      <figure class="ph"><img class="shot" src="assets/curb-beds.jpg" alt="Native curbside beds with prickly pear, grasses and flowering groundcover" loading="lazy"></figure>
+      <div class="yard-copy">
         <h3>Street view</h3>
         <ul class="plain">
           <li>Durable concrete tile roof (average life span 50-100 years)</li>
@@ -580,8 +604,11 @@ html.lb-open { overflow: hidden; }
         </ul>
       </div>
     </div></div>
-    <div class="bleed-l">
-      <figure class="ph r32"><img class="shot" data-drift src="assets/curb-beds.jpg" alt="Native curbside beds with prickly pear, grasses and flowering groundcover" loading="lazy"></figure>
+    </div>
+    <figure class="gallery-only" hidden><img class="shot" src="assets/front-angle.jpg" alt="The house and two-car garage under the live oak, seen from the driveway" loading="lazy"></figure>
+    <div class="wrap plan-wrap">
+      <h3>Floor plan</h3>
+      <figure class="plan"><img src="assets/floor-plan.png" alt="Floor plan showing the office and foyer at the front, open dining, kitchen and living areas, three bedrooms, two baths, laundry and garage" loading="lazy"></figure>
     </div>
   </section>
 
@@ -589,22 +616,22 @@ html.lb-open { overflow: hidden; }
     <div class="wrap head">
       <p class="label">Work</p>
       <h2>An office with a door.</h2>
-      <p class="lede">The flex room sits at the front of the house, behind French doors and apart from the three bedrooms. Close them at nine, open them at five, and the workday stays in its own room. The window looks out on the street, so you can watch neighbors and dogs stroll by and stay connected to the neighborhood between meetings.</p>
+      <p class="lede">The bonus room sits at the front of the house, behind French doors and apart from the three bedrooms. Close them at nine, open them at five, and the workday stays in its own room. The window looks out on the street, so you can watch neighbors and dogs stroll by and stay connected to the neighborhood between meetings.</p>
     </div>
-    <div class="bleed-l">
-      <figure class="ph r169"><img class="shot" data-drift src="assets/office.jpg" alt="Flex room set up as an office, with two windows looking out to the street" loading="lazy"></figure>
-    </div>
-    <div class="grid wrap">
-      <div class="note c5">
-        <h3>Set it up your way</h3>
-        <ul class="plain">
-          <li>A quiet home office</li>
-          <li>A studio</li>
-          <li>A home gym</li>
-        </ul>
-        <p>Spectrum and AT&amp;T both serve the house, and AT&amp;T Fiber was installed in winter 2026. Fast, steady internet makes remote work and video calls easy.</p>
-      </div>
-      <figure class="ph r32 c7"><img class="shot" data-drift src="assets/office-doors.jpg" alt="The office's French doors open onto the hall, with the kitchen beyond" loading="lazy"></figure>
+    <div class="pstack">
+      <figure class="ph r32"><img class="shot" data-drift src="assets/office.jpg" alt="Bonus room set up as an office, with two windows looking out to the street" loading="lazy"></figure>
+      <div class="yard-step"><div class="yard-stage">
+        <figure class="ph"><img class="shot" src="assets/office-doors.jpg" alt="The bonus room's French doors open onto the hall, with the kitchen beyond" loading="lazy"></figure>
+        <div class="yard-copy">
+          <h3>Set it up your way</h3>
+          <ul class="plain">
+            <li>A quiet home office</li>
+            <li>A studio</li>
+            <li>A home gym</li>
+          </ul>
+          <p>Spectrum and AT&amp;T both serve the house, and AT&amp;T Fiber was installed in winter 2026. Fast, steady internet makes remote work and video calls easy.</p>
+        </div>
+      </div></div>
     </div>
   </section>
 
@@ -612,69 +639,60 @@ html.lb-open { overflow: hidden; }
     <div class="wrap head">
       <p class="label">Inside</p>
       <h2>Open, flowing space.</h2>
-      <div class="copy lede">
-        <p>Ten-foot ceilings and durable tile run through the living room, dining area and kitchen. Each area feels distinct while staying visually connected, so nothing is closed off and light and views reach every end of the house. From the living room, the view opens onto the peaceful retreat of the backyard.</p>
-        <p>The kitchen has granite counters, stainless appliances, recessed lighting and a breakfast bar. Modern light fixtures on dimmers set the mood, bright for meal prep and low for a quiet evening.</p>
-      </div>
+      <p class="lede">Ten-foot ceilings and durable tile run through the living room, dining area and kitchen, each distinct but visually connected, and the living room looks out onto the peaceful retreat of the backyard. The kitchen has granite counters, stainless appliances, recessed lighting and a breakfast bar, with modern fixtures on dimmers: bright for meal prep, low for a quiet evening.</p>
     </div>
-    <div class="bleed-l">
-      <figure class="ph r169"><img class="shot" data-drift src="assets/open-plan.jpg" alt="Open dining area and kitchen with tile floors, looking through to the living room and its window onto the backyard" loading="lazy"></figure>
-    </div>
-    <div class="grid wrap">
-      <figure class="ph r32 c7"><img class="shot" data-drift src="assets/kitchen.jpg" alt="Kitchen with granite counters, a gas range and stainless appliances" loading="lazy"></figure>
-      <figure class="ph r32 c5"><img class="shot" data-drift src="assets/living-kitchen.jpg" alt="Living room looking through to the kitchen, breakfast bar and front office" loading="lazy"></figure>
-    </div>
-    <div class="bleed-l">
-      <figure class="ph r169"><img class="shot" data-drift src="assets/living-room.jpg" alt="Living room with a large window looking out to the live oak in the backyard" loading="lazy"></figure>
+    <div class="bleed-l pstack">
+      <figure class="ph r32"><img class="shot" data-drift src="assets/open-plan.jpg" alt="Open dining area and kitchen with tile floors, looking through to the living room and its window onto the backyard" loading="lazy"></figure>
+      <figure class="ph r32"><img class="shot" data-drift src="assets/kitchen.jpg" alt="Kitchen with granite counters, a gas range and stainless appliances" loading="lazy"></figure>
+      <figure class="ph r32"><img class="shot" data-drift src="assets/living-kitchen.jpg" alt="Living room looking through to the kitchen, breakfast bar and front office" loading="lazy"></figure>
+      <figure class="ph r32"><img class="shot" data-drift src="assets/living-room.jpg" alt="Living room with a large window looking out to the live oak in the backyard" loading="lazy"></figure>
     </div>
     <div class="wrap">
       <div class="copy">
         <h3>Comfortable, year-round</h3>
-        <p>The living room and dining room windows were replaced in 2025 with Anlin Panoramic low-E glass. They open easily, filter the sun and heat, and help soften outside noise. With mature trees shading the hottest part of the day, utility costs stay low: about $286 a month on average in 2026, with $154 for electricity, $55 for gas and $77 for water.</p>
+        <p>The living room and dining room windows were replaced in 2025 with Anlin Panoramic low-E glass. They open easily, filter the sun and heat, and help soften outside noise. With mature trees shading the hottest part of the day, utility costs stay low.</p>
+        <ul class="bullets">
+          <li><b>About $286 a month</b> on average in 2026
+            <ul><li>$154 electricity (summer peak $226 in August), $55 gas, $77 water</li></ul>
+          </li>
+        </ul>
       </div>
     </div>
-    <div class="grid wrap">
-      <div class="note c5">
+    <div class="yard-step"><div class="yard-stage">
+      <figure class="ph"><img class="shot" src="assets/laundry.jpg" alt="Laundry and pantry room with a supply shelf and a door to the garage" loading="lazy"></figure>
+      <div class="yard-copy">
         <h3>Laundry, pantry and storage</h3>
         <p>The laundry room doubles as a pantry, with shelving for supplies and dry goods, and opens straight into the garage.</p>
         <p>Storage runs through the whole house: generous closets in every bedroom, a walk-in closet in the primary suite, and built-in shelving and workshop space in the garage. <span class="todo">Confirm pantry and closet details</span></p>
       </div>
-      <figure class="ph r32 c7"><img class="shot" data-drift src="assets/laundry.jpg" alt="Laundry and pantry room with a supply shelf and a door to the garage" loading="lazy"></figure>
-    </div>
+    </div></div>
   </section>
 
   <section id="rest" class="band" data-tone="gaura" data-chapter>
     <div class="float rest-plant" data-plant="rainbow" data-depth=".12"></div>
     <div class="wrap head">
-      <p class="label">Rest</p>
+      <p class="label">Bedrooms</p>
       <h2>Three comfortable bedrooms.</h2>
       <p class="lede">The primary suite fits a king-size bed and has its own bath and walk-in closet, a custom walnut headboard and solid maple floating nightstands with dimmable lighting. The other two bedrooms share the second full bath.</p>
     </div>
-    <div class="bleed-l">
-      <figure class="ph r169"><img class="shot" data-drift src="assets/primary-bedroom.jpg" alt="Primary bedroom with a king bed against a custom walnut slat headboard and lit floating nightstands, windows onto the live oak" loading="lazy"></figure>
-    </div>
-    <div class="grid wrap">
-      <figure class="ph r32 c7"><img class="shot" data-drift src="assets/primary-headboard.jpg" alt="Walnut slat headboard with a built-in shelf, warm strip lighting and a lit maple nightstand" loading="lazy"></figure>
-      <figure class="ph r32 c5"><img class="shot" data-drift src="assets/primary-bath.jpg" alt="Primary bath vanity beside the walk-in closet" loading="lazy"></figure>
-      <figure class="ph r32 c6"><img class="shot" data-drift src="assets/bedroom-2.jpg" alt="Second bedroom with a queen bed and window" loading="lazy"></figure>
-      <figure class="ph r32 c6"><img class="shot" data-drift src="assets/bedroom-3.jpg" alt="Third bedroom set up as a reading room, with a window and ceiling fan" loading="lazy"></figure>
-    </div>
-    <div class="wrap plan-wrap">
-      <h3>Floor plan</h3>
-      <figure class="plan"><img src="assets/floor-plan.png" alt="Floor plan showing the office and foyer at the front, open dining, kitchen and living areas, three bedrooms, two baths, laundry and garage" loading="lazy"></figure>
+    <div class="bleed-l pstack">
+      <figure class="ph r32"><img class="shot" data-drift src="assets/primary-bedroom.jpg" alt="Primary bedroom with a king bed against a custom walnut slat headboard and lit floating nightstands, windows onto the live oak" loading="lazy"></figure>
+      <figure class="ph r32"><img class="shot" data-drift src="assets/primary-headboard.jpg" alt="Walnut slat headboard with a built-in shelf, warm strip lighting and a lit maple nightstand" loading="lazy"></figure>
+      <figure class="ph r32"><img class="shot" data-drift src="assets/primary-bath.jpg" alt="Primary bath vanity beside the walk-in closet" loading="lazy"></figure>
+      <figure class="ph r32"><img class="shot" data-drift src="assets/bedroom-2.jpg" alt="Second bedroom with a queen bed and window" loading="lazy"></figure>
+      <figure class="ph r32"><img class="shot" data-drift src="assets/bedroom-3.jpg" alt="Third bedroom set up as a reading room, with a window and ceiling fan" loading="lazy"></figure>
     </div>
   </section>
 
   <section id="outback" data-tone="oak" data-chapter>
+    <div class="wrap head yard-head">
+      <p class="label">Out back</p>
+      <h2>A yard with room for everything.</h2>
+      <p class="lede">Sun, shade, a winding limestone path and planting beds give the fenced yard distinct spaces to relax, entertain and grow, all under a mature live oak and redbuds.</p>
+    </div>
     <div class="yard">
-      <div class="yard-step"><div class="yard-stage">
-        <figure class="ph"><img class="shot" src="assets/yard-path.jpg" alt="Fenced backyard with a limestone path leading under the live oak to a seating corner" loading="lazy"></figure>
-        <div class="yard-copy"><p class="label">Out back</p><h2>A yard with room for everything.</h2><p>Sun, shade, paths and planting beds give the fenced yard distinct spaces to relax, entertain and grow, all under a mature live oak and redbuds.</p></div>
-      </div></div>
-      <div class="yard-step"><div class="yard-stage">
-        <figure class="ph"><img class="shot" src="assets/yard-beds.jpg" alt="Native beds along the back fence, a stone fountain and a hanging chair under the oak" loading="lazy"></figure>
-        <div class="yard-copy"><p class="label">Midday</p><h2>Shade when you want it.</h2><p>A limestone footpath winds past a stone fountain and native beds along the fence, all under the shade of the oak.</p></div>
-      </div></div>
+      <figure class="ph r32"><img class="shot" data-drift src="assets/yard-path.jpg" alt="Fenced backyard with a limestone path leading under the live oak to a seating corner" loading="lazy"></figure>
+      <figure class="gallery-only" hidden><img class="shot" src="assets/yard-beds.jpg" alt="Native beds along the back fence, a stone fountain and a hanging chair under the oak" loading="lazy"></figure>
       <div class="yard-step"><div class="yard-stage">
         <figure class="ph"><img class="shot" src="assets/yard-seating.jpg" alt="Mulched seating corner with a raised metal garden bed and potted herbs" loading="lazy"></figure>
         <div class="yard-copy"><p class="label">Gather</p><h2>Room to grow.</h2><p>The back corner pairs a seating area for friends with raised metal veggie beds on a soak hose, so you can host and harvest in the same spot.</p></div>
@@ -715,8 +733,8 @@ html.lb-open { overflow: hidden; }
         <dl class="spec nums">
           <dt>Mueller, H-E-B and shops</dt><dd>About 12 min</dd>
           <dt>Downtown Austin</dt><dd>About 15 min</dd>
-          <dt>Austin-Bergstrom Airport</dt><dd><span class="todo">— min</span></dd>
-          <dt>Tesla Giga Texas</dt><dd><span class="todo">— min</span></dd>
+          <dt>Austin-Bergstrom Airport</dt><dd>About 11 min</dd>
+          <dt>Tesla Giga Texas</dt><dd>About 15 min</dd>
         </dl>
         <h3>Assigned schools</h3>
         <dl class="spec">
@@ -749,7 +767,7 @@ html.lb-open { overflow: hidden; }
     <div class="wrap">
       <dl class="spec spec-wide nums">
         <dt>Price</dt><dd>$340,000</dd>
-        <dt>Bedrooms</dt><dd>3, plus a flex room</dd>
+        <dt>Bedrooms</dt><dd>3, plus a bonus room</dd>
         <dt>Bathrooms</dt><dd>2 full</dd>
         <dt>Living area</dt><dd>1,289 sq ft</dd>
         <dt>Ceilings</dt><dd>10 ft</dd>
@@ -763,8 +781,8 @@ html.lb-open { overflow: hidden; }
         <dt>Heating and cooling</dt><dd>Original 3-ton Rheem system, serviced twice a year, heating and cooling efficiently and reliably</dd>
         <dt>Flooring</dt><dd>Tile in main living areas, carpet in bedrooms</dd>
         <dt>Smart home</dt><dd>Smart thermostat, keyless entry, transferable Wyze security</dd>
-        <dt>Agave POA</dt><dd>$70 per quarter</dd>
-        <dt>Property tax</dt><dd>$4,946 (2026)</dd>
+        <dt>Agave POA</dt><dd>$70 per quarter, about $23 a month</dd>
+        <dt>Property tax</dt><dd>$4,946 in 2026, about $412 a month</dd>
         <dt>Internet</dt><dd>AT&amp;T Fiber, installed winter 2026, and Spectrum</dd>
         <dt>Utilities</dt><dd>About $286 a month in 2026: electricity $154, gas $55, water $77</dd>
         <dt>School district</dt><dd>Manor ISD</dd>
@@ -783,37 +801,6 @@ html.lb-open { overflow: hidden; }
         <li>New solar shades, curtains, dimmable lighting and fixtures</li>
         <li>Anlin Panoramic windows installed in the living room and dining room in 2025</li>
       </ul>
-    </div>
-  </section>
-
-  <section id="packet" class="band" data-tone="mist" data-chapter>
-    <div class="wrap head">
-      <h2>Buyer information packet</h2>
-      <p class="lede">Request property disclosures and records.</p>
-    </div>
-    <div class="wrap columns">
-      <div class="stack">
-        <h3>What's included</h3>
-        <ul class="doc-list">
-          <li>Seller's disclosure notice</li>
-          <li>Existing survey</li>
-          <li>Most recent property tax bill</li>
-          <li>12 months of utility costs</li>
-          <li>HVAC service records</li>
-          <li>2025 window receipts and manufacturer warranty</li>
-          <li>September 2026 tree trimming receipt</li>
-          <li>Agave POA documents</li>
-          <li>Offer instructions</li>
-          <li>Garden care guide</li>
-        </ul>
-      </div>
-      <form class="form packet" id="packetForm" aria-labelledby="packetHead">
-        <h3 class="full" id="packetHead">Request a buyer information packet</h3>
-        <label for="p-email" class="full">Email<input id="p-email" name="email" type="email" autocomplete="email" required></label>
-        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-        <button class="send" type="submit">Request</button>
-        <p class="fine full" id="packetNote" role="status"></p>
-      </form>
     </div>
   </section>
 
@@ -861,6 +848,15 @@ html.lb-open { overflow: hidden; }
           </ul>
         </details>
       </div>
+      <div class="packet-cta" id="packet">
+        <form class="form packet" id="packetForm" aria-labelledby="packetHead">
+          <h3 class="full" id="packetHead">Request a buyer information packet</h3>
+          <label for="p-email">Email<input id="p-email" name="email" type="email" autocomplete="email" required></label>
+          <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+          <button class="send" type="submit">Request</button>
+          <p class="fine full packet-help">Includes the seller's disclosure, survey, tax bill, utility costs, service records, warranties, POA documents and offer instructions.</p>
+          <p class="fine full" id="packetNote" role="status"></p>
+        </form>
       </div>
     </div>
   </section>
@@ -868,7 +864,7 @@ html.lb-open { overflow: hidden; }
   <section id="visit" class="band" data-tone="oak" data-chapter>
     <div class="float visit-plant" data-plant="yellowLight" data-depth=".1"></div>
     <div class="wrap head">
-      <p class="label">Visit</p>
+      <p class="label">Showings</p>
       <h2>Come see it in person.</h2>
       <p class="lede">Sold directly by the owner. The home is owner-occupied, so showings are by appointment only.</p>
     </div>
@@ -940,7 +936,7 @@ html.lb-open { overflow: hidden; }
       <p class="fine">A printed care guide with these watering and pruning notes stays with the house. <span class="todo">Confirm the exact months</span></p>
     </div>
     <div class="wrap beds" id="beds"></div>
-    <div class="wrap intro-actions"><a class="more" href="#visit">Schedule a Visit</a><a class="go" href="#care">Garden care guide</a></div>
+    <div class="wrap intro-actions"><a class="more" href="#visit">Book a Showing</a><a class="go" href="#care">Garden care guide</a></div>
   </section>
 </main>
 
@@ -1035,7 +1031,7 @@ html.lb-open { overflow: hidden; }
       <p class="lede">Plants whose bed still needs to be marked on this guide.</p>
       <div class="zone-groups" data-zone="tbd"></div>
     </div>
-    <div class="wrap intro-actions"><a class="more" href="#visit">Schedule a Visit</a><a class="go" href="#garden">Back to the house</a></div>
+    <div class="wrap intro-actions"><a class="more" href="#visit">Book a Showing</a><a class="go" href="#garden">Back to the house</a></div>
   </section>
 </main>
 
