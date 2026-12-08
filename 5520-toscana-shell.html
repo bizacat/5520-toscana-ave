@@ -320,6 +320,7 @@ html.lb-open { overflow: hidden; }
 .contact h3 { margin: 0; font: 600 .8rem var(--body); letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
 .form #formNote:empty, #packetNote:empty { display: none; }
 .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.sent { padding: clamp(20px, 2.4vw, 32px); border-radius: 8px; background: color-mix(in srgb, currentColor 10%, transparent); }
 .sent h3 { margin: 0 0 8px; font: 400 clamp(1.4rem, 2.2vw, 1.9rem) var(--display); }
 .sent p { margin: 0; max-width: 34em; }
 .send-wrap { justify-self: start; display: inline-block; cursor: not-allowed; }
@@ -447,6 +448,13 @@ html.lb-open { overflow: hidden; }
 .yard-copy.right { left: auto; right: 0; padding-left: clamp(24px, 3.4vw, 52px); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
 .yard-copy h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
 .yard-copy h2 { font-size: clamp(2.3rem, 4.8vw, 5rem); }
+/* Phones: overlay photos show about 80% of their width instead of a full-height crop; the text box sits below and slides up over them */
+@media (max-width: 760px) {
+  .yard-step { height: auto; padding-bottom: 40vh; }
+  .yard-stage { height: auto; display: grid; }
+  .yard-stage .ph { position: relative; inset: auto; height: calc(100vw / 1.2); }
+  .yard-copy { position: relative; margin-top: -72px; }
+}
 @media (prefers-reduced-motion: reduce) { .yard-step { height: auto; } .yard-stage { position: relative; top: 0; height: 80vh; } }
 @media (min-width: 1500px) {
   .spec-wide.nums { grid-template-columns: repeat(3, minmax(0, .7fr) minmax(0, 1.3fr)); }
@@ -544,6 +552,10 @@ html.lb-open { overflow: hidden; }
       </figure>
     </div>
     <div class="wrap intro">
+      <div class="intro-lead">
+        <p class="say">Bright, move-in ready <em>Agave</em> home with thoughtful design touches and a low-maintenance native garden.</p>
+        <div class="intro-plant" data-plant="white"></div>
+      </div>
       <dl class="glance nums">
         <div><dt>Price</dt><dd>$340,000</dd></div>
         <div><dt>Bedrooms</dt><dd>3, plus a bonus room</dd></div>
@@ -558,10 +570,6 @@ html.lb-open { overflow: hidden; }
         <div><dt>Avg. utilities</dt><dd>$286/mo</dd></div>
         <div><dt>Schools</dt><dd>Manor ISD</dd></div>
       </dl>
-      <div class="intro-lead">
-        <p class="say">Bright, move-in ready <em>Agave</em> home with mature native gardens and oaks.</p>
-        <div class="intro-plant" data-plant="white"></div>
-      </div>
       <div class="intro-actions">
         <a class="more" href="#visit">Book a Showing</a>
         <a class="go" href="#details">View More Details</a>
@@ -582,7 +590,7 @@ html.lb-open { overflow: hidden; }
       <div class="yard-copy">
         <h3>Street view</h3>
         <ul class="plain">
-          <li>Durable concrete tile roof (average life span 50-100 years)</li>
+          <li>Durable concrete tile roof</li>
           <li>2-car garage</li>
           <li>Mature live oak for midday shade</li>
           <li>Native and drought-tolerant full sun and full shade plants</li>
@@ -760,7 +768,7 @@ html.lb-open { overflow: hidden; }
         <dt>Built</dt><dd>2006</dd>
         <dt>Stories</dt><dd>1</dd>
         <dt>Exterior</dt><dd>Stucco</dd>
-        <dt>Roof</dt><dd>Original concrete tile in a terracotta style, with an expected lifespan of 50+ years</dd>
+        <dt>Roof</dt><dd>Durable concrete tile in a terracotta style</dd>
         <dt>Garage</dt><dd>Attached 2-car, with workshop space and built-in shelving</dd>
         <dt>Storage</dt><dd>Laundry and pantry room, walk-in primary closet, closets in every bedroom</dd>
         <dt>Heating and cooling</dt><dd>Original 3-ton Rheem system, serviced twice a year, heating and cooling efficiently and reliably</dd>
