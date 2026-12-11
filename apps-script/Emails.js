@@ -106,7 +106,7 @@ function buildIcs(b) {
 
 /**
  * The Access box. Coral when the buyer still has to send something; blue otherwise.
- * Returns { tone, title, html, id } where id says whether to show the photo ID callout.
+ * Returns { tone, title, html, cards, after }.
  */
 function access(b) {
   var to = function (phone) { return "texted to " + esc(phone || "the phone number provided"); };
@@ -118,9 +118,8 @@ function access(b) {
     return { tone: "blue", title: "Access",
       html: "<p>The door code will be texted to your agent, " + esc(b.agentName) + ", at " + esc(b.agentPhone || "the phone number provided") + " once the time is confirmed. Attending together is recommended. If your agent can't make it, just reply to this email.</p>" };
   }
-  var idCard = { head: "Bring a photo ID.", body: "It is checked before entry, and the name has to match this request." };
   if (b.proofHow === "upload") {
-    return { tone: "blue", title: "Access", cards: [idCard],
+    return { tone: "blue", title: "Access",
       html: "<p>Your pre-approval or proof of funds was received. The door code will be " + to(b.phone) + " once it is verified with the institution.</p>" };
   }
   return { tone: "coral", title: "Action needed before access",
@@ -128,8 +127,7 @@ function access(b) {
     cards: [
       { head: "Reply with your pre-approval or proof of funds.",
         body: "Attach it to a reply to this email, with sensitive details such as Social Security and account numbers redacted. Already sent it? No need to send it again.",
-        due: "Needed by " + proofDeadline(b.start) },
-      idCard
+        due: "Needed by " + proofDeadline(b.start) }
     ],
     after: "<p>The door code will be " + to(b.phone) + " once it is verified with the institution.</p>" };
 }
