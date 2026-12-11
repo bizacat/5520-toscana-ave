@@ -97,10 +97,11 @@ const later = slots.days.find(d => d.slots[0].start - Date.now() > 3 * 864e5);
 const s0 = later.slots[0];
 
 const post = b => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(b) } }).text);
-const person = { action: "book", name: "Jane Doe", email: "jane@example.com", phone: "512-555-0123", role: "agent", brokerage: "Example Realty", license: "0123456", start: s0.start };
+const person = { elapsed: 30000, action: "book", name: "Jane Doe", email: "jane@example.com", phone: "512-555-0123", role: "agent", brokerage: "Example Realty", license: "0123456", start: s0.start };
 assert.deepStrictEqual(post({ ...person, name: "Jane" }), { ok: false, error: "invalid" }, "one-word name rejected");
 assert.deepStrictEqual(post({ ...person, website: "spam" }), { ok: true }, "honeypot accepted silently");
-assert.strictEqual(ctx.lastDataRow_(sheets.Showings), 2, "honeypot did not book");
+assert.deepStrictEqual(post({ ...person, elapsed: 900 }), { ok: true }, "instant submit accepted silently");
+assert.strictEqual(ctx.lastDataRow_(sheets.Showings), 2, "honeypot and instant submit did not book");
 assert.deepStrictEqual(post(person), { ok: true });
 assert.deepStrictEqual(post({ ...person, email: "sam@example.com", name: "Sam Lee" }), { ok: true });
 assert.deepStrictEqual(post({ ...person, email: "kim@example.com", name: "Kim Ray" }), { ok: false, error: "full" }, "third group refused");

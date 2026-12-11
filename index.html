@@ -239,6 +239,8 @@ body.on-plants .stem { display: none; }
 .zoomable { cursor: zoom-in; }
 .gallery-hint { position: absolute; z-index: 2; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 12px; border-radius: 999px; background: rgba(18, 39, 28, .72); color: #F4F6EA; font-size: .85rem; font-weight: 600; pointer-events: none; }
 .gallery-hint svg { width: 18px; height: 18px; }
+.gallery-hint.icon { padding: 7px; gap: 0; }
+.yard-stage .gallery-hint.icon { top: 12px; bottom: auto; }
 @media (max-width: 760px) {
   /* Every photo runs the full width of the screen on phones. */
   .grid.wrap > figure.ph { justify-self: start; max-width: none; width: calc(100% + max(var(--gut), env(safe-area-inset-left, 0px)) + max(var(--gut), env(safe-area-inset-right, 0px))); margin-left: calc(-1 * max(var(--gut), env(safe-area-inset-left, 0px))); }
@@ -470,6 +472,12 @@ html.lb-open { overflow: hidden; }
   .yard-stage .ph { position: relative; inset: auto; height: calc(100vw / 1.2); }
   .yard-copy { position: relative; margin-top: -72px; }
 }
+/* Phones: the laundry photo and its text sit still, with no pinned scroll or empty space after it. */
+@media (max-width: 760px) {
+  .yard-step.flat-m { padding-bottom: 0; }
+  .yard-step.flat-m .yard-stage { position: relative; top: 0; }
+  .yard-step.flat-m .yard-copy { transform: none !important; }
+}
 @media (prefers-reduced-motion: reduce) { .yard-step { height: auto; } .yard-stage { position: relative; top: 0; height: 80vh; } }
 @media (min-width: 1500px) {
   .spec-wide.nums { grid-template-columns: repeat(3, minmax(0, .7fr) minmax(0, 1.3fr)); }
@@ -666,7 +674,7 @@ html.lb-open { overflow: hidden; }
         </ul>
       </div>
     </div>
-    <div class="yard-step"><div class="yard-stage">
+    <div class="yard-step flat-m"><div class="yard-stage">
       <figure class="ph"><img class="shot" src="assets/laundry.jpg" alt="Laundry and pantry room with a supply shelf and a door to the garage" loading="lazy"></figure>
       <div class="yard-copy">
         <h3>Laundry, pantry and storage</h3>
@@ -864,6 +872,7 @@ html.lb-open { overflow: hidden; }
           <button class="send" type="submit">Request</button>
           <p class="fine full packet-help">Includes the seller's disclosure, survey, tax bill, utility costs, service records, warranties, POA documents and offer instructions.</p>
           <p class="fine full" id="packetNote" role="status"></p>
+          <p class="fine full legal-note">By requesting the packet, you agree to the <a href="privacy.html">privacy policy and terms of use</a>.</p>
         </form>
       </div>
     </div>
@@ -915,6 +924,7 @@ html.lb-open { overflow: hidden; }
         </fieldset>
         <span class="send-wrap" id="sendWrap"><button class="send" type="submit" id="sendBtn">Request a showing</button></span>
         <p class="fine full" id="formNote" role="status"></p>
+        <p class="fine full legal-note">By requesting a showing, you agree to the <a href="privacy.html">privacy policy and terms of use</a>.</p>
       </form>
     </div>
     <div class="wrap contact">
@@ -925,7 +935,7 @@ html.lb-open { overflow: hidden; }
       </dl>
     </div>
     <div class="wrap">
-      <p class="fine" style="max-width:38em">5520 Toscana Ave, Austin, TX 78724. Offered by the owner without regard to race, color, religion, sex, disability, familial status or national origin. Details are believed accurate but are not guaranteed. Buyers should verify them independently.</p>
+      <p class="fine" style="max-width:38em">5520 Toscana Ave, Austin, TX 78724. Offered by the owner without regard to race, color, religion, sex, disability, familial status or national origin. Details are believed accurate but are not guaranteed. Buyers should verify them independently. <a href="privacy.html">Privacy policy and terms of use</a></p>
     </div>
   </section>
 </main>
@@ -1268,6 +1278,8 @@ html.lb-open { overflow: hidden; }
   }
 
 var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Phones skip the parallax on photos and plant drawings; the text boxes that slide over the backyard photos stay. */
+  var phone=matchMedia("(max-width: 760px)");
   var vh=function(){ return innerHeight; };
   document.querySelectorAll("[data-plant]").forEach(function(el){ el.innerHTML=art(el.dataset.plant); });
 
@@ -1299,10 +1311,13 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.querySelector("#stem a.home").classList.toggle("here",idx<0);
     stem.style.setProperty("--grown",idx<0?0:Math.min(1,(idx+frac)/(chapters.length-1)));
     if(!calm){
+      if(phone.matches){ if(!frameTick.flat){ frameTick.flat=true; floats.concat(drifts).forEach(function(el){ el.style.transform=""; el.dataset.y=0; }); } }
+      else { frameTick.flat=false;
       floats.forEach(function(el){ var y=+el.dataset.y||0, b=el.getBoundingClientRect(); if(b.bottom+200<0||b.top-200>h) return; var c=b.top-y+b.height/2, ny=(c-h/2)*+el.dataset.depth; el.dataset.y=ny; el.style.transform="translate3d(0,"+ny.toFixed(1)+"px,0)"; });
       drifts.forEach(function(el){ var b=el.parentNode.getBoundingClientRect(); if(b.bottom<0||b.top>h) return; var p=(b.top+b.height/2-h/2)/(h/2+b.height/2); el.style.transform="translate3d(0,"+(p*-7.5).toFixed(2)+"%,0)"; });
+      }
       /* Backyard: each photo pins while its text holds, then the text scrolls up and away, the photo shows alone, and the next photo scrolls in. */
-      yardSteps.forEach(function(y){ var r=y.el.getBoundingClientRect(); if(r.bottom<0||r.top>h) return; var stageH=y.stage.offsetHeight, span=y.el.offsetHeight-stageH, p=Math.max(0,Math.min(1,(60-r.top)/span)), t=Math.max(0,Math.min(1,(p-.375)/.3125)); y.copy.style.transform="translate3d(0,"+(-t*stageH).toFixed(1)+"px,0)"; });
+      yardSteps.forEach(function(y){ if(phone.matches&&y.el.classList.contains("flat-m")) return; var r=y.el.getBoundingClientRect(); if(r.bottom<0||r.top>h) return; var stageH=y.stage.offsetHeight, span=y.el.offsetHeight-stageH, p=Math.max(0,Math.min(1,(60-r.top)/span)), t=Math.max(0,Math.min(1,(p-.375)/.3125)); y.copy.style.transform="translate3d(0,"+(-t*stageH).toFixed(1)+"px,0)"; });
     }
   }
   function onScroll(){ if(!ticking){ ticking=true; requestAnimationFrame(frameTick); } }
@@ -1343,7 +1358,10 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     fig.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openDeck(i); } });
   });
   thumbButtons.forEach(function(b,i){ b.addEventListener("click",function(){ show(i); }); });
-  if(deck.length) deck[0].closest("figure").insertAdjacentHTML("beforeend",'<span class="gallery-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="14" height="12" rx="1.5"/><path d="M7 19.5h12.5a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M3 14l4-4 4 4 2-2 4 4"/></svg>View all '+deck.length+' photos</span>');
+  /* The first photo says how many there are; every other photo gets the same icon alone, so it reads as tappable. */
+  var PICS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="14" height="12" rx="1.5"/><path d="M7 19.5h12.5a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M3 14l4-4 4 4 2-2 4 4"/></svg>';
+  deck.forEach(function(img,i){ var fig=img.closest("figure"); if(fig.hidden) return;
+    fig.insertAdjacentHTML("beforeend",i?'<span class="gallery-hint icon" aria-hidden="true">'+PICS+'</span>':'<span class="gallery-hint" aria-hidden="true">'+PICS+'View all '+deck.length+' photos</span>'); });
   document.getElementById("lbPrev").addEventListener("click",function(){ show(cur-1); });
   document.getElementById("lbNext").addEventListener("click",function(){ show(cur+1); });
   document.getElementById("lbClose").addEventListener("click",closeDeck);
@@ -1362,6 +1380,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* Showing slots come from the Google Apps Script web app (apps-script/Code.js).
      If SCRIPT_URL is ever emptied, the picker falls back to sample times and the forms send nothing. */
+  var LOADED=Date.now(); // forms sent within seconds of the page loading are from bots
   var SCRIPT_URL="https://script.google.com/macros/s/AKfycbyGuZCFQ6c6UKemGwFuOcnYIBlMVo52Cz0wg5_KksnR6-ki9ibQUSrLbDe7_WgEb_eTNA/exec";
   var form=document.getElementById("form"), slotsBox=document.getElementById("slots"), dayLabel=document.getElementById("dayLabel"), dayBody=document.getElementById("dayBody");
   var dayPrev=document.getElementById("dayPrev"), dayNext=document.getElementById("dayNext"), slotInput=document.getElementById("f-slot");
@@ -1560,7 +1579,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     var slot=chosen(); if(!slot){ formNote.textContent="Pick a time above first."; return; }
     if(!SCRIPT_URL){ formNote.textContent="Preview only. Nothing was sent. You picked "+slot.label+"."; return; }
     var v=function(id){ return document.getElementById(id).value.trim(); }, r=role();
-    var body={action:"book", website:form.elements.website.value, name:v("f-name"), email:v("f-email"), phone:v("f-phone"), role:r, start:slot.start,
+    var body={action:"book", website:form.elements.website.value, elapsed:Date.now()-LOADED, name:v("f-name"), email:v("f-email"), phone:v("f-phone"), role:r, start:slot.start,
       agentName:r==="buyer-agent"?v("a-name"):"", agentPhone:r==="buyer-agent"?v("a-phone"):"", brokerage:r==="agent"?v("a-broker"):"", license:r==="agent"?v("a-lic"):"",
       proofHow:r==="own"?(document.getElementById("pr-up").checked?"upload":"email"):""};
     var f=r==="own"&&body.proofHow==="upload"?fileIn.files[0]:null;
@@ -1588,7 +1607,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){ packetNote.textContent="Enter a full email address, like name@example.com."; return; }
     if(!SCRIPT_URL){ packetNote.textContent="Preview only. Nothing was sent."; return; }
     var btn=packetForm.querySelector("button"); btn.disabled=true; packetNote.textContent="Sending…";
-    fetch(SCRIPT_URL,{method:"POST", body:JSON.stringify({action:"packet", email:em, website:packetForm.elements.website.value})})
+    fetch(SCRIPT_URL,{method:"POST", body:JSON.stringify({action:"packet", email:em, website:packetForm.elements.website.value, elapsed:Date.now()-LOADED})})
       .then(function(r){ return r.json(); })
       .then(function(out){ packetNote.textContent=out.ok?"Request received. The packet is on its way to "+em+".":"Something went wrong. Text (512) 920-0588 for the packet."; if(!out.ok) btn.disabled=false; })
       .catch(function(){ packetNote.textContent="Something went wrong. Text (512) 920-0588 for the packet."; btn.disabled=false; });

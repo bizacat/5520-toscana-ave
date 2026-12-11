@@ -333,7 +333,13 @@ function doPost(e) {
   try {
     settings_();
     var body = JSON.parse(e.postData.contents);
-    if (body.website) return json_({ ok: true });            // hidden field only bots fill in
+    // Bots: they fill in the hidden "website" field, or send a form within seconds of the page loading.
+    // Real people see nothing unusual; the bot is told it worked, and nothing is saved or emailed.
+    var tooFast = typeof body.elapsed === "number" && body.elapsed < (body.action === "book" ? 4000 : 1500);
+    if ((body.action === "book" || body.action === "packet") && (body.website || tooFast)) {
+      console.log("Screened out a likely bot: " + (body.website ? "hidden field filled" : "sent " + body.elapsed + " ms after loading") + ", " + body.action + ", " + (body.email || ""));
+      return json_({ ok: true });
+    }
     if (body.action === "book") return json_(book_(body));
     if (body.action === "packet") {
       var email = String(body.email || "").trim();
