@@ -332,6 +332,8 @@ html.lb-open { overflow: hidden; }
 .form input[aria-invalid="true"] { border-bottom-color: var(--alert); }
 .err { font-size: .8rem; font-weight: 400; color: var(--alert); min-height: 0; }
 .err:empty { display: none; }
+/* Text fields keep one line for their message at all times, so the form doesn't shift when a message appears. */
+.form label > .err, .form label > .err:empty { display: block; min-height: 1.4em; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-tone="oak"] .err { color: #F4A592; }
 [data-tone="oak"] .form input[aria-invalid="true"] { border-bottom-color: #F4A592; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -1472,7 +1474,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     last:{clean:nameClean, test:nameTest, msg:"Enter a last name."},
     phone:{clean:function(v){ var d=v.replace(/\D/g,""); if(d.length===11&&d[0]==="1") d=d.slice(1); d=d.slice(0,10); return d.length>6?d.slice(0,3)+"-"+d.slice(3,6)+"-"+d.slice(6):d.length>3?d.slice(0,3)+"-"+d.slice(3):d; },
           test:function(v){ return /^[2-9]\d{2}-\d{3}-\d{4}$/.test(v); }, msg:"Enter a 10-digit phone number."},
-    email:{test:function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }, msg:"Enter a full email address, like name@example.com."}
+    email:{test:function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }, msg:"Enter a full email address."}
   };
   var checked=[].slice.call(form.querySelectorAll("[data-check]")), touched={};
   function check(el){ var c=CHECKS[el.dataset.check]; el.setCustomValidity(el.value&&!c.test(el.value)?c.msg:""); }
