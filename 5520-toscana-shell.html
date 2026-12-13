@@ -430,7 +430,8 @@ html.lb-open { overflow: hidden; }
 .glossary { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 20px; }
 .gcard { display: grid; grid-template-rows: auto 1fr; background: color-mix(in srgb, var(--leaf) 55%, var(--paper)); border-radius: 6px; overflow: hidden; }
 .gart { aspect-ratio: 1; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--leaf) 85%, var(--oak)); }
-.gart .specimen { width: 100%; height: 100%; }
+.gart { position: relative; }
+.gart .specimen { position: absolute; inset: 16px; width: calc(100% - 32px); height: calc(100% - 32px); }
 .gart img.specimen { object-fit: contain; }
 .gph { display: grid; justify-items: center; gap: 8px; color: color-mix(in srgb, var(--oak) 55%, transparent); font-size: .8rem; font-weight: 500; }
 .gph svg { width: 52px; height: 52px; }
@@ -1081,7 +1082,7 @@ html.lb-open { overflow: hidden; }
 <script>
 (function () {
   /* ---------- Plant illustrations: hairline ink over soft grainy color. ---------- */
-  var C = { leaf:"#7E9862", leaf2:"#97AC70", deep:"#5A7856", stem:"#6F8A58", blob:"#A5B985", coral:"#E5674F", yellow:"#EFCB5B", pink:"#E88DAA", magenta:"#C2437F", white:"#FFFDF7", blush:"#F6D9DF", anther:"#E3B94B", amber:"#C79A55", brown:"#6B4A30" };
+  var C = { leaf:"#7E9862", leaf2:"#97AC70", deep:"#5A7856", stem:"#6F8A58", blob:"#A5B985", coral:"#E5674F", yellow:"#EFCB5B", pink:"#E88DAA", magenta:"#C2437F", white:"#FFFDF7", blush:"#F6D9DF", anther:"#E3B94B", amber:"#C79A55", brown:"#6B4A30", lav:"#C7A2E4", purple:"#A97BD0", orange:"#E8823A", red:"#D3303F", grey:"#9AAA88", grey2:"#B4BE9E", gold:"#F1B13A", shade:"#4C6A44", rust:"#B8603F" };
   document.body.insertAdjacentHTML("afterbegin",'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gouache" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.65" result="a"/><feComposite in="d" in2="a" operator="in"/></filter></svg>');
   function seeded(s){ return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
   function n(v){ return v.toFixed(1); }
@@ -1142,11 +1143,19 @@ html.lb-open { overflow: hidden; }
   };
 
   /* A round open flower: four lobes face-on, two from the side. */
-  Sheet.prototype.cup=function(x,y,a,l,col){
+  Sheet.prototype.cup=function(x,y,a,l,col,ink){
     var r=this.r, S=this, w=l*.92, side=r()<.3, lobes=side?[-.5,.5]:[.1,1.67,3.24,4.81];
     lobes.forEach(function(o){ var P=frame(x,y,a+o+(r()-.5)*.2);
-      S.shape(P,[["M",[0,0]],["C",[l*.04,w*.76],[l*.96,w*.72],[l,0]],["C",[l*.96,-w*.72],[l*.04,-w*.76],[0,0]]],col,l*.06); });
+      S.shape(P,[["M",[0,0]],["C",[l*.04,w*.76],[l*.96,w*.72],[l,0]],["C",[l*.96,-w*.72],[l*.04,-w*.76],[0,0]]],col,l*.06,ink); });
     if(!side){ this.w.push(["M"+n(x-2.6)+" "+n(y)+"a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z",C.amber]); }
+  };
+
+  /* A fuzzy cluster of tiny white flowers, like mistflower. */
+  Sheet.prototype.puff=function(x,y,rad){
+    var r=this.r;
+    for(var k=0;k<16;k++){ var g=r()*6.283, d=Math.sqrt(r())*rad, cx=x+Math.cos(g)*d, cy=y+Math.sin(g)*d*.7-rad*.15, q=3+r()*2.2,
+        c="M"+n(cx-q)+" "+n(cy)+"a"+n(q)+" "+n(q)+" 0 1 0 "+n(2*q)+" 0a"+n(q)+" "+n(q)+" 0 1 0 "+n(-2*q)+" 0Z";
+      this.w.push([c,C.white]); this.l.push(r()>.45?c:"M"+n(cx)+" "+n(cy)+"l"+n((r()-.5)*6)+" "+n(-3-r()*4)); }
   };
 
   var draw = {
@@ -1166,15 +1175,46 @@ html.lb-open { overflow: hidden; }
         for(var t=.4+r()*.14;t<.92;t+=.15+r()*.16){ var p=at(line,t); side*=-1; var pa=p.a+side*(.42+r()*.3), pl=34+r()*44, ex=p.x+Math.cos(pa)*pl, ey=p.y+Math.sin(pa)*pl; S.curve([[p.x,p.y],[ex,ey]],2); S.cup(ex,ey,r()*6.28,15+r()*9,C.yellow); }
         p=at(line,.995); S.cup(p.x,p.y,r()*6.28,16+r()*9,C.yellow);
       } return [S,680,660]; },
-    autumn:function(){ var r=seeded(29), S=new Sheet(r), bx=320, by=690;
-      S.blob(bx,by-150,235,140,C.blob);
-      for(var i=0;i<13;i++){ var f=Math.pow((i+.5+(r()-.5)*.95)/13,1.2), a=-Math.PI*(.12+.72*f)+(r()-.5)*.12, centre=1-Math.abs(f-.5)*2, len=((i%3===1?210:320)+centre*170)*(.72+r()*.62), out=(f-.5)*-150,
-          st=[[bx+(f-.5)*44,by],[bx+Math.cos(a)*len*.45,by+Math.sin(a)*len*.45],[bx+Math.cos(a)*len+out*.25,by+Math.sin(a)*len]], line=smooth(st,24); S.curve(st,3);
-        var flowering=i%3!==1;
-        for(var t=.2+r()*.1;t<(flowering?.6:1);t+=.085+r()*.06){ var p=at(line,t), sz=24+r()*13; S.leaf(p.x,p.y,p.a+.7+r()*.55,sz,sz*.52,r()>.5?C.leaf:C.deep,{rib:r()>.55}); if(r()>.18) S.leaf(p.x,p.y,p.a-.7-r()*.55,sz,sz*.52,r()>.5?C.leaf2:C.deep,{rib:r()>.55}); }
-        if(flowering) for(t=.64+r()*.04;t<.985;t+=.075+r()*.045){ p=at(line,t); var fl=47-(t-.6)*30; if(r()>.12) S.tube(p.x,p.y,p.a+.72+r()*.3,fl,C.coral,1,C.deep); if(r()>.42) S.tube(p.x,p.y,p.a-.72-r()*.3,fl,C.coral,-1,C.deep); }
-        if(flowering){ p=at(line,.995); S.leaf(p.x,p.y,p.a+.25,17,8,C.deep,{rib:false}); S.leaf(p.x,p.y,p.a-.25,15,7,C.leaf,{rib:false}); }
+    autumn:function(){ return salviaPlant(29,C.coral); },
+    autumnRed:function(){ return salviaPlant(61,C.red); },
+    lantana:function(){ var r=seeded(41), S=new Sheet(r), bx=390, by=420, i, t, p;
+      S.blob(bx,by-110,290,130,C.blob);
+      function cluster(x,y){ var m=5+Math.floor(r()*2); for(var k=0;k<m;k++){ var g=k/m*6.283+r()*.4; S.cup(x+Math.cos(g)*15,y+Math.sin(g)*11,r()*6.28,10+r()*2.5,k%2?C.purple:C.lav,r()>.7); } S.cup(x,y-2,r()*6.28,10,C.lav,false); }
+      for(i=0;i<16;i++){ var f=(i+.5+(r()-.5)*.8)/16, a=-Math.PI*(.04+.92*f)+(r()-.5)*.12, cen=1-Math.abs(f-.5)*2, len=Math.min(300,(190+cen*130)*(.75+r()*.45)), ca=Math.cos(a), sa=Math.sin(a),
+          st=[[bx+(f-.5)*36,by],[bx+ca*len*.5,by+sa*len*.7],[bx+ca*len*1.1,by+sa*len*.78+(1-cen)*40]], line=smooth(st,24); S.curve(st,2);
+        for(t=.18;t<.96;t+=.1+r()*.04){ p=at(line,t); [1,-1].forEach(function(s){ var sz=18+r()*8; S.leaf(p.x,p.y,p.a+s*(.9+r()*.4),sz,sz*.55,r()>.5?C.leaf:C.leaf2,{rib:r()>.6}); }); }
+        for(t=.45+r()*.15;t<.9;t+=.3+r()*.12){ p=at(line,t); var px=p.x+(r()-.5)*20, py=p.y-18-r()*10; S.curve([[p.x,p.y],[px,py]],1.5); cluster(px,py-8); }
+        p=at(line,.995); cluster(p.x,p.y-10);
+      } return [S,780,440]; },
+    mistflower:function(){ var r=seeded(73), S=new Sheet(r), bx=320, by=690, i, t, p;
+      S.blob(bx,by-170,230,160,C.blob);
+      for(i=0;i<12;i++){ var f=(i+.5+(r()-.5)*.9)/12, a=-Math.PI*(.14+.72*f)+(r()-.5)*.12, cen=1-Math.abs(f-.5)*2, len=(260+cen*160)*(.75+r()*.4),
+          st=[[bx+(f-.5)*40,by],[bx+Math.cos(a)*len*.45,by+Math.sin(a)*len*.5],[bx+Math.cos(a)*len,by+Math.sin(a)*len]], line=smooth(st,24); S.curve(st,2.6);
+        for(t=.16;t<.78;t+=.1+r()*.04){ p=at(line,t); [1,-1].forEach(function(s){ var sz=34+r()*16; S.leaf(p.x,p.y,p.a+s*(.75+r()*.4),sz,sz*.62,r()<.12?C.rust:(r()>.5?C.leaf:C.leaf2)); }); }
+        for(t=.6;t<.93;t+=.12+r()*.05){ p=at(line,t); var pa=p.a+(r()>.5?.7:-.7), px=p.x+Math.cos(pa)*40, py=p.y+Math.sin(pa)*40; S.curve([[p.x,p.y],[px,py]],1.5); S.puff(px,py,20+r()*8); }
+        p=at(line,.995); S.puff(p.x,p.y,26+r()*8);
       } return [S,640,700]; },
+    mallow:function(){ var r=seeded(37), S=new Sheet(r), bx=320, by=680, i, t, p, pa, ex, ey;
+      S.blob(bx,by-120,210,120,C.blob);
+      function lobed(x,y,a,l){ var col=r()>.5?C.grey:C.grey2; S.leaf(x,y,a,l,l*.5,col); S.leaf(x,y,a+.62,l*.72,l*.38,col,{rib:false}); S.leaf(x,y,a-.62,l*.72,l*.38,col,{rib:false}); }
+      for(i=0;i<11;i++){ var f=(i+.5+(r()-.5)*.9)/11, a=-Math.PI*(.12+.76*f)+(r()-.5)*.15, cen=1-Math.abs(f-.5)*2, len=(240+cen*200)*(.7+r()*.5),
+          st=[[bx+(f-.5)*30,by],[bx+Math.cos(a)*len*.4,by+Math.sin(a)*len*.5],[bx+Math.cos(a)*len+(f-.5)*60,by+Math.sin(a)*len]], line=smooth(st,24), side=1; S.curve(st,2.4);
+        for(t=.12;t<.55;t+=.09+r()*.04){ p=at(line,t); side*=-1; pa=p.a+side*(.8+r()*.3); var pl=10+r()*8; ex=p.x+Math.cos(pa)*pl; ey=p.y+Math.sin(pa)*pl; S.l.push("M"+n(p.x)+" "+n(p.y)+"L"+n(ex)+" "+n(ey)); lobed(ex,ey,pa,26+r()*14); }
+        for(t=.5+r()*.08;t<.97;t+=.1+r()*.06){ p=at(line,t); side*=-1; pa=p.a+side*(.7+r()*.3); ex=p.x+Math.cos(pa)*16; ey=p.y+Math.sin(pa)*16; S.l.push("M"+n(p.x)+" "+n(p.y)+"L"+n(ex)+" "+n(ey)); if(r()>.25) S.cup(ex,ey,r()*6.28,15+r()*5,C.orange); else S.leaf(ex,ey,pa,12,7,C.orange,{rib:false}); }
+        p=at(line,.995); S.leaf(p.x,p.y,p.a,13,7,C.orange,{rib:false});
+      } return [S,640,700]; },
+    castiron:function(){ var r=seeded(19), S=new Sheet(r), bx=350, by=620;
+      S.blob(bx,by-40,190,60,C.blob);
+      for(var i=0;i<14;i++){ var f=(i+.5+(r()-.5)*.7)/14, a=-Math.PI*(.14+.72*f)+(r()-.5)*.1, cen=1-Math.abs(f-.5)*2, x0=bx+(f-.5)*50, pl=50+r()*50, px=x0+Math.cos(a)*pl, py=by+Math.sin(a)*pl; S.curve([[x0,by],[px,py]],2);
+        var L=(230+cen*150)*(.8+r()*.3); S.leaf(px,py,a+(.5-f)*.5,L,L*(.2+r()*.05),[C.deep,C.shade,C.leaf][i%3]); }
+      return [S,700,620]; },
+    marigold:function(){ var r=seeded(89), S=new Sheet(r), bx=300, by=690, i, t, p;
+      S.blob(bx,by-160,200,150,C.blob);
+      for(i=0;i<14;i++){ var f=(i+.5+(r()-.5)*.9)/14, a=-Math.PI*(.2+.6*f)+(r()-.5)*.1, cen=1-Math.abs(f-.5)*2, len=(280+cen*180)*(.75+r()*.4),
+          st=[[bx+(f-.5)*40,by],[bx+Math.cos(a)*len*.4,by+Math.sin(a)*len*.5],[bx+Math.cos(a)*len,by+Math.sin(a)*len]], line=smooth(st,24); S.curve(st,2);
+        for(t=.14;t<.88;t+=.09+r()*.03){ p=at(line,t); [1,-1].forEach(function(s){ var sz=30+r()*14; S.leaf(p.x,p.y,p.a+s*(.45+r()*.3),sz,sz*.22,r()>.5?C.leaf2:C.leaf,{rib:r()>.7}); }); }
+        [.78,.99].forEach(function(u){ p=at(line,u); if(u<.9&&r()>.5) return; var m=u>.9?2+Math.floor(r()*2):1; for(var k=0;k<m;k++){ var g=p.a+(k-(m-1)/2)*.7+(u>.9?0:(r()>.5?1:-1)*.9), fx=p.x+Math.cos(g)*24, fy=p.y+Math.sin(g)*24; S.curve([[p.x,p.y],[fx,fy]],1); S.cup(fx,fy,r()*6.28,14+r()*4,C.gold); } });
+      } return [S,600,700]; },
     forsythia:function(){ var r=seeded(53), S=new Sheet(r);
       S.blob(250,700,175,120,C.blob);
       [[92,250,-58,.8],[268,30,14,1],[436,330,78,.68]].forEach(function(c,ci){
@@ -1196,6 +1236,16 @@ html.lb-open { overflow: hidden; }
         if(side>0&&t>.3&&t<.8){ S.leaf(ex+4,ey+6,1.2,28,18,C.amber,{rib:false}); S.leaf(ex+4,ey+6,1.2,10,20,C.brown,{rib:false}); }
       } return [S,520,660]; }
   };
+  /* Autumn sage: leafy stems with two-lipped flowers toward the tips. */
+  function salviaPlant(seed,col){ var r=seeded(seed), S=new Sheet(r), bx=320, by=690;
+      S.blob(bx,by-150,235,140,C.blob);
+      for(var i=0;i<13;i++){ var f=Math.pow((i+.5+(r()-.5)*.95)/13,1.2), a=-Math.PI*(.12+.72*f)+(r()-.5)*.12, centre=1-Math.abs(f-.5)*2, len=((i%3===1?210:320)+centre*170)*(.72+r()*.62), out=(f-.5)*-150,
+          st=[[bx+(f-.5)*44,by],[bx+Math.cos(a)*len*.45,by+Math.sin(a)*len*.45],[bx+Math.cos(a)*len+out*.25,by+Math.sin(a)*len]], line=smooth(st,24); S.curve(st,3);
+        var flowering=i%3!==1;
+        for(var t=.2+r()*.1;t<(flowering?.6:1);t+=.085+r()*.06){ var p=at(line,t), sz=24+r()*13; S.leaf(p.x,p.y,p.a+.7+r()*.55,sz,sz*.52,r()>.5?C.leaf:C.deep,{rib:r()>.55}); if(r()>.18) S.leaf(p.x,p.y,p.a-.7-r()*.55,sz,sz*.52,r()>.5?C.leaf2:C.deep,{rib:r()>.55}); }
+        if(flowering) for(t=.64+r()*.04;t<.985;t+=.075+r()*.045){ p=at(line,t); var fl=47-(t-.6)*30; if(r()>.12) S.tube(p.x,p.y,p.a+.72+r()*.3,fl,col,1,C.deep); if(r()>.42) S.tube(p.x,p.y,p.a-.72-r()*.3,fl,col,-1,C.deep); }
+        if(flowering){ p=at(line,.995); S.leaf(p.x,p.y,p.a+.25,17,8,C.deep,{rib:false}); S.leaf(p.x,p.y,p.a-.25,15,7,C.leaf,{rib:false}); }
+      } return [S,640,700]; }
   /* Low leafy rosette with long, wiry, arching flower wands. */
   function gauraPlant(seed,o){ var r=seeded(seed), S=new Sheet(r), bx=330, by=640;
     S.blob(bx,by-42,132,60,C.blob);
@@ -1236,7 +1286,7 @@ html.lb-open { overflow: hidden; }
   /* Where everything grows, from the owner's plant list. */
   var yard=[
     {h:"Front yard",beds:[
-      {n:"Utility strip and corner bed",p:["Red yucca","Yellow yucca","Trailing lantana","Coreopsis","Damianita daisy","Firecracker fern","Woolly globe mallow","Spineless prickly pear","White mistflower","Autumn sage","Purple skullcap","Rock rose","Winecup|confirm","Mexican marigold","Yellow pride of Barbados"]},
+      {n:"Utility strip and corner bed",p:["Red yucca","Yellow yucca","Trailing lantana","Coreopsis","Damianita daisy","Firecracker fern","Woolly globe mallow","Spineless prickly pear","White mistflower","Autumn sage","Purple skullcap","Rock rose","Winecup|confirm","Mexican mint marigold","Yellow pride of Barbados"]},
       {n:"Entrance beds",p:["Cast iron plant","Texas holly fern"]}]},
     {h:"Backyard",beds:[
       {n:"Corner bed",p:["Crossvine|On the trellis","Esperanza yellow bells","Autumn sage","Gregg's blue mistflower","Ischia fig|Green when ripe, edible around August","Gold lantana","Flame acanthus"]},
@@ -1249,7 +1299,7 @@ html.lb-open { overflow: hidden; }
   var plantTotal=Object.keys(unique).length;
   document.getElementById("peek").innerHTML=["autumn","rainbow","firecracker"].map(function(id){ return plateHTML(plants.filter(function(p){ return p.id===id; })[0],true); }).join("");
   /* Plant glossary for the care guide. "a" names an illustration; plants without one show a placeholder. */
-  var glossary=[{"n": "Red yucca", "l": "Hesperaloe parviflora", "b": "April to October", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Yellow yucca", "l": "Hesperaloe parviflora, yellow form", "b": "April to October", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Trailing lantana", "l": "Lantana montevidensis", "b": "Spring until frost", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["fs"]}, {"n": "Coreopsis", "l": "Coreopsis", "b": "April to June", "w": "Leafy rosette stays through winter", "s": 1, "a": null, "k": ["fs"]}, {"n": "Damianita daisy", "l": "Chrysactinia mexicana", "b": "Spring to fall", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Firecracker fern", "l": "Russelia equisetiformis", "b": "Spring until frost", "w": "Dies back in frost, returns in spring", "s": 1, "a": "firecracker", "k": ["fs"]}, {"n": "Woolly globe mallow", "l": "Sphaeralcea", "b": "Spring to fall", "w": "Mostly evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Spineless prickly pear", "l": "Opuntia ellisiana", "b": "April to May", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "White mistflower", "l": "Ageratina havanensis", "b": "September to November", "w": "Drops some leaves in winter", "s": 1, "a": null, "k": ["fs"]}, {"n": "Autumn sage", "l": "Salvia greggii", "b": "Spring through fall", "w": "Evergreen in mild winters", "s": 1, "a": "autumn", "k": ["fs", "bc"]}, {"n": "Purple skullcap", "l": "Scutellaria wrightii", "b": "Spring to fall", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Rock rose", "l": "Pavonia lasiopetala", "b": "Spring to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["fs"]}, {"n": "Winecup", "l": "Callirhoe involucrata", "b": "March to June", "w": "Rests in summer, returns in fall", "s": 1, "a": null, "k": ["fs"]}, {"n": "Mexican marigold", "l": "Tagetes, species to confirm", "b": "Fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["fs"]}, {"n": "Yellow pride of Barbados", "l": "Caesalpinia pulcherrima", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["fs"]}, {"n": "Cast iron plant", "l": "Aspidistra elatior", "b": "Rarely flowers", "w": "Evergreen", "s": 3, "a": null, "k": ["ds"]}, {"n": "Texas holly fern", "l": "Holly fern", "b": "Does not flower", "w": "Evergreen", "s": 3, "a": null, "k": ["ds"]}, {"n": "Live oak", "l": "Quercus virginiana", "b": "Catkins in spring", "w": "Evergreen; sheds old leaves in spring", "s": 1, "a": "oak", "k": ["tr"]}, {"n": "Redbud", "l": "Cercis canadensis var. texensis", "b": "February to March", "w": "Loses its leaves in winter", "s": 1, "a": null, "k": ["tr"]}, {"n": "Crossvine", "l": "Bignonia capreolata", "b": "March to May", "w": "Mostly evergreen", "s": 1, "a": null, "k": ["bc"]}, {"n": "Esperanza yellow bells", "l": "Tecoma stans", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["bc"]}, {"n": "Gregg's blue mistflower", "l": "Conoclinium greggii", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["bc"]}, {"n": "Ischia fig", "l": "Ficus carica", "b": "Fruit ripens around August", "w": "Loses its leaves in winter", "s": 3, "a": null, "k": ["bc"]}, {"n": "Gold lantana", "l": "Lantana", "b": "Spring until frost", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["bc"]}, {"n": "Flame acanthus", "l": "Anisacanthus quadrifidus var. wrightii", "b": "Summer to fall", "w": "Loses its leaves in winter", "s": 1, "a": null, "k": ["bc"]}, {"n": "Turk's cap", "l": "Malvaviscus arboreus var. drummondii", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 2, "a": null, "k": ["bh"]}, {"n": "Pink Turk's cap", "l": "Malvaviscus arboreus, pink form", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 2, "a": null, "k": ["bh"]}, {"n": "Big Momma Turk's cap", "l": "Malvaviscus 'Big Momma'", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 2, "a": null, "k": ["bh"]}, {"n": "Forsythia sage", "l": "Salvia madrensis", "b": "Late summer to fall", "w": "Dies back in frost, returns in spring", "s": 3, "a": "forsythia", "k": ["tbd"]}, {"n": "White gaura", "l": "Oenothera lindheimeri", "b": "Spring through late fall", "w": "Dies back in very cold weather, grows back", "s": 2, "a": "white", "k": ["ps"]}, {"n": "Rainbow gaura", "l": "Oenothera lindheimeri", "b": "Spring through late fall", "w": "Dies back in very cold weather, grows back", "s": 2, "a": "rainbow", "k": ["ps"]}, {"n": "Calylophus", "l": "Calylophus", "b": "Spring through summer", "w": "Mostly evergreen", "s": 1, "a": "yellow", "k": ["fs"]}, {"n": "Rosemary", "l": "Salvia rosmarinus", "b": "Winter to spring", "w": "Evergreen", "s": 1, "a": null, "k": ["rb"]}];
+  var glossary=[{"n": "Red yucca", "l": "Hesperaloe parviflora", "b": "April to October", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Yellow yucca", "l": "Hesperaloe parviflora, yellow form", "b": "April to October", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Trailing lantana", "l": "Lantana montevidensis", "b": "Spring until frost", "w": "Dies back in frost, returns in spring", "s": 1, "a": "lantana", "k": ["fs"]}, {"n": "Coreopsis", "l": "Coreopsis", "b": "April to June", "w": "Leafy rosette stays through winter", "s": 1, "a": null, "k": ["fs"]}, {"n": "Damianita daisy", "l": "Chrysactinia mexicana", "b": "Spring to fall", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Firecracker fern", "l": "Russelia equisetiformis", "b": "Spring until frost", "w": "Dies back in frost, returns in spring", "s": 1, "a": "firecracker", "k": ["fs"]}, {"n": "Woolly globe mallow", "l": "Sphaeralcea", "b": "Spring to fall", "w": "Mostly evergreen", "s": 1, "a": "mallow", "k": ["fs"]}, {"n": "Spineless prickly pear", "l": "Opuntia ellisiana", "b": "April to May", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "White mistflower", "l": "Ageratina havanensis", "b": "September to November", "w": "Drops some leaves in winter", "s": 1, "a": "mistflower", "k": ["fs"]}, {"n": "Autumn sage", "l": "Salvia greggii", "b": "Spring through fall", "w": "Evergreen in mild winters", "s": 1, "a": "autumnRed", "k": ["fs", "bc"]}, {"n": "Purple skullcap", "l": "Scutellaria wrightii", "b": "Spring to fall", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Rock rose", "l": "Pavonia lasiopetala", "b": "Spring to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["fs"]}, {"n": "Winecup", "l": "Callirhoe involucrata", "b": "March to June", "w": "Rests in summer, returns in fall", "s": 1, "a": null, "k": ["fs"]}, {"n": "Mexican mint marigold", "l": "Tagetes lucida", "b": "Fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": "marigold", "k": ["fs"]}, {"n": "Yellow pride of Barbados", "l": "Caesalpinia pulcherrima", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["fs"]}, {"n": "Cast iron plant", "l": "Aspidistra elatior", "b": "Rarely flowers", "w": "Evergreen", "s": 3, "a": "castiron", "k": ["ds"]}, {"n": "Texas holly fern", "l": "Holly fern", "b": "Does not flower", "w": "Evergreen", "s": 3, "a": null, "k": ["ds"]}, {"n": "Live oak", "l": "Quercus virginiana", "b": "Catkins in spring", "w": "Evergreen; sheds old leaves in spring", "s": 1, "a": "oak", "k": ["tr"]}, {"n": "Redbud", "l": "Cercis canadensis var. texensis", "b": "February to March", "w": "Loses its leaves in winter", "s": 1, "a": null, "k": ["tr"]}, {"n": "Crossvine", "l": "Bignonia capreolata", "b": "March to May", "w": "Mostly evergreen", "s": 1, "a": null, "k": ["bc"]}, {"n": "Esperanza yellow bells", "l": "Tecoma stans", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["bc"]}, {"n": "Gregg's blue mistflower", "l": "Conoclinium greggii", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["bc"]}, {"n": "Ischia fig", "l": "Ficus carica", "b": "Fruit ripens around August", "w": "Loses its leaves in winter", "s": 3, "a": null, "k": ["bc"]}, {"n": "Gold lantana", "l": "Lantana", "b": "Spring until frost", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["bc"]}, {"n": "Flame acanthus", "l": "Anisacanthus quadrifidus var. wrightii", "b": "Summer to fall", "w": "Loses its leaves in winter", "s": 1, "a": null, "k": ["bc"]}, {"n": "Turk's cap", "l": "Malvaviscus arboreus var. drummondii", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 2, "a": null, "k": ["bh"]}, {"n": "Pink Turk's cap", "l": "Malvaviscus arboreus, pink form", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 2, "a": null, "k": ["bh"]}, {"n": "Big Momma Turk's cap", "l": "Malvaviscus 'Big Momma'", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 2, "a": null, "k": ["bh"]}, {"n": "Forsythia sage", "l": "Salvia madrensis", "b": "Late summer to fall", "w": "Dies back in frost, returns in spring", "s": 3, "a": "forsythia", "k": ["tbd"]}, {"n": "White gaura", "l": "Oenothera lindheimeri", "b": "Spring through late fall", "w": "Dies back in very cold weather, grows back", "s": 2, "a": "white", "k": ["ps"]}, {"n": "Rainbow gaura", "l": "Oenothera lindheimeri", "b": "Spring through late fall", "w": "Dies back in very cold weather, grows back", "s": 2, "a": "rainbow", "k": ["ps"]}, {"n": "Calylophus", "l": "Calylophus", "b": "Spring through summer", "w": "Mostly evergreen", "s": 1, "a": "yellow", "k": ["fs"]}, {"n": "Rosemary", "l": "Salvia rosmarinus", "b": "Winter to spring", "w": "Evergreen", "s": 1, "a": null, "k": ["rb"]}];
   document.getElementById("moreLink").textContent="See all "+glossary.length+" plants and their care";
   var waterLabels=["None, or once every few weeks in a drought", "Once every other week", "Once a week", "Daily or every other day"];
   function dropIcons(n){ var h=""; for(var i=0;i<4;i++){ h+='<svg viewBox="0 0 24 24" class="'+(i<n?"drop-on":"drop-off")+'" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg>'; } return h; }
