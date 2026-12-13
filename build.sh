@@ -9,6 +9,7 @@ cd "$(dirname "$0")"
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* The old GitHub Pages address forwards to the site's own domain. */ if(/github\.io$/.test(location.hostname)) location.replace("https://www.5520toscana.com"+location.pathname.replace(/^\/5520-toscana-ave/,"").replace(/\.html$/,"").replace(/\/index$/,"/")+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="5520 Toscana Ave, a bright, single-story Mediterranean home with a native Texas shade garden in the Agave neighborhood of East Austin.">
 <style>
