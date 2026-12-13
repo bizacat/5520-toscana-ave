@@ -1,0 +1,9 @@
+# Files in the repo that are not part of the public website.
+.git
+.gitignore
+.assetsignore
+wrangler.jsonc
+build.sh
+5520-toscana-shell.html
+sign-mockup.html
+apps-script

@@ -1,0 +1,7 @@
+// Cloudflare Workers settings: serves the built site (index.html, privacy.html, assets) as static files.
+// The Worker in the Cloudflare dashboard must be named 5520-toscana to match.
+{
+  "name": "5520-toscana",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
