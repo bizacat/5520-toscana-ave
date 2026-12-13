@@ -1048,12 +1048,14 @@ html.lb-open { overflow: hidden; }
     autumnRed:function(){ return salviaPlant(61,C.red); },
     lantana:function(){ var r=seeded(41), S=new Sheet(r), bx=390, by=420, i, t, p;
       S.blob(bx,by-110,290,130,C.blob);
-      function cluster(x,y){ S.b.push(["M"+n(x-24)+" "+n(y)+"a24 18 0 1 0 48 0a24 18 0 1 0-48 0Z",C.lav]); var m=6, R=8+r()*1.5; for(var k=0;k<m;k++){ var g=k/m*6.283+r()*.3; S.floret(x+Math.cos(g)*R*1.6,y+Math.sin(g)*R*1.15,R,k%2?C.purple:C.lav); } S.floret(x,y-2,R,C.lav); }
-      for(i=0;i<16;i++){ var f=(i+.5+(r()-.5)*.8)/16, a=-Math.PI*(.04+.92*f)+(r()-.5)*.12, cen=1-Math.abs(f-.5)*2, len=Math.min(300,(190+cen*130)*(.75+r()*.45)), ca=Math.cos(a), sa=Math.sin(a),
+      function cluster(x,y){ S.b.push(["M"+n(x-22)+" "+n(y)+"a22 16 0 1 0 44 0a22 16 0 1 0-44 0Z",C.lav]); var m=4, R=8+r()*1.5; for(var k=0;k<m;k++){ var g=k/m*6.283+r()*.4; S.floret(x+Math.cos(g)*R*1.9,y+Math.sin(g)*R*1.35,R,k%2?C.purple:C.lav); } S.floret(x,y-2,R,C.lav); }
+      /* Leafy clutter through the middle of the mound, under the flowers. */
+      for(i=0;i<90;i++){ var g=r()*6.283, d=Math.sqrt(r()), lx=bx+Math.cos(g)*d*230, ly=by-80+Math.sin(g)*d*95; if(ly>by-8) continue; var sz=18+r()*10; S.leaf(lx,ly,r()*6.28,sz,sz*.55,[C.leaf,C.leaf2,C.deep][Math.floor(r()*3)],{rib:r()>.7}); }
+      for(i=0;i<22;i++){ var f=(i+.5+(r()-.5)*.8)/22, a=-Math.PI*(.04+.92*f)+(r()-.5)*.12, cen=1-Math.abs(f-.5)*2, len=Math.min(300,(190+cen*130)*(.75+r()*.45)), ca=Math.cos(a), sa=Math.sin(a),
           st=[[bx+(f-.5)*36,by],[bx+ca*len*.5,by+sa*len*.7],[bx+ca*len*1.1,by+sa*len*.78+(1-cen)*40]], line=smooth(st,24); S.curve(st,2);
-        for(t=.18;t<.96;t+=.1+r()*.04){ p=at(line,t); [1,-1].forEach(function(s){ var sz=18+r()*8; S.leaf(p.x,p.y,p.a+s*(.9+r()*.4),sz,sz*.55,r()>.5?C.leaf:C.leaf2,{rib:r()>.6}); }); }
-        for(t=.45+r()*.15;t<.9;t+=.3+r()*.12){ p=at(line,t); var px=p.x+(r()-.5)*20, py=p.y-18-r()*10; S.curve([[p.x,p.y],[px,py]],1.5); cluster(px,py-8); }
-        p=at(line,.995); cluster(p.x,p.y-10);
+        for(t=.15;t<.96;t+=.08+r()*.03){ p=at(line,t); [1,-1].forEach(function(s){ var sz=19+r()*9; S.leaf(p.x,p.y,p.a+s*(.9+r()*.4),sz,sz*.55,[C.leaf,C.leaf2,C.deep][Math.floor(r()*3)],{rib:r()>.6}); }); }
+        for(t=.5+r()*.15;t<.9;t+=.4+r()*.12){ p=at(line,t); if(r()>.55) continue; var px=p.x+(r()-.5)*20, py=p.y-18-r()*10; S.curve([[p.x,p.y],[px,py]],1.5); cluster(px,py-8); }
+        p=at(line,.995); if(r()>.2) cluster(p.x,p.y-10);
       } return [S,780,440]; },
     mistflower:function(){ var r=seeded(73), S=new Sheet(r), bx=320, by=690, i, t, p;
       S.blob(bx,by-170,230,160,C.blob);
@@ -1072,11 +1074,25 @@ html.lb-open { overflow: hidden; }
         for(t=.5+r()*.08;t<.97;t+=.1+r()*.06){ p=at(line,t); side*=-1; pa=p.a+side*(.7+r()*.3); ex=p.x+Math.cos(pa)*16; ey=p.y+Math.sin(pa)*16; S.l.push("M"+n(p.x)+" "+n(p.y)+"L"+n(ex)+" "+n(ey)); if(r()>.25) S.cup(ex,ey,r()*6.28,15+r()*5,C.orange); else S.leaf(ex,ey,pa,12,7,C.orange,{rib:false}); }
         p=at(line,.995); S.leaf(p.x,p.y,p.a,13,7,C.orange,{rib:false});
       } return [S,640,700]; },
-    castiron:function(){ var r=seeded(19), S=new Sheet(r), bx=350, by=620;
-      S.blob(bx,by-40,190,60,C.blob);
-      for(var i=0;i<14;i++){ var f=(i+.5+(r()-.5)*.7)/14, a=-Math.PI*(.2+.6*f)+(r()-.5)*.1, cen=1-Math.abs(f-.5)*2, x0=bx+(f-.5)*40, pl=120+r()*60+cen*40, px=x0+Math.cos(a)*pl, py=by+Math.sin(a)*pl; S.curve([[x0,by],[px,py]],2);
-        S.curve([[x0+2.5,by],[px+2.5,py]],1.5); var L=(200+cen*130)*(.8+r()*.3); S.leaf(px,py,a+(.5-f)*.5,L,L*(.22+r()*.05),[C.deep,C.shade,C.leaf][i%3]); }
-      return [S,700,620]; },
+    castiron:function(){ var r=seeded(19), S=new Sheet(r), bx=360, by=680;
+      S.blob(bx,by-30,120,40,C.blob);
+      /* A broad, pointed blade along a curved spine, with fine parallel veins. */
+      function blade(pts,W,col){ var sp=smooth(pts,14), L=[], R=[], V=[[],[],[],[]];
+        sp.forEach(function(q,k){ var t=k/(sp.length-1), nx=sp[Math.min(k+1,sp.length-1)], pv=sp[Math.max(k-1,0)], ang=Math.atan2(nx[1]-pv[1],nx[0]-pv[0])+Math.PI/2, w=W*(t<.35?Math.sin(t/.35*Math.PI/2)*.85+.15*(t/.35):Math.pow(Math.cos((t-.35)/.65*Math.PI/2),.9));
+          L.push([q[0]+Math.cos(ang)*w,q[1]+Math.sin(ang)*w]); R.push([q[0]-Math.cos(ang)*w,q[1]-Math.sin(ang)*w]);
+          [-.62,-.25,.25,.62].forEach(function(o,j){ if(t>.06&&t<.9) V[j].push([q[0]+Math.cos(ang)*w*o,q[1]+Math.sin(ang)*w*o]); }); });
+        var outline=L.concat(R.reverse()), d="M"+outline.map(function(q){ return n(q[0])+" "+n(q[1]); }).join("L")+"Z";
+        S.w.push([d,col]); S.l.push(d);
+        S.l.push("M"+sp.slice(2,-2).map(function(q){ return n(q[0])+" "+n(q[1]); }).join("L"));
+        V.forEach(function(v){ if(v.length>2) S.s.push(["M"+v.map(function(q){ return n(q[0])+" "+n(q[1]); }).join("L"),"rgba(255,255,255,.22)",1.4]); });
+      }
+      for(var i=0;i<10;i++){ var f=(i+.5+(r()-.5)*.6)/10, side=f<.5?1:-1, out=Math.abs(f-.5)*2, a=-Math.PI/2+(.5-f)*1.1+(r()-.5)*.12,
+          x0=bx+(f-.5)*36, pl=110+r()*90-out*30, px=x0+Math.cos(a)*pl, py=by+Math.sin(a)*pl;
+        S.curve([[x0,by],[px,py]],1.5); S.curve([[x0+2.5,by],[px+2.5,py]],1.2);
+        var Lb=(280-out*70)*(.8+r()*.3), W=Lb*(.13+r()*.03), droop=side*(.25+out*1.1+r()*.3), d1=a+droop*.45, d2=a+droop,
+            m1=[px+Math.cos(a)*Lb*.15,py+Math.sin(a)*Lb*.15], m2=[m1[0]+Math.cos(d1)*Lb*.45,m1[1]+Math.sin(d1)*Lb*.45], m3=[m2[0]+Math.cos(d2)*Lb*.42,m2[1]+Math.sin(d2)*Lb*.42];
+        blade([[px,py],m1,m2,m3],W,[C.deep,C.shade,C.leaf][i%3]); }
+      return [S,720,680]; },
     marigold:function(){ var r=seeded(89), S=new Sheet(r), bx=300, by=690, i, t, p;
       S.blob(bx,by-160,200,150,C.blob);
       for(i=0;i<14;i++){ var f=(i+.5+(r()-.5)*.9)/14, a=-Math.PI*(.2+.6*f)+(r()-.5)*.1, cen=1-Math.abs(f-.5)*2, len=(280+cen*180)*(.75+r()*.4),
