@@ -409,65 +409,6 @@ html.lb-open { overflow: hidden; }
 .role-note:empty { display: none; }
 .role-note.stop { margin: 10px 0 16px; padding: 18px 20px; font-size: 1.1rem; border-left: 3px solid var(--forsythia); background: color-mix(in srgb, currentColor 7%, transparent); opacity: 1; line-height: 1.5; }
 .place { margin-top: -4px; }
-.care-block { display: grid; gap: clamp(20px, 2.6vw, 36px); }
-.care-block > h2 { font-size: clamp(2.2rem, 5vw, 5rem); }
-.care-year { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; }
-.season { display: grid; align-content: start; gap: 10px; padding: clamp(20px, 2.2vw, 28px); background: var(--oak); color: #F4F6EA; border-radius: 6px; }
-.season h3 { font-size: 1.6rem; }
-.season .label { color: var(--leaf); }
-.zone { display: grid; background: color-mix(in srgb, var(--leaf) 55%, var(--paper)); border-radius: 6px; overflow: hidden; }
-.zone-head { display: grid; gap: 8px; padding: clamp(20px, 2.6vw, 36px); background: var(--oak); color: #F4F6EA; }
-.zone-head .label { color: var(--leaf); }
-.zone-head p:last-child { max-width: 44em; }
-.zone-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 28px clamp(24px, 3vw, 48px); padding: clamp(20px, 2.6vw, 36px); }
-.zone-body h4 { margin: 0 0 12px; font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-.zone-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0; }
-.zone-facts dt { opacity: .7; }
-.zone-facts dd { margin: 0; }
-.zone-plants-wrap { padding: 0 clamp(20px, 2.6vw, 36px) clamp(20px, 2.6vw, 36px); }
-.zone-plants-wrap h4 { margin: 0 0 12px; font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-.zone .gcard { background: color-mix(in srgb, var(--leaf) 30%, var(--paper)); }
-.zone-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 16px; }
-.zone-plants { list-style: none; margin: 0; padding: 0; columns: 2 150px; column-gap: 24px; }
-.zone-plants li { padding: 5px 0; break-inside: avoid; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
-.drops { display: inline-flex; gap: 2px; vertical-align: middle; }
-.drops svg { width: 15px; height: 15px; }
-.drop-on { fill: #2F7C89; }
-.drop-off { fill: none; stroke: #2F7C89; stroke-width: 1.5; opacity: .45; }
-.zone-groups { display: grid; gap: 24px; }
-.water-group { display: grid; gap: 12px; }
-.water-head { display: flex; align-items: center; gap: 12px; margin: 0; font-weight: 600; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.water-key { display: grid; gap: 12px; justify-self: start; padding: 18px 22px; background: color-mix(in srgb, var(--leaf) 55%, var(--paper)); border-radius: 6px; }
-.water-key h3 { font-size: 1.2rem; }
-.water-key ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.water-key li { display: flex; align-items: center; gap: 14px; }
-.water-key .drops { flex: 0 0 auto; }
-.glossary { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 20px; }
-.gcard { display: grid; grid-template-rows: auto 1fr; background: color-mix(in srgb, var(--leaf) 55%, var(--paper)); border-radius: 6px; overflow: hidden; }
-.gart { aspect-ratio: 1; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--leaf) 85%, var(--oak)); }
-.gart { position: relative; }
-.gart .specimen { position: absolute; inset: 16px; width: calc(100% - 32px); height: calc(100% - 32px); }
-.gart img.specimen { object-fit: contain; }
-.gph { display: grid; justify-items: center; gap: 8px; color: color-mix(in srgb, var(--oak) 55%, transparent); font-size: .8rem; font-weight: 500; }
-.gph svg { width: 52px; height: 52px; }
-.gbody { display: grid; align-content: start; gap: 4px; padding: 16px 18px 20px; }
-.gbody .label { font-size: .7rem; opacity: .75; }
-.gbody h3 { font-size: 1.35rem; }
-.gbody dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 10px 0 0; font-size: .9rem; line-height: 1.35; }
-.gbody dt { opacity: .7; }
-.gbody dd { margin: 0; }
-@media (max-width: 640px) {
-  .glossary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .gart { padding: 10px; }
-  .gph span { display: none; }
-  .gbody { padding: 12px 12px 14px; }
-  .gbody h3 { font-size: 1.1rem; }
-  .gbody .latin { font-size: .95rem; }
-  .gbody dl { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: .85rem; }
-  .gbody dt { font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; }
-  .gbody dd { margin-bottom: 8px; }
-}
 .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 .intro-lead { display: grid; grid-template-columns: minmax(0, 1fr) clamp(76px, 22vw, 340px); align-items: end; gap: clamp(12px, 3vw, 48px); width: 100%; }
 .plan-wrap { display: grid; gap: 20px; justify-items: center; text-align: center; }
@@ -976,105 +917,9 @@ html.lb-open { overflow: hidden; }
       <p class="fine">A printed care guide with these watering and pruning notes stays with the house. <span class="todo">Confirm the exact months</span></p>
     </div>
     <div class="wrap beds" id="beds"></div>
-    <div class="wrap intro-actions"><a class="more" href="#visit">Book a Showing</a><a class="go" href="#care">Garden care guide</a></div>
-  </section>
-</main>
-
-<main id="viewCare" hidden>
-  <section class="band care" data-tone="leaf">
-    <div class="wrap head">
-      <a class="go" href="#garden">Back to the house</a>
-      <h1 class="page-title">Garden care guide</h1>
-      <p class="lede">How to keep the yard at 5520 Toscana thriving, zone by zone. Nearly everything is native and drought tolerant, so the work comes in a few short sessions each season.</p>
-      <p class="fine"><span class="todo">Draft care notes. Bloom, winter and water details are general Central Texas guidance; review and add your own routines.</span></p>
-      <p class="fine">Plant illustrations are placeholders until each plant is drawn from photos of the garden.</p>
-      <div class="water-key">
-        <h3>Summer watering</h3>
-        <ul><li><span class="drops" aria-hidden="true"><svg viewBox="0 0 24 24" class="drop-on" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-off" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-off" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-off" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg></span><span>None, or once every few weeks in a drought</span></li><li><span class="drops" aria-hidden="true"><svg viewBox="0 0 24 24" class="drop-on" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-on" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-off" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-off" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg></span><span>Once every other week</span></li><li><span class="drops" aria-hidden="true"><svg viewBox="0 0 24 24" class="drop-on" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-on" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-on" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-off" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg></span><span>Once a week</span></li><li><span class="drops" aria-hidden="true"><svg viewBox="0 0 24 24" class="drop-on" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-on" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-on" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg><svg viewBox="0 0 24 24" class="drop-on" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg></span><span>Daily or every other day</span></li></ul>
-      </div>
-    </div>
-    <div class="wrap care-block">
-      <h2>The year at a glance</h2>
-      <div class="care-year"><article class="season"><p class="label">February to mid-March</p><h3>Late winter</h3><ul class="bullets"><li>Cut back perennials once frost danger passes</li><li>Clean up old fern fronds and cast iron leaves</li><li>Plant cool-season vegetables</li><li>Do not prune the oaks</li></ul></article><article class="season"><p class="label">Mid-March to May</p><h3>Spring</h3><ul class="bullets"><li>Rake live oak leaf drop</li><li>Refresh mulch in every bed</li><li>Plant warm-season vegetables</li><li>Trim crossvine after it blooms</li></ul></article><article class="season"><p class="label">June to September</p><h3>Summer</h3><ul class="bullets"><li>Water deeply in the early morning</li><li>Deadhead autumn sage</li><li>Harvest figs around August</li><li>Oak pruning window opens in July</li></ul></article><article class="season"><p class="label">October to November</p><h3>Fall</h3><ul class="bullets"><li>Peak bloom for salvias and mistflower</li><li>Plant cool-season crops and new natives</li><li>Light shaping only</li><li>Leave seed heads for birds</li></ul></article></div>
-    </div>
-    <div class="wrap care-block">
-      <h2>Front yard</h2>
-        <article class="zone">
-          <header class="zone-head"><p class="label">Full sun</p><h3>Curbside strip and corner bed</h3><p>The hottest spot on the lot, between the sidewalk and the street, planted for reflected heat and very little water.</p></header>
-          <div class="zone-body">
-            <div><h4>Conditions</h4><dl class="zone-facts"><dt>Light</dt><dd>6+ hours of direct sun, plus heat off the pavement</dd><dt>Water</dt><dd>Rarely once established; a deep soak every few weeks in a drought</dd><dt>Ground</dt><dd>Rock mulch keeps roots cool and weeds down</dd></dl></div>
-            <div><h4>Care through the year</h4><ul class="bullets"><li>Late winter: once frost danger passes (about mid-March), cut salvias, lantana, skullcap and mistflower back by a third</li><li>Spring: pull dead yucca leaves and top up the rock mulch</li><li>Summer: deadhead autumn sage for more blooms; water only in a long drought</li><li>Fall: light shaping only; leave seed heads for the birds</li></ul></div>
-            
-          </div>
-          <div class="zone-plants-wrap"><h4>Plants here</h4><div class="zone-groups" data-zone="fs"></div></div>
-        </article>
-        <article class="zone">
-          <header class="zone-head"><p class="label">Part sun</p><h3>Under the live oak by the curb</h3><p>Dappled light under the big front oak, with roots that compete for water.</p></header>
-          <div class="zone-body">
-            <div><h4>Conditions</h4><dl class="zone-facts"><dt>Light</dt><dd>Filtered sun that shifts through the day</dd><dt>Water</dt><dd>Every other week in summer, since the oak takes its share</dd><dt>Ground</dt><dd>Mulch kept a hand-width away from the trunk</dd></dl></div>
-            <div><h4>Care through the year</h4><ul class="bullets"><li>Spring: rake up the live oak leaf drop (March and April) and refresh mulch</li><li>Never pile soil over the oak roots or against the trunk</li><li>Prune the oak only from July through January to avoid oak wilt, and seal cuts right away</li><li>Summer: check soil moisture weekly</li></ul></div>
-            
-          </div>
-          <div class="zone-plants-wrap"><h4>Plants here</h4><div class="zone-groups" data-zone="ps"></div></div>
-        </article>
-        <article class="zone">
-          <header class="zone-head"><p class="label">Deep shade</p><h3>Entrance beds by the front door</h3><p>Cool, sheltered beds along the walk that stay green with very little care.</p></header>
-          <div class="zone-body">
-            <div><h4>Conditions</h4><dl class="zone-facts"><dt>Light</dt><dd>Bright shade, little direct sun</dd><dt>Water</dt><dd>Evenly moist; weekly in summer, less in winter</dd><dt>Ground</dt><dd>Rich, mulched beds</dd></dl></div>
-            <div><h4>Care through the year</h4><ul class="bullets"><li>Late winter: cut out brown or tattered leaves and old fronds</li><li>Spring: divide crowded cast iron plants if needed</li><li>Summer: water weekly; these beds dry slowly</li><li>Fall and winter: leave alone; both plants are evergreen</li></ul></div>
-            
-          </div>
-          <div class="zone-plants-wrap"><h4>Plants here</h4><div class="zone-groups" data-zone="ds"></div></div>
-        </article>
-    </div>
-    <div class="wrap care-block">
-      <h2>Backyard</h2>
-        <article class="zone">
-          <header class="zone-head"><p class="label">Sun to part sun</p><h3>Back corner bed and trellis</h3><p>A hummingbird-friendly bed with crossvine on the trellis and the Ischia fig.</p></header>
-          <div class="zone-body">
-            <div><h4>Conditions</h4><dl class="zone-facts"><dt>Light</dt><dd>Morning sun, some afternoon shade from the trees</dd><dt>Water</dt><dd>Rarely once established, except the fig, which wants weekly water in summer</dd><dt>Ground</dt><dd>Mulched bed</dd></dl></div>
-            <div><h4>Care through the year</h4><ul class="bullets"><li>Late winter: after the last freeze, cut esperanza, lantana, flame acanthus and mistflower back hard to fresh growth</li><li>Spring: trim crossvine after its spring bloom</li><li>Summer: harvest figs around August, when they are green and soft</li><li>Winter: prune the fig lightly and cover it during hard freezes</li></ul></div>
-            
-          </div>
-          <div class="zone-plants-wrap"><h4>Plants here</h4><div class="zone-groups" data-zone="bc"></div></div>
-        </article>
-        <article class="zone">
-          <header class="zone-head"><p class="label">Shade</p><h3>Along the back of the house</h3><p>Three kinds of Turk's cap that thrive in the house's shade and bring in hummingbirds.</p></header>
-          <div class="zone-body">
-            <div><h4>Conditions</h4><dl class="zone-facts"><dt>Light</dt><dd>Shade for most of the day</dd><dt>Water</dt><dd>Every other week in summer</dd><dt>Ground</dt><dd>Mulched bed against the foundation</dd></dl></div>
-            <div><h4>Care through the year</h4><ul class="bullets"><li>Late winter: cut Turk's cap back to 6 to 12 inches</li><li>Spring: thin spreading clumps to keep the bed tidy</li><li>Summer: water every other week and enjoy the hummingbirds</li><li>Fall: blooms continue until the first freeze</li></ul></div>
-            
-          </div>
-          <div class="zone-plants-wrap"><h4>Plants here</h4><div class="zone-groups" data-zone="bh"></div></div>
-        </article>
-        <article class="zone">
-          <header class="zone-head"><p class="label">Gathering corner</p><h3>Raised beds and seating area</h3><p>Mulched corner with raised metal veggie beds on a soak hose, beside the seating area.</p></header>
-          <div class="zone-body">
-            <div><h4>Conditions</h4><dl class="zone-facts"><dt>Light</dt><dd>Sun for most of the day</dd><dt>Water</dt><dd>Soak hose; check the timer at the start of each season</dd><dt>Ground</dt><dd>Raised beds with garden soil; mulch around the seating</dd></dl></div>
-            <div><h4>Care through the year</h4><ul class="bullets"><li>Late winter: plant cool-season greens (February to March)</li><li>Spring: plant warm-season vegetables (March to April) and top up compost</li><li>Fall: plant a second round of cool-season crops (September to October)</li><li>Yearly: refresh the mulch around the seating area</li></ul></div>
-            
-          </div>
-          <div class="zone-plants-wrap"><h4>Plants here</h4><div class="zone-groups" data-zone="rb"></div></div>
-        </article>
-        <article class="zone">
-          <header class="zone-head"><p class="label">Trees</p><h3>Live oaks and redbuds</h3><p>The mature trees that shade the house and yard.</p></header>
-          <div class="zone-body">
-            <div><h4>Conditions</h4><dl class="zone-facts"><dt>Last trimmed</dt><dd>September 2026</dd><dt>Pruning window</dt><dd>July through January for oaks</dd><dt>Bloom</dt><dd>Redbuds flower in late winter</dd></dl></div>
-            <div><h4>Care through the year</h4><ul class="bullets"><li>Have an arborist check the oaks every few years</li><li>Avoid pruning oaks from February through June because of oak wilt</li><li>Rake spring leaf drop from beds and paths</li><li>Water young redbuds during long dry spells</li></ul></div>
-            
-          </div>
-          <div class="zone-plants-wrap"><h4>Plants here</h4><div class="zone-groups" data-zone="tr"></div></div>
-        </article>
-    </div>
-    <div class="wrap care-block">
-      <h2>Elsewhere in the yard</h2>
-      <p class="lede">Plants whose bed still needs to be marked on this guide.</p>
-      <div class="zone-groups" data-zone="tbd"></div>
-    </div>
     <div class="wrap intro-actions"><a class="more" href="#visit">Book a Showing</a><a class="go" href="#garden">Back to the house</a></div>
   </section>
 </main>
-
 <dialog class="act" id="actPanel" aria-labelledby="actTitle">
   <button class="x" type="button" id="actClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="actTitle"></h2>
@@ -1288,16 +1133,21 @@ html.lb-open { overflow: hidden; }
   /* ---------- Field guide and calendar content, from the owner's garden notebook ---------- */
   var ADD='<span class="todo">Add its spot in the yard</span>';
   var plants=[
-    {id:"autumn",name:"Autumn sage",lat:"Salvia greggii",sun:"Full, about 6 hours. Tolerates part shade.",soil:"Sandy or rocky. Avoid clay.",size:"1.5 to 3 ft tall and wide",bloom:"Spring through fall",care:"Trim lightly in summer. Cut back by a third in early spring. Deadhead for continuous blooms.",where:"Front and back corner beds",color:C.coral,m:[3,4,5,6,7,8,9,10,11]},
+    {id:"autumn",art:"autumnRed",name:"Autumn sage",lat:"Salvia greggii",sun:"Full, about 6 hours. Tolerates part shade.",soil:"Sandy or rocky. Avoid clay.",size:"1.5 to 3 ft tall and wide",bloom:"Spring through fall",care:"Trim lightly in summer. Cut back by a third in early spring. Deadhead for continuous blooms.",where:"Front and back corner beds",color:C.red,m:[3,4,5,6,7,8,9,10,11]},
     {id:"forsythia",name:"Forsythia sage",lat:"Salvia madrensis",sun:"Full to partial",soil:"Rich and loamy. Sandy or clay soil needs compost.",size:"4 to 6 ft tall, 3 to 4 ft wide",bloom:"Late summer to fall",care:"Water weekly in dry weather. Cut back dead growth once new growth starts. Dies back in frost and returns in spring.",where:ADD,color:C.yellow,m:[8,9,10,11]},
     {id:"white",name:"White gaura",lat:"Oenothera lindheimeri",sun:"Full sun or light shade",soil:"Sandy, loamy",size:"2 to 4 ft tall, 2 to 3 ft wide",bloom:"Spring through late fall",care:"Deadheading is optional. Cut back by a third in early spring. Dies back in very cold weather and grows back.",where:"Mulched bed under the live oak by the curb",color:C.white,edge:true,m:[3,4,5,6,7,8,9,10,11]},
     {id:"rainbow",name:"Rainbow gaura",lat:"Oenothera lindheimeri",sun:"Full sun or light shade",soil:"Sandy, loamy",size:"2 to 4 ft tall, 2 to 3 ft wide",bloom:"Spring through late fall",care:"Deadheading is optional. Cut back by a third in early spring. Dies back in very cold weather and grows back.",where:"Mulched bed under the live oak by the curb",color:C.pink,m:[3,4,5,6,7,8,9,10,11]},
     {id:"firecracker",name:"Firecracker fern",lat:"Russelia equisetiformis",sun:'Full sun to part shade <span class="todo">Confirm</span>',soil:'Well drained <span class="todo">Confirm</span>',size:'3 to 4 ft tall, wider than tall <span class="todo">Confirm</span>',bloom:'Spring until frost <span class="todo">Confirm</span>',care:'<span class="todo">Add your notes</span>',where:"Front utility strip and corner bed",color:C.coral,m:[4,5,6,7,8,9,10,11]},
+    {id:"lantana",name:"Trailing lantana",lat:"Lantana montevidensis",sun:"Full sun",soil:"Well drained. Poor, rocky soil is fine.",size:"1 to 2 ft tall, spreading 3 to 4 ft",bloom:"Spring until frost",care:"Water deeply every week or two in summer heat. Cut back to a few inches in late winter, once frost has browned it. No deadheading needed.",where:"Front utility strip and corner bed",color:C.lav,m:[4,5,6,7,8,9,10,11]},
+    {id:"mistflower",name:"White mistflower",lat:"Ageratina havanensis",sun:"Part shade to full sun",soil:"Well drained. Rocky or limestone soil is fine.",size:"3 to 5 ft tall and wide",bloom:"Fall, September to November",care:"Trim by about a third in late winter to keep it full. Water every week or two through summer. Monarchs and other butterflies feed on it in fall.",where:"Front utility strip and corner bed",color:C.white,edge:true,m:[9,10,11]},
+    {id:"mallow",name:"Woolly globe mallow",lat:"Sphaeralcea",sun:"Full sun",soil:"Dry and well drained. Avoid rich or wet soil.",size:"1 to 3 ft tall and wide",bloom:"Spring to fall, heaviest in spring",care:"Needs little water once established. Cut back by half in midsummer if it gets leggy, and trim old stems in late winter. The fuzzy leaves can irritate skin, so wear gloves.",where:"Front utility strip and corner bed",color:C.orange,m:[3,4,5,6,7,8,9,10]},
+    {id:"marigold",name:"Mexican mint marigold",lat:"Tagetes lucida",sun:"Full sun to part shade",soil:"Well drained",size:"1.5 to 3 ft tall and wide",bloom:"Fall",care:"The leaves taste of anise and stand in for tarragon in cooking. Water weekly in summer heat. Cut back after frost; it returns in spring.",where:"Front utility strip and corner bed",color:C.gold,m:[9,10,11]},
+    {id:"castiron",name:"Cast iron plant",lat:"Aspidistra elatior",sun:"Shade to part shade. Afternoon sun scorches the leaves.",soil:"Most soils, including clay",size:"2 to 3 ft tall, spreading slowly",bloom:"Grown for its leaves. Small flowers sometimes hide at ground level.",care:"Water every week or two in summer. Cut brown or damaged leaves off at the base in early spring.",where:"Entrance beds by the front door",color:C.deep,m:[]},
     {id:"yellow",name:"Calylophus",lat:"Calylophus, species to confirm",sun:'Full sun to part shade <span class="todo">Confirm</span>',soil:'Well drained, thin soil is fine <span class="todo">Confirm</span>',size:'6 in to 2 ft tall, 1.5 to 3 ft wide <span class="todo">Confirm</span>',bloom:'Spring through summer <span class="todo">Confirm</span>',care:'<span class="todo">Add your notes</span>',where:"Front curbside strip",color:C.yellow,m:[3,4,5,6,7,8,9]}
   ];
   function plateHTML(p,brief){
     var rows=brief?'<dt>Blooms</dt><dd>'+p.bloom+'</dd>':'<dt>Sun</dt><dd>'+p.sun+'</dd><dt>Soil</dt><dd>'+p.soil+'</dd><dt>Size</dt><dd>'+p.size+'</dd><dt>Blooms</dt><dd>'+p.bloom+'</dd><dt>Care</dt><dd>'+p.care+'</dd><dt>Where</dt><dd>'+p.where+'</dd>';
-    return '<article class="plate"><div class="art" data-plant="'+p.id+'"></div><div><h3>'+p.name+'</h3><p class="latin">'+p.lat+'</p><dl>'+rows+'</dl></div></article>';
+    return '<article class="plate"><div class="art" data-plant="'+(p.art||p.id)+'"></div><div><h3>'+p.name+'</h3><p class="latin">'+p.lat+'</p><dl>'+rows+'</dl></div></article>';
   }
   /* Where everything grows, from the owner's plant list. */
   var yard=[
@@ -1314,34 +1164,16 @@ html.lb-open { overflow: hidden; }
   yard.forEach(function(g){ g.beds.forEach(function(b){ b.p.forEach(function(x){ unique[x.split("|")[0]]=1; }); }); });
   var plantTotal=Object.keys(unique).length;
   document.getElementById("peek").innerHTML=["autumn","rainbow","firecracker"].map(function(id){ return plateHTML(plants.filter(function(p){ return p.id===id; })[0],true); }).join("");
-  /* Plant glossary for the care guide. "a" names an illustration; plants without one show a placeholder. */
-  var glossary=[{"n": "Red yucca", "l": "Hesperaloe parviflora", "b": "April to October", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Yellow yucca", "l": "Hesperaloe parviflora, yellow form", "b": "April to October", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Trailing lantana", "l": "Lantana montevidensis", "b": "Spring until frost", "w": "Dies back in frost, returns in spring", "s": 1, "a": "lantana", "k": ["fs"]}, {"n": "Coreopsis", "l": "Coreopsis", "b": "April to June", "w": "Leafy rosette stays through winter", "s": 1, "a": null, "k": ["fs"]}, {"n": "Damianita daisy", "l": "Chrysactinia mexicana", "b": "Spring to fall", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Firecracker fern", "l": "Russelia equisetiformis", "b": "Spring until frost", "w": "Dies back in frost, returns in spring", "s": 1, "a": "firecracker", "k": ["fs"]}, {"n": "Woolly globe mallow", "l": "Sphaeralcea", "b": "Spring to fall", "w": "Mostly evergreen", "s": 1, "a": "mallow", "k": ["fs"]}, {"n": "Spineless prickly pear", "l": "Opuntia ellisiana", "b": "April to May", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "White mistflower", "l": "Ageratina havanensis", "b": "September to November", "w": "Drops some leaves in winter", "s": 1, "a": "mistflower", "k": ["fs"]}, {"n": "Autumn sage", "l": "Salvia greggii", "b": "Spring through fall", "w": "Evergreen in mild winters", "s": 1, "a": "autumnRed", "k": ["fs", "bc"]}, {"n": "Purple skullcap", "l": "Scutellaria wrightii", "b": "Spring to fall", "w": "Evergreen", "s": 1, "a": null, "k": ["fs"]}, {"n": "Rock rose", "l": "Pavonia lasiopetala", "b": "Spring to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["fs"]}, {"n": "Winecup", "l": "Callirhoe involucrata", "b": "March to June", "w": "Rests in summer, returns in fall", "s": 1, "a": null, "k": ["fs"]}, {"n": "Mexican mint marigold", "l": "Tagetes lucida", "b": "Fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": "marigold", "k": ["fs"]}, {"n": "Yellow pride of Barbados", "l": "Caesalpinia pulcherrima", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["fs"]}, {"n": "Cast iron plant", "l": "Aspidistra elatior", "b": "Rarely flowers", "w": "Evergreen", "s": 3, "a": "castiron", "k": ["ds"]}, {"n": "Texas holly fern", "l": "Holly fern", "b": "Does not flower", "w": "Evergreen", "s": 3, "a": null, "k": ["ds"]}, {"n": "Live oak", "l": "Quercus virginiana", "b": "Catkins in spring", "w": "Evergreen; sheds old leaves in spring", "s": 1, "a": "oak", "k": ["tr"]}, {"n": "Redbud", "l": "Cercis canadensis var. texensis", "b": "February to March", "w": "Loses its leaves in winter", "s": 1, "a": null, "k": ["tr"]}, {"n": "Crossvine", "l": "Bignonia capreolata", "b": "March to May", "w": "Mostly evergreen", "s": 1, "a": null, "k": ["bc"]}, {"n": "Esperanza yellow bells", "l": "Tecoma stans", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["bc"]}, {"n": "Gregg's blue mistflower", "l": "Conoclinium greggii", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["bc"]}, {"n": "Ischia fig", "l": "Ficus carica", "b": "Fruit ripens around August", "w": "Loses its leaves in winter", "s": 3, "a": null, "k": ["bc"]}, {"n": "Gold lantana", "l": "Lantana", "b": "Spring until frost", "w": "Dies back in frost, returns in spring", "s": 1, "a": null, "k": ["bc"]}, {"n": "Flame acanthus", "l": "Anisacanthus quadrifidus var. wrightii", "b": "Summer to fall", "w": "Loses its leaves in winter", "s": 1, "a": null, "k": ["bc"]}, {"n": "Turk's cap", "l": "Malvaviscus arboreus var. drummondii", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 2, "a": null, "k": ["bh"]}, {"n": "Pink Turk's cap", "l": "Malvaviscus arboreus, pink form", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 2, "a": null, "k": ["bh"]}, {"n": "Big Momma Turk's cap", "l": "Malvaviscus 'Big Momma'", "b": "Summer to fall", "w": "Dies back in frost, returns in spring", "s": 2, "a": null, "k": ["bh"]}, {"n": "Forsythia sage", "l": "Salvia madrensis", "b": "Late summer to fall", "w": "Dies back in frost, returns in spring", "s": 3, "a": "forsythia", "k": ["tbd"]}, {"n": "White gaura", "l": "Oenothera lindheimeri", "b": "Spring through late fall", "w": "Dies back in very cold weather, grows back", "s": 2, "a": "white", "k": ["ps"]}, {"n": "Rainbow gaura", "l": "Oenothera lindheimeri", "b": "Spring through late fall", "w": "Dies back in very cold weather, grows back", "s": 2, "a": "rainbow", "k": ["ps"]}, {"n": "Calylophus", "l": "Calylophus", "b": "Spring through summer", "w": "Mostly evergreen", "s": 1, "a": "yellow", "k": ["fs"]}, {"n": "Rosemary", "l": "Salvia rosmarinus", "b": "Winter to spring", "w": "Evergreen", "s": 1, "a": null, "k": ["rb"]}];
-  document.getElementById("moreLink").textContent="See all "+glossary.length+" plants and their care";
-  var waterLabels=["None, or once every few weeks in a drought", "Once every other week", "Once a week", "Daily or every other day"];
-  function dropIcons(n){ var h=""; for(var i=0;i<4;i++){ h+='<svg viewBox="0 0 24 24" class="'+(i<n?"drop-on":"drop-off")+'" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/></svg>'; } return h; }
-  function buildCare(){
-    var leaf='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38C10 20 22 10 38 10c0 16-10 28-28 28ZM10 38L30 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    function card(p){ return '<article class="gcard"><div class="gart"'+(p.a?' data-plant="'+p.a+'"':'')+'>'+(p.a?'':'<div class="gph">'+leaf+'<span>Illustration coming</span></div>')+'</div><div class="gbody"><h3>'+p.n+'</h3><p class="latin">'+p.l+'</p><dl><dt>Blooms</dt><dd>'+p.b+'</dd><dt>Winter</dt><dd>'+p.w+'</dd></dl></div></article>'; }
-    document.querySelectorAll("#viewCare [data-zone]").forEach(function(box){
-      var list=glossary.filter(function(p){ return p.k.indexOf(box.dataset.zone)>-1; }).sort(function(x,y){ return x.n.localeCompare(y.n); });
-      if(!list.length){ box.innerHTML='<p class="fine"><span class="todo">Add the plants in this bed</span></p>'; return; }
-      var html="";
-      [1,2,3,4].forEach(function(lv){
-        var grp=list.filter(function(p){ return p.s===lv; });
-        if(!grp.length) return;
-        html+='<div class="water-group"><p class="water-head"><span class="drops" aria-hidden="true">'+dropIcons(lv)+'</span><span><span class="visually-hidden">Summer watering: </span>'+waterLabels[lv-1]+'</span></p><div class="glossary zone-cards">'+grp.map(card).join("")+'</div></div>';
-      });
-      box.innerHTML=html;
-    });
-    document.querySelectorAll("#viewCare [data-plant]").forEach(function(el){ el.innerHTML=art(el.dataset.plant); });
-  }
+  document.getElementById("moreLink").textContent="See all "+plantTotal+" plants and their care";
   function buildAllPlants(){
     document.getElementById("plantCount").textContent="All "+plantTotal+" plants at 5520 Toscana, where each one grows, and care notes for the ones that get the most attention.";
     document.getElementById("plates").innerHTML=plants.map(function(p){ return plateHTML(p,false); }).join("");
     var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], thisMonth=new Date().getMonth();
     var cal='<span></span>'+months.map(function(m,i){ return '<span class="m'+(i===thisMonth?' now':'')+'">'+m[0]+'<i>'+m.slice(1)+'</i></span>'; }).join("");
-    plants.forEach(function(p){ cal+='<span class="name">'+p.name+'</span>'; for(var i=1;i<=12;i++){ var on=p.m.indexOf(i)>-1; cal+='<span class="c"'+(on?' style="background:'+p.color+(p.edge?';box-shadow:inset 0 1px rgba(23,37,29,.3),inset 0 -1px rgba(23,37,29,.3)':'')+'"':'')+'></span>'; } });
+    plants.filter(function(p){ return p.m.length; }).forEach(function(p){ cal+='<span class="name">'+p.name+'</span>'; for(var i=1;i<=12;i++){ var on=p.m.indexOf(i)>-1; cal+='<span class="c"'+(on?' style="background:'+p.color+(p.edge?';box-shadow:inset 0 1px rgba(23,37,29,.3),inset 0 -1px rgba(23,37,29,.3)':'')+'"':'')+'></span>'; } });
     document.getElementById("cal").innerHTML=cal;
+    var M=["","January","February","March","April","May","June","July","August","September","October","November","December"];
+    document.getElementById("cal").setAttribute("aria-label","Bloom calendar: "+plants.filter(function(p){ return p.m.length; }).map(function(p){ return p.name.toLowerCase()+" "+M[p.m[0]]+" to "+M[p.m[p.m.length-1]]; }).join(", ")+".");
     document.getElementById("beds").innerHTML=yard.map(function(g){
       return '<div class="bed-group"><h2>'+g.h+'</h2><div class="bed-cols">'+g.beds.map(function(b){
         return '<div><p class="label">'+b.n+(b.todo?' <span class="todo">Add where these grow</span>':'')+'</p><ul class="names">'+b.p.map(function(x){ var s=x.split("|"); return '<li>'+s[0]+(s[1]==="confirm"?' <span class="todo">Confirm</span>':s[1]?'<small>'+s[1]+'</small>':'')+'</li>'; }).join("")+'</ul></div>'; }).join("")+'</div></div>'; }).join("");
@@ -1395,12 +1227,11 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   addEventListener("scroll",onScroll,{passive:true}); addEventListener("resize",onScroll); frameTick();
 
   /* The full plant list is its own page at #plants. */
-  var viewHome=document.getElementById("viewHome"), viewPlants=document.getElementById("viewPlants"), viewCare=document.getElementById("viewCare"), built=false, builtCare=false, wasPlants=false;
+  var viewHome=document.getElementById("viewHome"), viewPlants=document.getElementById("viewPlants"), built=false, wasPlants=false;
   function route(){
-    var view=location.hash==="#care"?"care":location.hash==="#plants"?"plants":"", on=!!view;
+    var view=(location.hash==="#plants"||location.hash==="#care")?"plants":"", on=!!view;
     if(view==="plants"&&!built){ built=true; buildAllPlants(); }
-    if(view==="care"&&!builtCare){ builtCare=true; buildCare(); }
-    viewHome.hidden=on; viewPlants.hidden=view!=="plants"; viewCare.hidden=view!=="care"; document.body.classList.toggle("on-plants",on);
+    viewHome.hidden=on; viewPlants.hidden=view!=="plants"; document.body.classList.toggle("on-plants",on);
     if(on){ scrollTo({top:0,behavior:"instant"}); }
     else if(wasPlants){ var t=location.hash.length>1&&document.getElementById(location.hash.slice(1)); if(t) t.scrollIntoView({behavior:"instant"}); else scrollTo({top:0,behavior:"instant"}); }
     wasPlants=on; frameTick();
