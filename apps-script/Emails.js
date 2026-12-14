@@ -319,7 +319,7 @@ var OFFER_TERMS = [
   "Buyer's agents, please include your requested compensation in the contract.",
   "Email the offer to " + HOUSE.email + " with the subject \"Offer: " + HOUSE.short + ".\""
 ];
-var OFFER_TIMING = "I review offers with my attorney and reply within 24 to 48 hours. Offers that come in after noon Friday or on a weekend get a reply by end of day Monday.";
+var OFFER_TIMING = "I review offers with my attorney. Any response needing attorney review may take 24 to 48 hours. Weekend messages will be answered the next business day.";
 
 function answerButton(href, text) {
   return '<a href="' + esc(href) + '" style="display:inline-block;margin:0 8px 8px 0;padding:10px 16px;border-radius:999px;background:#ffffff;border:1.5px solid ' + COLOR.oak +
