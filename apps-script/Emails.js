@@ -166,8 +166,8 @@ function detailRows(b) {
     ["Phone", b.phone],
     ["You are", ROLE_LABEL[b.role] || b.role]
   ];
-  if (b.role === "buyer-agent") rows.push(["Agent", b.agentName], ["Agent's phone", b.agentPhone]);
-  if (b.role === "agent") rows.push(["Brokerage", b.brokerage], ["TREC license", b.license]);
+  if (b.role === "buyer-agent") { rows.push(["Agent", b.agentName], ["Agent's phone", b.agentPhone]); if (b.agentEmail) rows.push(["Agent's email", b.agentEmail]); }
+  if (b.role === "agent") { if (b.buyerName) rows.push(["Buyer", b.buyerName]); rows.push(["Brokerage", b.brokerage], ["TREC license", b.license]); }
   if (b.role === "own") rows.push(["Pre-approval", b.proofHow === "upload" ? "Uploaded with the request" : "To be sent by reply"]);
   return rows;
 }
@@ -178,7 +178,7 @@ function button(href, label, solid) {
 }
 
 /**
- * b: { id, role, name, email, phone, agentName, agentPhone, brokerage, license,
+ * b: { id, role, name, email, phone, agentName, agentPhone, agentEmail, buyerName, brokerage, license,
  *      proofHow: "upload" | "email", start: Date, cancelUrl, icsUrl, packetUrl }
  */
 function buildConfirmation(b) {

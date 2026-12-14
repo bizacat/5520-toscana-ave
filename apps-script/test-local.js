@@ -26,6 +26,8 @@ class Sheet {
   insertColumnAfter(c) { this.rows.forEach(r => r.splice(c, 0, "")); }
   deleteColumn(c) { this.rows.forEach(r => r.splice(c - 1, 1)); }
   insertColumnBefore(c) { this.rows.forEach(r => r.splice(c - 1, 0, "")); }
+  // Like Sheets: dest is the column's index before the move.
+  moveColumns(rng, dest) { const c = rng.getColumn(); this.rows.forEach(r => { while (r.length < c) r.push(""); const [x] = r.splice(c - 1, 1); r.splice(dest > c ? dest - 2 : dest - 1, 0, x); }); }
   getRange(r, c, nr = 1, nc = 1) {
     const sh = this;
     return {
@@ -33,7 +35,7 @@ class Sheet {
       setValue(x) { (sh.rows[r - 1] ||= [])[c - 1] = x; return this; },
       getDisplayValues() { return this.getValues().map(r => r.map(v => v instanceof Date ? formatDate(v, "America/Chicago", "MM/dd/yyyy") : String(v))); },
       getValues() { return Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (sh.rows[r - 1 + i] || [])[c - 1 + j] ?? "")); },
-      setFontWeight() { return this; }, setNumberFormat() { return this; },
+      setFontWeight() { return this; }, setNumberFormat() { return this; }, getColumn: () => c,
       setDataValidation(v) { if (v && v.checkbox) for (let i = 0; i < nr; i++) { const row = (sh.rows[r - 1 + i] ||= []); if (row[c - 1] == null || row[c - 1] === "") row[c - 1] = false; } return this; }
     };
   }
@@ -71,18 +73,21 @@ for (const f of ["Emails.js", "Code.js"]) vm.runInContext(fs.readFileSync(path.j
 // An existing sheet from the first version: one Showing column, and one row that landed far down below the checkboxes.
 sheets.Showings = new Sheet("Showings");
 const oldHead = ["Requested at", "Status", "Showing", "Door code", "Code sent", "Name", "Email", "Phone", "Role", "Agent name", "Agent phone", "Brokerage", "TREC license", "Pre-approval", "File", "Notes", "ID", "Token", "Event ID"];
-const oldRow = oldHead.map(h => ({ "Requested at": new Date(), Status: "Canceled", Showing: new Date("2026-12-10T17:00:00-06:00"), "Code sent": false, Name: "Old Test", ID: "old1", Token: "tok" })[h] ?? "");
+const oldRow = oldHead.map(h => ({ "Requested at": new Date(), Status: "Canceled", Showing: new Date("2026-12-10T17:00:00-06:00"), "Code sent": false, Name: "Old Test", Email: "old@example.com", Phone: "512-555-0100", Role: "Agent", "Agent name": "", ID: "old1", Token: "tok" })[h] ?? "");
 sheets.Showings.rows = [oldHead];
 for (let i = 2; i <= 1000; i++) sheets.Showings.rows.push(oldHead.map(h => h === "Code sent" ? false : ""));
 sheets.Showings.rows.push(oldRow);
 ctx.setup();
-assert.deepStrictEqual(sheets.Showings.rows[0].slice(0, 6), ["Requested at", "Status", "Date", "Time", "Door code", "Name"], "Showing split into Date and Time, Code sent removed");
+assert.deepStrictEqual(sheets.Showings.rows[0].slice(0, 11), ["Requested at", "Status", "Date", "Time", "Role", "Buyer name", "Buyer email", "Buyer phone", "Agent name", "Agent email", "Agent phone"], "Showing split into Date and Time, Code sent removed, people split, Role moved up");
+assert.deepStrictEqual(sheets.Showings.rows[0], ["Requested at", "Status", "Date", "Time", "Role", "Buyer name", "Buyer email", "Buyer phone", "Agent name", "Agent email", "Agent phone", "Brokerage", "TREC license", "Door code", "Pre-approval", "File", "Notes", "Follow-up sent", "ID", "Token", "Event ID"], "full new column order");
+{ const H = sheets.Showings.rows[0], r = sheets.Showings.rows.find(x => x[H.indexOf("ID")] === "old1");
+  assert.deepStrictEqual([r[H.indexOf("Agent name")], r[H.indexOf("Agent email")], r[H.indexOf("Agent phone")], r[H.indexOf("Buyer name")]], ["Old Test", "old@example.com", "512-555-0100", ""], "agent's own details moved to the agent columns"); }
 const H0 = sheets.Showings.rows[0];
 assert.strictEqual(sheets.Showings.rows[1][H0.indexOf("ID")], "old1", "stray row moved up to row 2");
 assert.strictEqual(sheets.Showings.rows[1][H0.indexOf("Time")], "5:00 PM", "time copied out");
 assert.strictEqual(formatDate(sheets.Showings.rows[1][H0.indexOf("Date")], "America/Chicago", "yyyy-MM-dd HH:mm"), "2026-12-10 00:00", "date kept, time dropped");
 ctx.setup();
-assert.strictEqual(sheets.Showings.rows[0].length, 20, "running setup twice adds nothing");
+assert.strictEqual(sheets.Showings.rows[0].length, 21, "running setup twice adds nothing");
 assert.ok(!sheets.Showings.rows.slice(1).some(r => r.includes(false)), "no checkboxes left in Showings");
 assert.strictEqual(sheets["Packet requests"].rows[999][sheets["Packet requests"].rows[0].indexOf("Replied")], false, "Replied checkboxes fill the column, like in Sheets");
 assert.deepStrictEqual(Object.keys(sheets).sort(), ["Closed dates", "Feedback", "Packet requests", "Settings", "Showings", "Windows"]);
@@ -120,7 +125,10 @@ assert.ok(mail.some(m => m.to === "owner@example.com" && /New showing/.test(m.su
 
 const H = sheets.Showings.rows[0], col = n => H.indexOf(n);
 const row = sheets.Showings.rows[2];
-assert.strictEqual(row[col("Name")], "Jane Doe", "new booking lands right under the last real row, not below the checkboxes");
+assert.strictEqual(row[col("Agent name")], "Jane Doe", "agent booking fills the agent columns");
+assert.strictEqual(row[col("Agent email")], "jane@example.com");
+assert.strictEqual(row[col("Buyer email")], "", "no buyer email for an agent booking");
+assert.strictEqual(row[col("Agent name")], "Jane Doe", "new booking lands right under the last real row, not below the checkboxes");
 const id = row[col("ID")], t = row[col("Token")];
 const get = q => JSON.parse(ctx.doGet({ parameter: q }).text);
 const m1 = mail.find(m => m.to === "jane@example.com");
@@ -154,7 +162,7 @@ assert.deepStrictEqual([after3.n, after3.full], [0, true], "typed text date like
 assert.deepStrictEqual(post({ ...person, start: bs.start, email: "zed@example.com", name: "Zed Ash" }), { ok: false, error: "full" }, "blocked slot refuses bookings");
 
 // Follow-up: only for "Code sent" or "Done", the morning after, once.
-const patRow = sheets.Showings.rows.find(r => r[col("Name")] === "Pat Low"), patR = sheets.Showings.rows.indexOf(patRow) + 1;
+const patRow = sheets.Showings.rows.find(r => r[col("Buyer name")] === "Pat Low"), patR = sheets.Showings.rows.indexOf(patRow) + 1;
 const pid = patRow[col("ID")], pt = patRow[col("Token")];
 const due = ctx.followUpAt_(new Date(later.slots[1].start)).getTime();
 const realNow = Date.now, at = t => { Date.now = () => t; };

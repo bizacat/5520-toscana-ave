@@ -21,8 +21,9 @@
 
 var TZ = "America/Chicago";
 var TAB = { showings: "Showings", packets: "Packet requests", feedback: "Feedback", windows: "Windows", closed: "Closed dates", settings: "Settings" };
-var SHOW_COLS = ["Requested at", "Status", "Date", "Time", "Door code", "Name", "Email", "Phone", "Role", "Agent name", "Agent phone",
-  "Brokerage", "TREC license", "Pre-approval", "File", "Notes", "Follow-up sent", "ID", "Token", "Event ID"];
+var SHOW_COLS = ["Requested at", "Status", "Date", "Time", "Role", "Buyer name", "Buyer email", "Buyer phone",
+  "Agent name", "Agent email", "Agent phone", "Brokerage", "TREC license", "Door code", "Pre-approval", "File", "Notes",
+  "Follow-up sent", "ID", "Token", "Event ID"];
 var PACKET_COLS = ["Requested at", "Email", "From", "Replied", "Status", "Booking ID"];
 var FEEDBACK_COLS = ["Received at", "Showing", "Name", "Email", "Role", "Compared to listing", "Interest", "Comments", "Booking ID"];
 var FOLLOW_UP_HOUR = 10;          // 10 a.m. the day after the showing
@@ -41,9 +42,10 @@ function setup() {
 
   splitShowing_(ss.getSheetByName(TAB.showings));
   dropColumn_(ss.getSheetByName(TAB.showings), "Code sent"); // briefly a checkbox column; Status has "Code sent" instead
+  splitPeople_(ss.getSheetByName(TAB.showings));
   var sh = ensureTab_(ss, TAB.showings, SHOW_COLS);
   var c = cols_(sh);
-  ["Phone", "Agent phone", "TREC license", "Door code"].forEach(function (n) { colRange_(sh, c[n]).setNumberFormat("@"); });
+  ["Buyer phone", "Agent phone", "TREC license", "Door code"].forEach(function (n) { colRange_(sh, c[n]).setNumberFormat("@"); });
   colRange_(sh, c["Date"]).setNumberFormat("ddd, mmm d");
   colRange_(sh, c["Time"]).setNumberFormat("h:mm am/pm");
   colRange_(sh, c["Requested at"]).setNumberFormat("mmm d, h:mm am/pm");
@@ -105,6 +107,37 @@ function splitShowing_(sh) {
     return d instanceof Date ? [at_(f_(d, "yyyy-MM-dd"), 0), f_(d, "h:mm a")] : [d, ""];
   });
   sh.getRange(2, col, n, 2).setValues(rows);
+}
+
+/**
+ * One-time move from shared Name / Email / Phone columns to separate buyer and agent columns.
+ * Rows booked by an agent move to the agent columns; everyone else's stay as the buyer's.
+ * Then the columns are put in the new order, with Role near the front. Later runs change nothing.
+ */
+function splitPeople_(sh) {
+  if (!sh || sh.getLastRow() === 0) return;
+  var c = cols_(sh);
+  if (!c["Name"] || c["Buyer name"]) return;
+  ["Name", "Email", "Phone"].forEach(function (h) { sh.getRange(1, c[h]).setValue("Buyer " + h.toLowerCase()); });
+  if (!c["Agent email"] && c["Agent name"]) { sh.insertColumnAfter(c["Agent name"]); sh.getRange(1, c["Agent name"] + 1).setValue("Agent email").setFontWeight("bold"); }
+  c = cols_(sh);
+  var n = lastDataRow_(sh) - 1;
+  if (n > 0 && c["Role"] && c["Agent name"] && c["Agent phone"]) {
+    var w = sh.getLastColumn(), vals = sh.getRange(2, 1, n, w).getValues(), moved = false;
+    vals.forEach(function (r) {
+      if (String(r[c["Role"] - 1]).trim() !== ROLES.agent) return;
+      ["name", "email", "phone"].forEach(function (k) { var from = c["Buyer " + k] - 1, to = c["Agent " + k] - 1; r[to] = r[from]; r[from] = ""; });
+      moved = true;
+    });
+    if (moved) sh.getRange(2, 1, n, w).setValues(vals);
+  }
+  var pos = 1;
+  SHOW_COLS.forEach(function (h) {
+    var at = cols_(sh)[h];
+    if (!at) return;
+    if (at !== pos) sh.moveColumns(sh.getRange(1, at), pos);
+    pos++;
+  });
 }
 
 function ensureSetting_(st, name, value, note) {
@@ -185,6 +218,9 @@ function records_(sh) {
     var o = { _row: i + 2 }, d = {};
     heads.forEach(function (h, j) { if (h !== "") { o[String(h).trim()] = r[j]; d[String(h).trim()] = shown[i][j]; } });
     o._start = startOf_(o, d);
+    /* Showings rows: Name, Email and Phone mean whoever booked, the agent when an agent booked. */
+    if (!("Name" in o) && "Buyer name" in o) { var p = String(o["Role"]).trim() === ROLES.agent ? "Agent " : "Buyer ";
+      o["Name"] = o[p + "name"]; o["Email"] = o[p + "email"]; o["Phone"] = o[p + "phone"]; }
     return o;
   });
 }
@@ -370,12 +406,13 @@ function book_(b) {
   var NAME = /^[A-Za-zÀ-ɏ'.\-’]+( [A-Za-zÀ-ɏ'.\-’]+)+$/, PHONE = /^[2-9]\d{2}-\d{3}-\d{4}$/, EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var v = {
     name: String(b.name || "").trim(), email: String(b.email || "").trim(), phone: String(b.phone || "").trim(), role: b.role,
-    agentName: String(b.agentName || "").trim(), agentPhone: String(b.agentPhone || "").trim(),
+    agentName: String(b.agentName || "").trim(), agentPhone: String(b.agentPhone || "").trim(), agentEmail: String(b.agentEmail || "").trim(),
+    buyerName: String(b.buyerName || "").trim().slice(0, 80),
     brokerage: String(b.brokerage || "").trim(), license: String(b.license || "").trim(),
     proofHow: b.proofHow === "upload" ? "upload" : "email", start: +b.start
   };
   var bad = !NAME.test(v.name) || !EMAIL.test(v.email) || !PHONE.test(v.phone) || !ROLES[v.role] ||
-    (v.role === "buyer-agent" && (!NAME.test(v.agentName) || !PHONE.test(v.agentPhone))) ||
+    (v.role === "buyer-agent" && (!NAME.test(v.agentName) || !PHONE.test(v.agentPhone) || (v.agentEmail && !EMAIL.test(v.agentEmail)))) ||
     (v.role === "agent" && (!v.brokerage || !v.license)) ||
     (v.role === "own" && v.proofHow === "upload" && !(b.file && b.file.data));
   if (bad) return { ok: false, error: "invalid" };
@@ -403,15 +440,17 @@ function book_(b) {
       fileUrl = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty("FOLDER_ID")).createFile(blob).getUrl();
     }
 
-    var who = v.role === "buyer-agent" ? v.name + " with " + v.agentName : v.role === "agent" ? v.name + " (agent)" : v.name + " (no agent)";
+    var who = v.role === "buyer-agent" ? v.name + " with " + v.agentName : v.role === "agent" ? (v.buyerName ? v.buyerName + " with " + v.name : v.name + " (agent)") : v.name + " (no agent)";
     var ev = CalendarApp.getDefaultCalendar().createEvent("Showing: " + who, start, end, {
       location: HOUSE.address,
-      description: [v.email, v.phone, ROLES[v.role], v.agentPhone && "Agent: " + v.agentPhone, v.brokerage, v.license && "TREC " + v.license].filter(Boolean).join("\n")
+      description: [v.email, v.phone, ROLES[v.role], v.agentPhone && "Agent: " + v.agentPhone, v.agentEmail, v.brokerage, v.license && "TREC " + v.license].filter(Boolean).join("\n")
     });
 
     addRecord_(sheet_(TAB.showings), {
-      "Requested at": new Date(), "Status": "Requested", "Date": at_(f_(start, "yyyy-MM-dd"), 0), "Time": f_(start, "h:mm a"), "Name": v.name, "Email": v.email, "Phone": v.phone,
-      "Role": ROLES[v.role], "Agent name": v.agentName, "Agent phone": v.agentPhone, "Brokerage": v.brokerage, "TREC license": v.license,
+      "Requested at": new Date(), "Status": "Requested", "Date": at_(f_(start, "yyyy-MM-dd"), 0), "Time": f_(start, "h:mm a"), "Role": ROLES[v.role],
+      "Buyer name": v.role === "agent" ? v.buyerName : v.name, "Buyer email": v.role === "agent" ? "" : v.email, "Buyer phone": v.role === "agent" ? "" : v.phone,
+      "Agent name": v.role === "agent" ? v.name : v.agentName, "Agent email": v.role === "agent" ? v.email : v.agentEmail,
+      "Agent phone": v.role === "agent" ? v.phone : v.agentPhone, "Brokerage": v.brokerage, "TREC license": v.license,
       "Pre-approval": v.role === "own" ? (v.proofHow === "upload" ? "Uploaded" : "Will email") : "", "File": fileUrl,
       "ID": id, "Token": token, "Event ID": ev.getId()
     });
@@ -422,7 +461,7 @@ function book_(b) {
 
   var link = HOUSE.site + "?id=" + id + "&t=" + token + "&do=";
   var msg = buildConfirmation({
-    id: id, role: v.role, name: v.name, email: v.email, phone: v.phone, agentName: v.agentName, agentPhone: v.agentPhone,
+    id: id, role: v.role, name: v.name, email: v.email, phone: v.phone, agentName: v.agentName, agentPhone: v.agentPhone, agentEmail: v.agentEmail, buyerName: v.buyerName,
     brokerage: v.brokerage, license: v.license, proofHow: v.proofHow, start: start,
     cancelUrl: link + "cancel", icsUrl: link + "calendar", packetUrl: link + "packet"
   });
@@ -433,7 +472,8 @@ function book_(b) {
   notifyOwner_("New showing: " + f_(start, "EEE MMM d") + " at " + timeText_(start) + ", " + who, [
     "Showing: " + f_(start, "EEEE, MMMM d") + " at " + timeText_(start),
     "Name: " + v.name, "Email: " + v.email, "Phone: " + v.phone, "Type: " + ROLES[v.role],
-    v.agentName && "Agent: " + v.agentName + ", " + v.agentPhone,
+    v.agentName && "Agent: " + v.agentName + ", " + v.agentPhone + (v.agentEmail ? ", " + v.agentEmail : ""),
+    v.buyerName && "Buyer: " + v.buyerName,
     v.brokerage && "Brokerage: " + v.brokerage, v.license && "TREC license: " + v.license,
     v.role === "own" && ("Pre-approval: " + (fileUrl ? "uploaded, " + fileUrl : "will be emailed")),
     "Sheet: " + SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID")).getUrl()

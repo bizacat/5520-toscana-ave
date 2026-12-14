@@ -884,7 +884,9 @@ html.lb-open { overflow: hidden; }
           <label for="a-name" data-for="buyer-agent">Agent's full name<input id="a-name" name="agentName" autocomplete="off" data-check="full"><span class="err" aria-live="polite"></span></label>
           <label for="a-broker" data-for="agent">Brokerage<input id="a-broker" name="brokerage" autocomplete="organization"><span class="err" aria-live="polite"></span></label>
           <label for="a-phone" data-for="buyer-agent">Agent's phone<input id="a-phone" name="agentPhone" type="tel" inputmode="numeric" autocomplete="off" placeholder="512-555-0123" data-check="phone"><span class="err" aria-live="polite"></span></label>
+          <label for="a-email" data-for="buyer-agent" data-optional>Agent's email (optional)<input id="a-email" name="agentEmail" type="email" autocomplete="off"><span class="err" aria-live="polite"></span></label>
           <label for="a-lic" data-for="agent">TREC license number<input id="a-lic" name="license" inputmode="numeric" autocomplete="off"><span class="err" aria-live="polite"></span></label>
+          <label for="a-buyer" data-for="agent" data-optional>Buyer's name (optional)<input id="a-buyer" name="buyerName" autocomplete="off" maxlength="80"><span class="err" aria-live="polite"></span></label>
         </div>
         <div class="full own-fields" id="ownFields" hidden>
           <fieldset class="proof">
@@ -1481,7 +1483,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     var r=role();
     roleNote.textContent=NOTES[r]||""; roleNote.classList.toggle("stop",r==="looking");
     agentFields.hidden=!(r==="buyer-agent"||r==="agent");
-    [].forEach.call(agentFields.querySelectorAll("label"),function(l){ var on=!agentFields.hidden&&(!l.dataset.for||l.dataset.for===r); l.hidden=!on; l.querySelector("input").required=on; });
+    [].forEach.call(agentFields.querySelectorAll("label"),function(l){ var on=!agentFields.hidden&&(!l.dataset.for||l.dataset.for===r); l.hidden=!on; l.querySelector("input").required=on&&!l.hasAttribute("data-optional"); });
     ownFields.hidden=r!=="own"; proofHow[0].required=r==="own"; onProof();
     /* Nothing is sent for "Just looking", so the contact fields step aside. */
     [].forEach.call(form.querySelectorAll("label.you"),function(l){ l.hidden=r==="looking"; });
@@ -1541,6 +1543,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     field("a-name",CHECKS.full.test,CHECKS.full.msg),
     field("a-broker",filled,"Enter the brokerage."),
     field("a-phone",CHECKS.phone.test,CHECKS.phone.msg),
+    field("a-email",function(v){ return !v.trim()||CHECKS.email.test(v); },CHECKS.email.msg),
     field("a-lic",filled,"Enter the license number."),
     {id:"proof", box:ownFields.querySelector(".proof"), shown:function(){ return !ownFields.hidden; }, missing:function(){ return $("pr-up").checked&&!fileIn.files.length; }, msg:"Choose a file, or pick Email it after booking."},
     {id:"slot", box:slotsBox, shown:function(){ return !slotsBox.hidden; }, missing:function(){ return !slotInput.value; }, msg:"Pick a time."}
@@ -1600,7 +1603,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(!SCRIPT_URL){ formNote.textContent="Preview only. Nothing was sent. You picked "+slot.label+"."; return; }
     var v=function(id){ return document.getElementById(id).value.trim(); }, r=role();
     var body={action:"book", website:form.elements.website.value, elapsed:Date.now()-LOADED, name:v("f-name").replace(/\s+/g," "), email:v("f-email"), phone:v("f-phone"), role:r, start:slot.start,
-      agentName:r==="buyer-agent"?v("a-name").replace(/\s+/g," "):"", agentPhone:r==="buyer-agent"?v("a-phone"):"", brokerage:r==="agent"?v("a-broker"):"", license:r==="agent"?v("a-lic"):"",
+      agentName:r==="buyer-agent"?v("a-name").replace(/\s+/g," "):"", agentPhone:r==="buyer-agent"?v("a-phone"):"", agentEmail:r==="buyer-agent"?v("a-email"):"", buyerName:r==="agent"?v("a-buyer").replace(/\s+/g," "):"", brokerage:r==="agent"?v("a-broker"):"", license:r==="agent"?v("a-lic"):"",
       proofHow:r==="own"?(document.getElementById("pr-up").checked?"upload":"email"):""};
     var f=r==="own"&&body.proofHow==="upload"?fileIn.files[0]:null;
     sendBtn.disabled=true; sendBtn.textContent="Sending…"; formNote.textContent="";
