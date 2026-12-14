@@ -850,14 +850,12 @@ html.lb-open { overflow: hidden; }
     <div class="wrap">
       <form class="form" id="form" novalidate>
         <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-        <label for="f-first">First name<input id="f-first" name="firstName" autocomplete="given-name" data-check="first" required><span class="err" aria-live="polite"></span></label>
-        <label for="f-last">Last name<input id="f-last" name="lastName" autocomplete="family-name" data-check="last" required><span class="err" aria-live="polite"></span></label>
+        <label for="f-name" class="full">Full name, first and last<input id="f-name" name="name" autocomplete="name" data-check="full" required><span class="err" aria-live="polite"></span></label>
         <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" data-check="email" required><span class="err" aria-live="polite"></span></label>
         <label for="f-phone">Phone<input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="512-555-0123" data-check="phone" required><span class="err" aria-live="polite"></span></label>
         <label for="f-role" class="full">Which describes you?<select id="f-role" name="role" required><option value="" selected disabled>Choose one</option><option value="buyer-agent">Buying with an agent</option><option value="agent">I am an agent</option><option value="own">Buying on my own, with pre-approval or proof of funds</option><option value="looking">Just looking for now</option></select><span class="err" aria-live="polite"></span><span class="role-note" id="roleNote"></span></label>
         <div class="full agent-fields" id="agentFields" hidden>
-          <label for="a-first" data-for="buyer-agent">Agent's first name<input id="a-first" name="agentFirst" autocomplete="off" data-check="first"><span class="err" aria-live="polite"></span></label>
-          <label for="a-last" data-for="buyer-agent">Agent's last name<input id="a-last" name="agentLast" autocomplete="off" data-check="last"><span class="err" aria-live="polite"></span></label>
+          <label for="a-name" data-for="buyer-agent">Agent's full name, first and last<input id="a-name" name="agentName" autocomplete="off" data-check="full"><span class="err" aria-live="polite"></span></label>
           <label for="a-broker" data-for="agent">Brokerage<input id="a-broker" name="brokerage" autocomplete="organization"><span class="err" aria-live="polite"></span></label>
           <label for="a-phone" data-for="buyer-agent">Agent's phone<input id="a-phone" name="agentPhone" type="tel" inputmode="numeric" autocomplete="off" placeholder="512-555-0123" data-check="phone"><span class="err" aria-live="polite"></span></label>
           <label for="a-lic" data-for="agent">TREC license number<input id="a-lic" name="license" inputmode="numeric" autocomplete="off"><span class="err" aria-live="polite"></span></label>
@@ -1440,8 +1438,7 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function nameClean(v){ return v.replace(/[^A-Za-z\u00C0-\u024F' .\-\u2019]/g,"").replace(/\s{2,}/g," "); }
   function nameTest(v){ return /^[A-Za-z\u00C0-\u024F'.\-\u2019]+( [A-Za-z\u00C0-\u024F'.\-\u2019]+)*$/.test(v.trim()); }
   var CHECKS={
-    first:{clean:nameClean, test:nameTest, msg:"Enter a first name."},
-    last:{clean:nameClean, test:nameTest, msg:"Enter a last name."},
+    full:{clean:nameClean, test:function(v){ return nameTest(v)&&/\S \S/.test(v.trim()); }, msg:"Enter both a first and last name."},
     phone:{clean:function(v){ var d=v.replace(/\D/g,""); if(d.length===11&&d[0]==="1") d=d.slice(1); d=d.slice(0,10); return d.length>6?d.slice(0,3)+"-"+d.slice(3,6)+"-"+d.slice(6):d.length>3?d.slice(0,3)+"-"+d.slice(3):d; },
           test:function(v){ return /^[2-9]\d{2}-\d{3}-\d{4}$/.test(v); }, msg:"Enter a 10-digit phone number."},
     email:{test:function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }, msg:"Enter a full email address."}
@@ -1475,13 +1472,11 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function field(id,test,msg){ var el=$(id); return {id:id, box:el.closest("label"), ctl:el, shown:function(){ return !el.closest("[hidden]"); }, missing:function(){ return !test(el.value); }, msg:msg}; }
   function filled(v){ return !!v.trim(); }
   var steps=[
-    field("f-first",CHECKS.first.test,CHECKS.first.msg),
-    field("f-last",CHECKS.last.test,CHECKS.last.msg),
+    field("f-name",CHECKS.full.test,CHECKS.full.msg),
     field("f-email",CHECKS.email.test,CHECKS.email.msg),
     field("f-phone",CHECKS.phone.test,CHECKS.phone.msg),
     field("f-role",filled,"Choose one."),
-    field("a-first",CHECKS.first.test,CHECKS.first.msg),
-    field("a-last",CHECKS.last.test,CHECKS.last.msg),
+    field("a-name",CHECKS.full.test,CHECKS.full.msg),
     field("a-broker",filled,"Enter the brokerage."),
     field("a-phone",CHECKS.phone.test,CHECKS.phone.msg),
     field("a-lic",filled,"Enter the license number."),
@@ -1542,8 +1537,8 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     var slot=chosen(); if(!slot){ formNote.textContent="Pick a time above first."; return; }
     if(!SCRIPT_URL){ formNote.textContent="Preview only. Nothing was sent. You picked "+slot.label+"."; return; }
     var v=function(id){ return document.getElementById(id).value.trim(); }, r=role();
-    var body={action:"book", website:form.elements.website.value, elapsed:Date.now()-LOADED, name:v("f-first")+" "+v("f-last"), email:v("f-email"), phone:v("f-phone"), role:r, start:slot.start,
-      agentName:r==="buyer-agent"?v("a-first")+" "+v("a-last"):"", agentPhone:r==="buyer-agent"?v("a-phone"):"", brokerage:r==="agent"?v("a-broker"):"", license:r==="agent"?v("a-lic"):"",
+    var body={action:"book", website:form.elements.website.value, elapsed:Date.now()-LOADED, name:v("f-name").replace(/\s+/g," "), email:v("f-email"), phone:v("f-phone"), role:r, start:slot.start,
+      agentName:r==="buyer-agent"?v("a-name").replace(/\s+/g," "):"", agentPhone:r==="buyer-agent"?v("a-phone"):"", brokerage:r==="agent"?v("a-broker"):"", license:r==="agent"?v("a-lic"):"",
       proofHow:r==="own"?(document.getElementById("pr-up").checked?"upload":"email"):""};
     var f=r==="own"&&body.proofHow==="upload"?fileIn.files[0]:null;
     sendBtn.disabled=true; sendBtn.textContent="Sending…"; formNote.textContent="";
