@@ -144,6 +144,10 @@ main { padding-right: var(--rail); overflow-x: clip; }
 .armed.grown .line { opacity: 1; }
 .armed.grown .line path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s cubic-bezier(.4,.1,.2,1) calc(var(--i) * 9ms); }
 .armed.grown .wash { opacity: 1; transition: opacity 1s ease .7s; }
+/* Plants drawn back to front: every piece carries its own outline and covers what sits behind it. */
+.specimen .stack path { stroke: currentColor; stroke-opacity: .72; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.armed .stack { opacity: 0; }
+.armed.grown .stack { opacity: 1; transition: opacity 1.2s ease .3s; }
 .float { position: absolute; z-index: 3; pointer-events: none; will-change: transform; }
 
 /* Hero */
@@ -956,7 +960,7 @@ html.lb-open { overflow: hidden; }
     out.push(pts[pts.length-1]); return out;
   }
   function at(line,t){ var i=Math.min(Math.floor(t*(line.length-1)),line.length-2), a=line[i], b=line[i+1]; return { x:a[0], y:a[1], a:Math.atan2(b[1]-a[1],b[0]-a[0]) }; }
-  function Sheet(r){ this.r=r; this.b=[]; this.s=[]; this.w=[]; this.l=[]; }
+  function Sheet(r){ this.r=r; this.b=[]; this.s=[]; this.w=[]; this.l=[]; this.o=[]; }
   Sheet.prototype.curve=function(pts,amt){
     var r=this.r, q=[pts[0]];
     for(var i=0;i<pts.length-1;i++){ var a=pts[i], b=pts[i+1]; q.push([(a[0]+b[0])/2+(r()-.5)*(amt||2),(a[1]+b[1])/2+(r()-.5)*(amt||2)]); q.push(b); }
@@ -1046,22 +1050,32 @@ html.lb-open { overflow: hidden; }
       } return [S,680,660]; },
     autumn:function(){ return salviaPlant(29,C.coral); },
     autumnRed:function(){ return salviaPlant(61,C.red); },
-    lantana:function(){ var r=seeded(41), S=new Sheet(r), bx=390, by=420, i, t, p;
-      S.blob(bx,by-120,300,135,C.blob);
-      function cluster(x,y){ var m=4, R=8.5+r()*1.5; for(var k=0;k<m;k++){ var g=k/m*6.283+r()*.4; S.floret(x+Math.cos(g)*R*1.9,y+Math.sin(g)*R*1.35,R,k%2?C.purple:C.lav); } S.floret(x,y-2,R,C.lav); }
-      /* Leaf color through the middle of the bush, painted without outlines so the center stays quiet. */
-      for(i=0;i<320;i++){ var g=r()*6.283, d=Math.pow(r(),.7), lx=bx+Math.cos(g)*d*235, ly=by-105+Math.sin(g)*d*100; if(ly>by-4) continue; var sz=24+r()*14; S.leaf(lx,ly,r()*6.28,sz,sz*.62,[C.leaf,C.deep,C.shade][Math.floor(r()*3)],{ink:false,rib:false}); }
-      /* Arching stems start across the base of the mound rather than from one point. */
-      for(i=0;i<16;i++){ var f=(i+.5+(r()-.5)*.8)/16, a=-Math.PI*(.04+.92*f)+(r()-.5)*.12, cen=1-Math.abs(f-.5)*2, len=Math.min(220,(130-cen*30)*(.8+r()*.4)), ca=Math.cos(a), sa=Math.sin(a),
-          x0=bx+ca*(105+r()*45), y0=by-40+sa*70,
-          st=[[x0,y0],[x0+ca*len*.5,y0+sa*len*.6],[x0+ca*len*1.05,y0+sa*len*.62+(1-cen)*50]], line=smooth(st,24); S.curve(st,2);
-        for(t=.2;t<.96;t+=.13+r()*.04){ p=at(line,t); [1,-1].forEach(function(s){ var sz=22+r()*8; S.leaf(p.x,p.y,p.a+s*(.95+r()*.4),sz,sz*.62,[C.leaf,C.leaf2,C.deep][Math.floor(r()*3)],{rib:false}); }); }
-        p=at(line,.995); cluster(p.x,p.y-10);
-        if(r()>.4){ p=at(line,.55+r()*.2); cluster(p.x+(r()-.5)*16,p.y-22); }
-      }
-      /* Flower clusters scattered across the middle of the bush. */
-      for(i=0;i<12;i++){ var g2=r()*6.283, d2=Math.sqrt(r()); cluster(bx+Math.cos(g2)*d2*180,by-115+Math.sin(g2)*d2*80); }
-      return [S,780,440]; },
+    /* Drawn the way the reference is: each leaf and flower is painted with its own outline, back to front,
+       so nearer pieces cover the lines behind them and the middle of the bush stays clean. */
+    lantana:function(){ var r=seeded(41), S=new Sheet(r), bx=430, by=500, i, t, p, L=[], F=[];
+      var greens=["#7FA063","#8BAB6C","#74965A","#86A567"], blooms=["#C870CC","#BC62C2","#D287D6"], spots=[];
+      S.blob(bx,by-200,330,200,C.blob);
+      function leafD(x,y,a,l,w){ var P=frame(x,y,a), k=(r()-.5)*w*.2; return "M"+P(0,0)+"C"+P(l*.08,w*.78)+" "+P(l*.78,w*.62)+" "+P(l,k)+"C"+P(l*.78,-w*.62)+" "+P(l*.08,-w*.78)+" "+P(0,0)+"Z"; }
+      function addLeaf(x,y,a,l){ L.push([y+(r()-.5)*14,leafD(x,y,a,l,l*.66),greens[Math.floor(r()*greens.length)]]); }
+      function floret(x,y,R){ var rot=r()*1.3, d=""; for(var k=0;k<=40;k++){ var q=k/40*6.283, rr=R*(.6+.4*Math.abs(Math.cos(2.5*(q+rot)))); d+=(k?"L":"M")+n(x+Math.cos(q)*rr)+" "+n(y+Math.sin(q)*rr); }
+        F.push([y,d+"Z",blooms[Math.floor(r()*blooms.length)],1.2]); F.push([y+.01,"M"+n(x-2)+" "+n(y)+"a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z","#F6D3EE",.8]); }
+      function cluster(x,y,big,gap){ for(var j=0;j<spots.length;j++){ if(Math.hypot(spots[j][0]-x,spots[j][1]-y)<(gap||0)) return; } spots.push([x,y]); var m=big?5:3+Math.floor(r()*2), R=big?9.5:8.5+r()*1.2;
+        for(var k=0;k<m;k++){ var g=k/m*6.283+r()*.5; floret(x+Math.cos(g)*R*1.7,y+Math.sin(g)*R*1.45,R); }
+        floret(x,y,R); if(r()>.5){ var g2=r()*6.283; F.push([y-1,"M"+n(x+Math.cos(g2)*R*3.2-2.6)+" "+n(y+Math.sin(g2)*R*2.6)+"a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z",blooms[1],1]); } }
+      /* Thin stems fan out from the crown and arch over, the low ones trailing sideways. */
+      var N=22; for(i=0;i<N;i++){ var f=(i+.5+(r()-.5)*.7)/N, a=-Math.PI*(-.03+1.06*f), ca=Math.cos(a), sa=Math.sin(a), up=Math.max(0,-sa),
+          rx=(420-up*120)*(.8+r()*.25), ry=(250+up*170)*(.8+r()*.25), x0=bx+(r()-.5)*70, y0=by-20-r()*30,
+          st=[[x0,y0],[x0+ca*rx*.45,y0+sa*ry*.55-35*(1-up)],[x0+ca*rx,y0+sa*ry+(1-up)*30]], line=smooth(st,24), side=1;
+        S.curve(st,2); var dd=S.l.pop(); L.push([-1e4+i,dd,"none",1.3]);
+        for(t=.2;t<.93;t+=.1+r()*.03){ p=at(line,t); var sz=(36-t*9)*(.85+r()*.3); [1,-1].forEach(function(s){ var la=p.a+s*(.85+r()*.35), bxl=p.x+Math.cos(la)*3, byl=p.y+Math.sin(la)*3; addLeaf(bxl,byl,la,sz); });
+          if(t>.55&&r()>.8){ side*=-1; var pa=p.a+side*.7; cluster(p.x+Math.cos(pa)*22,p.y+Math.sin(pa)*22-6,false,52); } }
+        p=at(line,.99); cluster(p.x,p.y,true,30); }
+      /* The full mound of leaves in the middle, nearest leaves painted last. */
+      for(i=0;i<95;i++){ var g=r()*6.283, d=Math.sqrt(r()), lx=bx+Math.cos(g)*d*185, ly=by-140+Math.sin(g)*d*115; if(ly>by-6) continue; addLeaf(lx,ly,r()*6.283,38+r()*10); }
+      for(i=0;i<70;i++){ var g3=r()*6.283, d3=Math.sqrt(r()); cluster(bx+Math.cos(g3)*d3*190,by-140+Math.sin(g3)*d3*125,r()>.5,54); }
+      L.sort(function(a,b){ return a[0]-b[0]; }); F.sort(function(a,b){ return a[0]-b[0]; });
+      L.concat(F).forEach(function(q){ S.o.push([q[1],q[2],q[3]]); });
+      return [S,860,520]; },
     mistflower:function(){ var r=seeded(73), S=new Sheet(r), bx=320, by=690, i, t, p;
       S.blob(bx,by-170,230,160,C.blob);
       for(i=0;i<12;i++){ var f=(i+.5+(r()-.5)*.9)/12, a=-Math.PI*(.14+.72*f)+(r()-.5)*.12, cen=1-Math.abs(f-.5)*2, len=(260+cen*160)*(.75+r()*.4),
@@ -1156,7 +1170,9 @@ html.lb-open { overflow: hidden; }
     S.w.forEach(function(p){ h+='<path d="'+p[0]+'" fill="'+p[1]+'"/>'; });
     h+='</g><g class="line">';
     S.l.forEach(function(d){ h+='<path pathLength="1" style="--i:'+(i++ % 90)+'" d="'+d+'"/>'; });
-    return h+'</g></svg>';
+    h+='</g>';
+    if(S.o.length){ h+='<g class="stack">'; S.o.forEach(function(p){ h+='<path d="'+p[0]+'" fill="'+p[1]+'"'+(p[2]?' stroke-width="'+p[2]+'"':'')+'/>'; }); h+='</g>'; }
+    return h+'</svg>';
   }
 
   /* ---------- Field guide and calendar content, from the owner's garden notebook ---------- */
@@ -1605,43 +1621,62 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
       /* One-tap survey from the follow-up email. Matches SURVEY in apps-script/Emails.js. */
       var SURVEY=[["compare","How did the home compare to the listing?",null,[["better","Better than expected"],["expected","As expected"],["below","Not as expected"]]],
                   ["interest","Where are you landing?","Where are your buyers landing?",[["offer","Likely to make an offer"],["considering","Still considering"],["no","Not the right fit"]]]];
-      var state=null;
+      /* The survey shows at once with the tapped answer selected; saving happens in the background,
+         because the script can take several seconds to answer. */
+      var state={name:"", agent:false, commented:false, answers:{}}, touched={};
+      if(fq) state.answers[fq]=fa;
       function render(){
         var h=SURVEY.map(function(s){
-          return '<p class="q">'+(state.agent&&s[2]?s[2]:s[1])+'</p><div class="opts">'+s[3].map(function(a){
+          return '<p class="q" data-ask="'+s[0]+'">'+(state.agent&&s[2]?s[2]:s[1])+'</p><div class="opts">'+s[3].map(function(a){
             return '<button type="button" class="opt" data-q="'+s[0]+'" data-a="'+a[0]+'" aria-pressed="'+(state.answers[s[0]]===a[0])+'">'+a[1]+'</button>'; }).join("")+'</div>';
         }).join("");
         h+='<p class="note" id="fbErr" hidden style="margin-top:12px">That answer didn\'t save. Tap it again in a moment.</p>';
-        h+=state.commented?'<p class="note" style="margin-top:20px">Your note was sent. Reply to the email anytime to add more.</p>'
-          :'<label class="c" for="fbNote">Anything else? (optional)</label><textarea id="fbNote" maxlength="2000"></textarea><div class="row"><button class="send dark" type="button" id="fbSend">Send</button></div>';
+        h+='<label class="c" for="fbNote">Anything else? (optional)</label><textarea id="fbNote" maxlength="2000"></textarea><div class="row"><button class="send dark" type="button" id="fbSend">Done</button></div>';
         show("Thanks"+(state.name?", "+state.name:"")+".",h);
       }
-      function save(qk,ak){
-        return call("&q="+encodeURIComponent(qk)+"&a="+encodeURIComponent(ak)).then(function(out){ if(!out.ok) return trouble(out); state=out; render(); });
+      /* Fills in the name and any earlier answers once the script replies, without redrawing what the visitor is typing. */
+      function merge(out){
+        state.name=out.name||""; state.agent=!!out.agent; state.commented=!!out.commented;
+        title.textContent="Thanks"+(state.name?", "+state.name:"")+".";
+        SURVEY.forEach(function(s){
+          var p=body.querySelector('[data-ask="'+s[0]+'"]'); if(p) p.textContent=state.agent&&s[2]?s[2]:s[1];
+          if(touched[s[0]]||!out.answers) return;
+          state.answers[s[0]]=out.answers[s[0]]||state.answers[s[0]];
+          body.querySelectorAll('.opt[data-q="'+s[0]+'"]').forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.a===state.answers[s[0]])); });
+        });
       }
-      /* Later taps show at once and are sent in the background, one after another, so the last choice is the one saved. */
+      /* Taps are sent one after another, so the last choice is the one saved. */
       var queue=Promise.resolve();
-      function saveQuietly(qk,ak){
+      function saveQuietly(qk,ak,first){
         queue=queue.then(function(){ return call("&q="+encodeURIComponent(qk)+"&a="+encodeURIComponent(ak)); })
-          .then(function(out){ if(out&&!out.ok) trouble(out); })
+          .then(function(out){ if(out&&!out.ok) return trouble(out); if(first&&out) merge(out); })
           .catch(function(){ var n=document.getElementById("fbErr"); if(n) n.hidden=false; });
       }
+      body.addEventListener("input",function(e){
+        if(e.target.id==="fbNote") document.getElementById("fbSend").textContent=e.target.value.trim()?"Send":"Done";
+      });
       body.addEventListener("click",function(e){
         var o=e.target.closest(".opt");
         if(o){
-          state.answers[o.dataset.q]=o.dataset.a;
+          touched[o.dataset.q]=true; state.answers[o.dataset.q]=o.dataset.a;
           body.querySelectorAll('.opt[data-q="'+o.dataset.q+'"]').forEach(function(b){ b.setAttribute("aria-pressed",String(b===o)); });
           saveQuietly(o.dataset.q,o.dataset.a); return;
         }
         if(e.target.id!=="fbSend") return;
-        var txt=document.getElementById("fbNote").value.trim(), btn=e.target;
+        /* Done or Send closes the panel right away. A note is sent in the background; if it fails, the panel reopens with it. */
+        var txt=document.getElementById("fbNote").value.trim();
+        dlg.close();
         if(!txt) return;
-        btn.disabled=true; btn.textContent="Sending…";
         fetch(SCRIPT_URL,{method:"POST", body:JSON.stringify({action:"comment", id:id, t:tok, comment:txt})}).then(function(r){ return r.json(); })
-          .then(function(out){ if(!out.ok) return trouble(out); state.commented=true; render(); }).catch(function(){ trouble(); });
+          .then(function(out){ if(!out.ok) throw out; })
+          .catch(function(){
+            render(); document.getElementById("fbNote").value=txt; document.getElementById("fbSend").textContent="Send";
+            var n=document.getElementById("fbErr"); n.textContent="Your note didn't send. Tap Send to try again."; n.hidden=false;
+          });
       });
-      show("Saving your answer…","<p>One moment.</p>");
-      save(fq,fa).catch(function(){ trouble(); });
+      render();
+      if(fq) saveQuietly(fq,fa,true);
+      else call().then(function(out){ if(!out.ok) return trouble(out); merge(out); }).catch(function(){ trouble(); });
     }
     if(act==="calendar"){
       show("Add to your calendar","<p>Getting the calendar file…</p>");
