@@ -154,6 +154,8 @@ main { padding-right: var(--rail); overflow-x: clip; }
 @media (max-width: 900px) { .visit-plant { display: none; } }
 .rest-plant { right: 1%; top: clamp(60px, 7vw, 120px); width: clamp(180px, 21vw, 360px); }
 @media (max-width: 760px) { .rest-plant { display: none; } }
+.arrive-plant { right: 2%; top: clamp(20px, 3vw, 60px); width: clamp(220px, 25vw, 420px); }
+@media (max-width: 760px) { .arrive-plant { display: none; } }
 .arrive-art { width: min(100%, 440px); justify-self: center; align-self: center; }
 /* Phones: price, size and the booking button right under the hero photo, for anyone scanning the yard sign. */
 .quick { display: none; }
@@ -562,6 +564,7 @@ html.lb-open { overflow: hidden; }
   </section>
 
   <section id="arrive" class="band" data-tone="stucco" data-chapter>
+    <div class="float arrive-plant" data-plant="castiron" data-depth=".12"></div>
     <div class="wrap head">
       <p class="label">Arrive</p>
       <h2>From the curb.</h2>
