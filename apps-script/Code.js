@@ -22,7 +22,7 @@
 var TZ = "America/Chicago";
 var TAB = { showings: "Showings", packets: "Packet requests", feedback: "Feedback", windows: "Windows", closed: "Closed dates", settings: "Settings" };
 var SHOW_COLS = ["Requested at", "Status", "Date", "Time", "Role", "Buyer name", "Buyer email", "Buyer phone",
-  "Agent name", "Agent email", "Agent phone", "Brokerage", "TREC license", "Door code", "Pre-approval", "File", "Notes",
+  "Agent name", "Agent email", "Agent phone", "Brokerage", "TREC license", "Door code", "Text to send", "Pre-approval", "File", "Notes",
   "Follow-up sent", "ID", "Token", "Event ID"];
 var PACKET_COLS = ["Requested at", "Email", "From", "Replied", "Status", "Booking ID"];
 var FEEDBACK_COLS = ["Received at", "Showing", "Name", "Email", "Role", "Compared to listing", "Interest", "Comments", "Booking ID"];
@@ -50,6 +50,8 @@ function setup() {
   colRange_(sh, c["Time"]).setNumberFormat("h:mm am/pm");
   colRange_(sh, c["Requested at"]).setNumberFormat("mmm d, h:mm am/pm");
   colRange_(sh, c["Follow-up sent"]).setNumberFormat("mmm d, h:mm am/pm");
+  fillTexts_(sh, 2, lastDataRow_(sh));
+  colRange_(sh, c["Text to send"]).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
   colRange_(sh, c["Status"]).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(true).build());
 
   var pk = ensureTab_(ss, TAB.packets, PACKET_COLS), pc = cols_(pk);
@@ -138,6 +140,55 @@ function splitPeople_(sh) {
     if (at !== pos) sh.moveColumns(sh.getRange(1, at), pos);
     pos++;
   });
+}
+
+/* ---------- Door code text ---------- */
+
+/**
+ * Sheets runs this on every edit made by hand. When a door code (or anything else in the row) changes,
+ * "Text to send" is rewritten to match. Editing the text cell itself is left alone.
+ */
+function onEdit(e) {
+  var rng = e && e.range, sh = rng && rng.getSheet();
+  if (!sh || sh.getName() !== TAB.showings) return;
+  var c = cols_(sh);
+  if (!c["Text to send"] || (rng.getNumColumns() === 1 && rng.getColumn() === c["Text to send"])) return;
+  var r0 = Math.max(2, rng.getRow()), r1 = rng.getLastRow();
+  if (r1 >= r0 && r1 - r0 < 500) fillTexts_(sh, r0, r1);
+}
+
+/** Rewrites "Text to send" for rows r0..r1. Blank until the row has a door code. */
+function fillTexts_(sh, r0, r1) {
+  var col = cols_(sh)["Text to send"];
+  if (!col || r1 < r0) return;
+  records_(sh).forEach(function (rec) {
+    if (rec._row < r0 || rec._row > r1) return;
+    var text = codeText_(rec);
+    if (String(rec["Text to send"] || "") !== text) sh.getRange(rec._row, col).setValue(text);
+  });
+}
+
+/**
+ * The text that goes with the door code. It greets whoever booked by first name (the agent when an agent booked),
+ * names the other person in full when there is one, and thanks agents for showing the house.
+ */
+function codeText_(rec) {
+  var code = String(rec["Door code"] || "").trim(), start = rec._start;
+  if (!code || !(start instanceof Date) || isNaN(start)) return "";
+  var role = String(rec["Role"] || "").trim(), agent = role === ROLES.agent;
+  var first = String(rec["Name"] || "").trim().split(/\s+/)[0];
+  var other = String((agent ? rec["Buyer name"] : role === ROLES["buyer-agent"] ? rec["Agent name"] : "") || "").trim();
+  return [
+    "Hi" + (first ? " " + first : "") + ", this is Tina, the owner at 5520 Toscana Ave. Here is the door code for your showing" +
+      (other ? " with " + other : "") + " on " + f_(start, "EEE, MMM d") + " at " + f_(start, "h:mm a") + ":",
+    "", code, "",
+    "Just enter the code on the front door smart lock and then press the unlock button (bottom right).",
+    "",
+    "You'll have " + HOUSE.minutes + " minutes in the house, with a 5 minute buffer if you arrive early or need a few extra minutes. " +
+      "The door locks automatically after a few minutes, so please make sure it's fully shut behind you when you leave.",
+    "",
+    (agent ? "Thanks for showing the house" : "Thanks for coming to see the house") + ", and let me know if you have any questions."
+  ].join("\n");
 }
 
 function ensureSetting_(st, name, value, note) {

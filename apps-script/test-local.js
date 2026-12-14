@@ -35,7 +35,8 @@ class Sheet {
       setValue(x) { (sh.rows[r - 1] ||= [])[c - 1] = x; return this; },
       getDisplayValues() { return this.getValues().map(r => r.map(v => v instanceof Date ? formatDate(v, "America/Chicago", "MM/dd/yyyy") : String(v))); },
       getValues() { return Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (sh.rows[r - 1 + i] || [])[c - 1 + j] ?? "")); },
-      setFontWeight() { return this; }, setNumberFormat() { return this; }, getColumn: () => c,
+      setFontWeight() { return this; }, setNumberFormat() { return this; }, setWrapStrategy() { return this; }, getColumn: () => c,
+      getRow: () => r, getLastRow: () => r + nr - 1, getNumColumns: () => nc, getSheet: () => sh,
       setDataValidation(v) { if (v && v.checkbox) for (let i = 0; i < nr; i++) { const row = (sh.rows[r - 1 + i] ||= []); if (row[c - 1] == null || row[c - 1] === "") row[c - 1] = false; } return this; }
     };
   }
@@ -43,6 +44,7 @@ class Sheet {
     return { getValues: g.getValues, getDisplayValues: () => g.getValues().map(r => r.map(String)) }; }
   appendRow(r) { this.rows[this.getLastRow()] = r; }
   setFrozenRows() {}
+  getName() { return this.name; }
 }
 const sheets = {};
 const ss = { getId: () => "SHEET", getUrl: () => "https://sheet", setSpreadsheetTimeZone() {}, getSheetByName: n => sheets[n] || null,
@@ -50,7 +52,7 @@ const ss = { getId: () => "SHEET", getUrl: () => "https://sheet", setSpreadsheet
 const props = {}, cache = {}, mail = [], events = [], files = [], triggers = [];
 const ctx = {
   console, JSON, Math, Date, String, Number, Object, Array, RegExp, Intl, parseInt,
-  SpreadsheetApp: { getActiveSpreadsheet: () => ss, openById: () => ss, newDataValidation: () => ({ requireValueInList() { return this; }, requireCheckbox() { this.cb = true; return this; }, setAllowInvalid() { return this; }, build() { return { checkbox: !!this.cb }; } }), flush() {} },
+  SpreadsheetApp: { WrapStrategy: { CLIP: "clip" }, getActiveSpreadsheet: () => ss, openById: () => ss, newDataValidation: () => ({ requireValueInList() { return this; }, requireCheckbox() { this.cb = true; return this; }, setAllowInvalid() { return this; }, build() { return { checkbox: !!this.cb }; } }), flush() {} },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k], setProperty: (k, v) => props[k] = v }) },
   DriveApp: { createFolder: () => ({ getId: () => "FOLDER" }), getFolderById: () => ({ createFile: b => (files.push(b), { getUrl: () => "https://drive/file" }) }) },
   CalendarApp: { getDefaultCalendar: () => ({ createEvent: (t, s, e, o) => (events.push({ t, s, e, o }), { getId: () => "EV" + events.length }),
@@ -79,7 +81,7 @@ for (let i = 2; i <= 1000; i++) sheets.Showings.rows.push(oldHead.map(h => h ===
 sheets.Showings.rows.push(oldRow);
 ctx.setup();
 assert.deepStrictEqual(sheets.Showings.rows[0].slice(0, 11), ["Requested at", "Status", "Date", "Time", "Role", "Buyer name", "Buyer email", "Buyer phone", "Agent name", "Agent email", "Agent phone"], "Showing split into Date and Time, Code sent removed, people split, Role moved up");
-assert.deepStrictEqual(sheets.Showings.rows[0], ["Requested at", "Status", "Date", "Time", "Role", "Buyer name", "Buyer email", "Buyer phone", "Agent name", "Agent email", "Agent phone", "Brokerage", "TREC license", "Door code", "Pre-approval", "File", "Notes", "Follow-up sent", "ID", "Token", "Event ID"], "full new column order");
+assert.deepStrictEqual(sheets.Showings.rows[0], ["Requested at", "Status", "Date", "Time", "Role", "Buyer name", "Buyer email", "Buyer phone", "Agent name", "Agent email", "Agent phone", "Brokerage", "TREC license", "Door code", "Text to send", "Pre-approval", "File", "Notes", "Follow-up sent", "ID", "Token", "Event ID"], "full new column order");
 { const H = sheets.Showings.rows[0], r = sheets.Showings.rows.find(x => x[H.indexOf("ID")] === "old1");
   assert.deepStrictEqual([r[H.indexOf("Agent name")], r[H.indexOf("Agent email")], r[H.indexOf("Agent phone")], r[H.indexOf("Buyer name")]], ["Old Test", "old@example.com", "512-555-0100", ""], "agent's own details moved to the agent columns"); }
 const H0 = sheets.Showings.rows[0];
@@ -87,7 +89,7 @@ assert.strictEqual(sheets.Showings.rows[1][H0.indexOf("ID")], "old1", "stray row
 assert.strictEqual(sheets.Showings.rows[1][H0.indexOf("Time")], "5:00 PM", "time copied out");
 assert.strictEqual(formatDate(sheets.Showings.rows[1][H0.indexOf("Date")], "America/Chicago", "yyyy-MM-dd HH:mm"), "2026-12-10 00:00", "date kept, time dropped");
 ctx.setup();
-assert.strictEqual(sheets.Showings.rows[0].length, 21, "running setup twice adds nothing");
+assert.strictEqual(sheets.Showings.rows[0].length, 22, "running setup twice adds nothing");
 assert.ok(!sheets.Showings.rows.slice(1).some(r => r.includes(false)), "no checkboxes left in Showings");
 assert.strictEqual(sheets["Packet requests"].rows[999][sheets["Packet requests"].rows[0].indexOf("Replied")], false, "Replied checkboxes fill the column, like in Sheets");
 assert.deepStrictEqual(Object.keys(sheets).sort(), ["Closed dates", "Feedback", "Packet requests", "Settings", "Showings", "Windows"]);
@@ -163,6 +165,28 @@ assert.deepStrictEqual(post({ ...person, start: bs.start, email: "zed@example.co
 
 // Follow-up: only for "Code sent" or "Done", the morning after, once.
 const patRow = sheets.Showings.rows.find(r => r[col("Buyer name")] === "Pat Low"), patR = sheets.Showings.rows.indexOf(patRow) + 1;
+{ // Door code text: typing a code fills "Text to send" for that row.
+  const H = sheets.Showings.rows[0], ci = h => H.indexOf(h), sh = sheets.Showings;
+  const textFor = (r, code) => { sh.rows[r - 1][ci("Door code")] = code; ctx.onEdit({ range: sh.getRange(r, ci("Door code") + 1) }); return sh.rows[r - 1][ci("Text to send")]; };
+  const ownText = textFor(patR, "4821");
+  assert.ok(/^Hi Pat, this is Tina, the owner at 5520 Toscana Ave\. Here is the door code for your showing on \w{3}, \w{3} \d+ at \d+:\d\d [AP]M:\n\n4821\n/.test(ownText), "own buyer: first name, no 'with'");
+  assert.ok(/Thanks for coming to see the house/.test(ownText));
+  const jr = sh.rows.findIndex(x => x[ci("Agent name")] === "Jane Doe") + 1;
+  sh.rows[jr - 1][ci("Buyer name")] = "Chris Buyer";
+  const agentText = textFor(jr, "1234");
+  assert.ok(/^Hi Jane, .* your showing with Chris Buyer on /.test(agentText), "agent: greeted by first name, buyer named in full");
+  assert.ok(/Thanks for showing the house/.test(agentText));
+  const sr = sh.rows.findIndex(x => x[ci("Agent name")] === "Sam Lee") + 1;
+  assert.ok(sr > 0 && /^Hi Sam, .* your showing on /.test(textFor(sr, "5555")), "agent with no buyer name: no 'with'");
+  const keep = [sh.rows[patR - 1][ci("Role")], sh.rows[patR - 1][ci("Agent name")]];
+  sh.rows[patR - 1][ci("Role")] = "Buying with an agent"; sh.rows[patR - 1][ci("Agent name")] = "Alex Agent";
+  const baText = textFor(patR, "7777");
+  assert.ok(/^Hi Pat, .* your showing with Alex Agent on /.test(baText) && /Thanks for coming to see the house/.test(baText), "buyer with agent: agent named in full");
+  [sh.rows[patR - 1][ci("Role")], sh.rows[patR - 1][ci("Agent name")]] = keep;
+  assert.strictEqual(textFor(patR, ""), "", "clearing the code clears the text");
+  sh.rows[jr - 1][ci("Door code")] = ""; sh.rows[sr - 1][ci("Door code")] = ""; ctx.onEdit({ range: sh.getRange(2, 1, sh.rows.length, 1) });
+  console.log("\n" + agentText + "\n");
+}
 const pid = patRow[col("ID")], pt = patRow[col("Token")];
 const due = ctx.followUpAt_(new Date(later.slots[1].start)).getTime();
 const realNow = Date.now, at = t => { Date.now = () => t; };
