@@ -1115,34 +1115,26 @@ html.lb-open { overflow: hidden; }
       }
       L.sort(function(a,b){ return a[0]-b[0]; }); F.sort(function(a,b){ return a[0]-b[0]; });
       L.concat(F).forEach(function(q){ S.o.push([q[1],q[2],q[3],q[4]]); });
-      /* Monarchs visiting: orange wings, dark veins and borders, white spots along the edges. */
-      function monarch(x,y,k,a,lean,far){ var P=frame(x,y,a);
-        function wing(side,sc){ var Q=function(u,v){ return P(u*k*side*sc,v*k); }, fw=[[0,-5],[14,-24],[36,-30],[44,-22],[42,-12],[30,-1],[4,1]], hw=[[2,2],[22,-1],[34,10],[28,26],[14,30],[4,18]];
-          function path(pts){ return "M"+Q(pts[0][0],pts[0][1])+"C"+Q(pts[1][0],pts[1][1])+" "+Q(pts[2][0],pts[2][1])+" "+Q(pts[3][0],pts[3][1])+"C"+Q(pts[4][0],pts[4][1])+" "+Q(pts[5][0],pts[5][1])+" "+Q(pts[6]?pts[6][0]:pts[0][0],pts[6]?pts[6][1]:pts[0][1])+"Z"; }
-          var hd="M"+Q(2,2)+"C"+Q(22,-1)+" "+Q(36,8)+" "+Q(30,22)+"C"+Q(24,32)+" "+Q(8,28)+" "+Q(2,2)+"Z", fd=path(fw);
-          S.o.push([hd,"#2B2620",0]); S.o.push(["M"+Q(6,5)+"C"+Q(19,4)+" "+Q(28,10)+" "+Q(24,19)+"C"+Q(20,24)+" "+Q(10,22)+" "+Q(6,5)+"Z","#E8823A",.6]);
-          S.o.push([fd,"#2B2620",0]); S.o.push(["M"+Q(5,-5)+"C"+Q(15,-18)+" "+Q(31,-23)+" "+Q(36,-18)+"C"+Q(34,-12)+" "+Q(26,-5)+" "+Q(5,-2)+"Z","#EE8F3E",.6]);
-          var v="M"+Q(3,-3)+"L"+Q(36,-20)+"M"+Q(4,-2)+"L"+Q(33,-9)+"M"+Q(8,-5)+"L"+Q(24,-17)+"M"+Q(5,5)+"L"+Q(27,12)+"M"+Q(5,6)+"L"+Q(22,22)+"M"+Q(4,6)+"L"+Q(12,25);
-          S.o.push([v,"none",1.1,"#2B2620"]);
-          var sp=""; [[40,-21],[42,-15],[38,-9],[31,23],[25,27],[18,28],[33,15],[22,-26],[30,-27]].forEach(function(c){ var q=Q(c[0],c[1]).split(" "); sp+="M"+n(+q[0]-1.2*k)+" "+q[1]+"a"+n(1.2*k)+" "+n(1.2*k)+" 0 1 0 "+n(2.4*k)+" 0a"+n(1.2*k)+" "+n(1.2*k)+" 0 1 0 "+n(-2.4*k)+" 0Z"; });
+      /* A monarch at rest, wings folded together: black veins splitting the orange into cells, a black border with rows of white spots. */
+      function wings(x,y,k,a,flip){ var P=frame(x,y,a), ink="#26211C", Q=function(u,v){ return P(u*k*flip,v*k); };
+        function part(B,edge,cols,cuts){ var E=smooth(edge,8), d="M"+E.map(function(q){ return Q(q[0],q[1]); }).join("L")+"Z", at2=function(q,f){ return [B[0]+(q[0]-B[0])*f,B[1]+(q[1]-B[1])*f]; };
+          S.o.push([d,ink,.8]);
+          for(var c=0;c<cuts.length-1;c++){ [[.1,.5],[.5,.83]].forEach(function(rg,ri){ var pts=[], j;
+              for(j=cuts[c];j<=cuts[c+1];j++) pts.push(at2(E[j],rg[1]));
+              for(j=cuts[c+1];j>=cuts[c];j--) pts.push(at2(E[j],rg[0]));
+              var cx=0, cy=0; pts.forEach(function(q){ cx+=q[0]; cy+=q[1]; }); cx/=pts.length; cy/=pts.length;
+              var dd="M"+pts.map(function(q){ var dx=q[0]-cx, dy=q[1]-cy, L=Math.hypot(dx,dy)||1, m=Math.max(0,L-1.3)/L; return Q(cx+dx*m,cy+dy*m); }).join("L")+"Z";
+              S.o.push([dd,cols[(c+ri)%cols.length],0]); }); }
+          var sp=""; for(var j=1;j<E.length-1;j+=2){ [[.9,.75],[.96,.55]].forEach(function(o){ var q=at2(E[j],o[0]), rr=o[1]*k, c=Q(q[0],q[1]).split(" "); sp+="M"+n(+c[0]-rr)+" "+c[1]+"a"+n(rr)+" "+n(rr)+" 0 1 0 "+n(2*rr)+" 0a"+n(rr)+" "+n(rr)+" 0 1 0 "+n(-2*rr)+" 0Z"; }); }
           S.o.push([sp,"#FFFDF7",0]); }
-        wing(-1,lean); wing(1,far||1);
-        S.o.push(["M"+P(-1.6*k,-6*k)+"C"+P(-2*k,4*k)+" "+P(-1*k,16*k)+" "+P(0,18*k)+"C"+P(1*k,16*k)+" "+P(2*k,4*k)+" "+P(1.6*k,-6*k)+"Z M"+P(-2.4*k,-8*k)+"a"+n(2.4*k)+" "+n(2.4*k)+" 0 1 0 "+n(4.8*k)+" 0a"+n(2.4*k)+" "+n(2.4*k)+" 0 1 0 "+n(-4.8*k)+" 0Z","#2B2620",0]);
-        S.o.push(["M"+P(-1*k,-10*k)+"Q"+P(-4*k,-18*k)+" "+P(-7*k,-21*k)+"M"+P(1*k,-10*k)+"Q"+P(4*k,-18*k)+" "+P(7*k,-21*k),"none",.8]); }
-      /* Seen from the side with wings closed: the pale underside, veins and spotted border. */
-      function perched(x,y,k,a){ var P=frame(x,y,a), Q=function(u,v){ return P(u*k,v*k); }, ink="#2B2620";
-        S.o.push(["M"+Q(4,0)+"C"+Q(6,-15)+" "+Q(19,-26)+" "+Q(30,-22)+"C"+Q(33,-11)+" "+Q(22,-1)+" "+Q(4,0)+"Z",ink,0]);
-        S.o.push(["M"+Q(7,-2)+"C"+Q(9,-13)+" "+Q(19,-21)+" "+Q(27,-19)+"C"+Q(29,-11)+" "+Q(20,-3)+" "+Q(7,-2)+"Z","#E9A35E",.6]);
-        S.o.push(["M"+Q(0,0)+"C"+Q(-5,-22)+" "+Q(5,-44)+" "+Q(19,-49)+"C"+Q(25,-37)+" "+Q(21,-15)+" "+Q(6,0)+"Z",ink,0]);
-        S.o.push(["M"+Q(2,-3)+"C"+Q(-2,-21)+" "+Q(6,-39)+" "+Q(16,-44)+"C"+Q(20,-34)+" "+Q(17,-16)+" "+Q(5,-3)+"Z","#EE9A4E",.6]);
-        S.o.push(["M"+Q(3,-2)+"L"+Q(15,-40)+"M"+Q(4,-2)+"L"+Q(18,-24)+"M"+Q(7,-1)+"L"+Q(26,-16)+"M"+Q(7,-1)+"L"+Q(16,-20),"none",1,ink]);
-        var sp=""; [[17,-46],[21,-40],[22,-32],[20,-24],[29,-19],[30,-12],[24,-6]].forEach(function(c){ var q=Q(c[0],c[1]).split(" "); sp+="M"+n(+q[0]-1.1*k)+" "+q[1]+"a"+n(1.1*k)+" "+n(1.1*k)+" 0 1 0 "+n(2.2*k)+" 0a"+n(1.1*k)+" "+n(1.1*k)+" 0 1 0 "+n(-2.2*k)+" 0Z"; });
-        S.o.push([sp,"#FFFDF7",0]);
-        S.o.push(["M"+Q(-9,1)+"C"+Q(-4,-3)+" "+Q(8,-3)+" "+Q(14,1)+"C"+Q(8,4)+" "+Q(-4,4)+" "+Q(-9,1)+"Z M"+Q(-13,0)+"a"+n(3*k)+" "+n(3*k)+" 0 1 0 "+n(6*k)+" 0a"+n(3*k)+" "+n(3*k)+" 0 1 0 "+n(-6*k)+" 0Z",ink,0]);
-        S.o.push(["M"+Q(-12,-2)+"Q"+Q(-17,-10)+" "+Q(-22,-13)+"M"+Q(-11,3)+"L"+Q(-8,10)+"M"+Q(-4,3)+"L"+Q(-3,10)+"M"+Q(2,3)+"L"+Q(4,9),"none",.9,ink]); }
+        /* Hindwing behind, then the long forewing in front. */
+        part([7,0],[[6,-1],[9,-20],[22,-34],[38,-33],[45,-20],[40,-7],[26,0],[12,1]],["#E9A25A","#E39448"],[2,10,18,26,34,42,50]);
+        part([3,0],[[1,-1],[-3,-30],[3,-56],[13,-63],[24,-52],[31,-32],[27,-13],[15,-2],[5,0]],["#DE7430","#E5843A"],[3,13,22,31,40,49,58]);
+        var tip=""; [[6,-52],[10,-56],[14,-57],[9,-49]].forEach(function(c){ var q=Q(c[0],c[1]).split(" "), rr=1.1*k; tip+="M"+n(+q[0]-rr)+" "+q[1]+"a"+n(rr)+" "+n(rr)+" 0 1 0 "+n(2*rr)+" 0a"+n(rr)+" "+n(rr)+" 0 1 0 "+n(-2*rr)+" 0Z"; });
+        S.o.push([tip,"#FFFDF7",0]); }
       var top=heads.slice().sort(function(a,b){ return a[1]-b[1]; }), h1=top[1], h2=top.filter(function(h){ return h[0]>bx+60; })[0]||top[2];
-      perched(h1[0]+4,h1[1]-h1[2]*.35,1.35,-.12);
-      monarch(h2[0]+h2[2]*1.2,h2[1]-h2[2]*1.9,.85,.3,.5,.55);
+      wings(h1[0]+2,h1[1]-h1[2]*.3,1.5,-.15,1);
+      wings(h2[0]+h2[2]*1.3,h2[1]-h2[2]*1.6,.95,.45,-1);
       return [S,640,700]; },
     mallow:function(){ var r=seeded(37), S=new Sheet(r), bx=320, by=680, i, t, p, pa, ex, ey;
       S.blob(bx,by-120,210,120,C.blob);
