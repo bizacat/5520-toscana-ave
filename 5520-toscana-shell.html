@@ -129,7 +129,7 @@ main { padding-right: var(--rail); overflow-x: clip; }
 .armed.grown .line path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s cubic-bezier(.4,.1,.2,1) calc(var(--i) * 9ms); }
 .armed.grown .wash { opacity: 1; transition: opacity 1s ease .7s; }
 /* Plants drawn back to front: every piece carries its own outline and covers what sits behind it. */
-.specimen .stack path { stroke: currentColor; stroke-opacity: .72; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.specimen .stack path { fill-opacity: .86; stroke: currentColor; stroke-opacity: .72; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .armed .stack { opacity: 0; }
 .armed.grown .stack { opacity: 1; transition: opacity 1.2s ease .3s; }
 .float { position: absolute; z-index: 3; pointer-events: none; will-change: transform; }
@@ -461,6 +461,19 @@ html.lb-open { overflow: hidden; }
   .stage .ph { clip-path: none; }
   .pin { height: auto; }
   .pin-stage { position: relative; top: 0; height: 80vh; }
+}
+/* Large monitors: the page stops growing at 1600px and sits centered, with the section color as margins.
+   The bar's color still runs edge to edge, but its text lines up with the page. */
+@media (min-width: 1601px) {
+  main { max-width: 1600px; margin-inline: auto; }
+  .bar { padding-inline: calc((100% - 1600px) / 2 + var(--gut)); }
+  .stem { right: calc((100% - 1600px) / 2); }
+  .page-title { font-size: 9rem; }
+}
+/* Tall screens: the pinned full-screen photos top out at 1000px high, centered below the bar. */
+@media (min-width: 1601px) and (min-height: 1061px) and (prefers-reduced-motion: no-preference) {
+  .pin-stage, .yard-stage { height: 1000px; top: calc((100svh + var(--bar) - 1000px) / 2); }
+  .yard-step { height: calc(1000px + 80vh); }
 }
 </style>
 
@@ -932,7 +945,7 @@ html.lb-open { overflow: hidden; }
 (function () {
   /* ---------- Plant illustrations: hairline ink over soft grainy color. ---------- */
   var C = { leaf:"#7E9862", leaf2:"#97AC70", deep:"#5A7856", stem:"#6F8A58", blob:"#A5B985", coral:"#E5674F", yellow:"#EFCB5B", pink:"#E88DAA", magenta:"#C2437F", white:"#FFFDF7", blush:"#F6D9DF", anther:"#E3B94B", amber:"#C79A55", brown:"#6B4A30", lav:"#C7A2E4", purple:"#A97BD0", orange:"#E8823A", red:"#D3303F", grey:"#9AAA88", grey2:"#B4BE9E", gold:"#F1B13A", shade:"#4C6A44", rust:"#B8603F" };
-  document.body.insertAdjacentHTML("afterbegin",'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gouache" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.65" result="a"/><feComposite in="d" in2="a" operator="in"/></filter></svg>');
+  document.body.insertAdjacentHTML("afterbegin",'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gouache" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.65" result="a"/><feComposite in="d" in2="a" operator="in"/></filter><filter id="paper" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.2 1.55" result="a"/><feComposite in="d" in2="a" operator="in"/></filter></svg>');
   function seeded(s){ return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
   function n(v){ return v.toFixed(1); }
   function frame(x,y,a){ var c=Math.cos(a), s=Math.sin(a); return function(u,v){ return n(x+u*c-v*s)+" "+n(y+u*s+v*c); }; }
@@ -1155,7 +1168,7 @@ html.lb-open { overflow: hidden; }
     h+='</g><g class="line">';
     S.l.forEach(function(d){ h+='<path pathLength="1" style="--i:'+(i++ % 90)+'" d="'+d+'"/>'; });
     h+='</g>';
-    if(S.o.length){ h+='<g class="stack">'; S.o.forEach(function(p){ h+='<path d="'+p[0]+'" fill="'+p[1]+'"'+(p[2]?' stroke-width="'+p[2]+'"':'')+'/>'; }); h+='</g>'; }
+    if(S.o.length){ h+='<g class="stack" filter="url(#paper)">'; S.o.forEach(function(p){ h+='<path d="'+p[0]+'" fill="'+p[1]+'"'+(p[2]?' stroke-width="'+p[2]+'"':'')+'/>'; }); h+='</g>'; }
     return h+'</svg>';
   }
 
