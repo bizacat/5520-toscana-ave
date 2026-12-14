@@ -850,10 +850,10 @@ html.lb-open { overflow: hidden; }
     <div class="wrap">
       <form class="form" id="form" novalidate>
         <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-        <label for="f-name" class="full">Full name<input id="f-name" name="name" autocomplete="name" data-check="full" required><span class="err" aria-live="polite"></span></label>
-        <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" data-check="email" required><span class="err" aria-live="polite"></span></label>
-        <label for="f-phone">Phone<input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="512-555-0123" data-check="phone" required><span class="err" aria-live="polite"></span></label>
         <label for="f-role" class="full">Which describes you?<select id="f-role" name="role" required><option value="" selected disabled>Choose one</option><option value="buyer-agent">Buying with an agent</option><option value="agent">I am an agent</option><option value="own">Buying on my own, with pre-approval or proof of funds</option><option value="looking">Just looking for now</option></select><span class="err" aria-live="polite"></span><span class="role-note" id="roleNote"></span></label>
+        <label for="f-name" class="full you">Full name<input id="f-name" name="name" autocomplete="name" data-check="full" required><span class="err" aria-live="polite"></span></label>
+        <label for="f-email" class="you">Email<input id="f-email" name="email" type="email" autocomplete="email" data-check="email" required><span class="err" aria-live="polite"></span></label>
+        <label for="f-phone" class="you">Phone<input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="512-555-0123" data-check="phone" required><span class="err" aria-live="polite"></span></label>
         <div class="full agent-fields" id="agentFields" hidden>
           <label for="a-name" data-for="buyer-agent">Agent's full name<input id="a-name" name="agentName" autocomplete="off" data-check="full"><span class="err" aria-live="polite"></span></label>
           <label for="a-broker" data-for="agent">Brokerage<input id="a-broker" name="brokerage" autocomplete="organization"><span class="err" aria-live="polite"></span></label>
@@ -1444,6 +1444,8 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     agentFields.hidden=!(r==="buyer-agent"||r==="agent");
     [].forEach.call(agentFields.querySelectorAll("label"),function(l){ var on=!agentFields.hidden&&(!l.dataset.for||l.dataset.for===r); l.hidden=!on; l.querySelector("input").required=on; });
     ownFields.hidden=r!=="own"; proofHow[0].required=r==="own"; onProof();
+    /* Nothing is sent for "Just looking", so the contact fields step aside. */
+    [].forEach.call(form.querySelectorAll("label.you"),function(l){ l.hidden=r==="looking"; });
     slotsBox.hidden=!r||r==="looking"; sendBtn.hidden=r==="looking";
     refreshDays(); formNote.textContent="";
   }
@@ -1493,10 +1495,10 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function field(id,test,msg){ var el=$(id); return {id:id, box:el.closest("label"), ctl:el, shown:function(){ return !el.closest("[hidden]"); }, missing:function(){ return !test(el.value); }, msg:msg}; }
   function filled(v){ return !!v.trim(); }
   var steps=[
+    field("f-role",filled,"Choose one."),
     field("f-name",CHECKS.full.test,CHECKS.full.msg),
     field("f-email",CHECKS.email.test,CHECKS.email.msg),
     field("f-phone",CHECKS.phone.test,CHECKS.phone.msg),
-    field("f-role",filled,"Choose one."),
     field("a-name",CHECKS.full.test,CHECKS.full.msg),
     field("a-broker",filled,"Enter the brokerage."),
     field("a-phone",CHECKS.phone.test,CHECKS.phone.msg),
