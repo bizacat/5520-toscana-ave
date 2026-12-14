@@ -1080,17 +1080,17 @@ html.lb-open { overflow: hidden; }
       S.blob(bx,by-190,240,175,C.blob);
       function leafD(x,y,a,l,w){ var P=frame(x,y,a), k=(r()-.5)*w*.15; return "M"+P(0,0)+"C"+P(l*.02,w*.9)+" "+P(l*.55,w*.7)+" "+P(l,k)+"C"+P(l*.55,-w*.7)+" "+P(l*.02,-w*.9)+" "+P(0,0)+"Z M"+P(l*.06,0)+"Q"+P(l*.5,k*.5)+" "+P(l*.85,k*.8); }
       /* A flower head: a loose dome of small fuzzy tufts, each a burst of fine white filaments around a blush center. */
-      function tuft(x,y,q,z){ var d="", fl="", dots="";
+      function tuft(x,y,q,z,op){ var d="", fl="", dots="";
         for(var j=0;j<=28;j++){ var u=j/28*6.283, rr=q*(.82+.18*r()); d+=(j?"L":"M")+n(x+Math.cos(u)*rr)+" "+n(y+Math.sin(u)*rr*.85); }
-        F.push([z,d+"Z",whites[Math.floor(r()*3)],0]);
+        F.push([z,d+"Z",whites[Math.floor(r()*3)],0,null,op]);
         for(var k=0;k<Math.round(q*.55);k++){ var g=r()*6.283, r0=q*(.55+r()*.3), r1=q*(1.02+r()*.22), bend=(r()-.5)*.35;
           fl+="M"+n(x+Math.cos(g)*r0)+" "+n(y+Math.sin(g)*r0*.85)+"Q"+n(x+Math.cos(g+bend)*(r0+r1)/2)+" "+n(y+Math.sin(g+bend)*(r0+r1)/2*.85)+" "+n(x+Math.cos(g)*r1)+" "+n(y+Math.sin(g)*r1*.85); }
         for(k=0;k<2;k++){ var g2=r()*6.283, d2=r()*q*.4, cx=x+Math.cos(g2)*d2, cy=y+Math.sin(g2)*d2; dots+="M"+n(cx-1.3)+" "+n(cy)+"a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0Z"; }
         F.push([z+1e-4,fl,"none",.8,"#8E8A78"]); F.push([z+2e-4,dots,r()>.5?"#E7C6B8":"#DCCFA4",0]); }
-      function puff(x,y,rad){ heads.push([x,y,rad]); var m=Math.round(rad*.2), pts=[];
-        for(var k=0;k<m;k++){ var g=r()*6.283, d=Math.sqrt(r())*rad*.72; pts.push([x+Math.cos(g)*d,y+Math.sin(g)*d*.62]); }
+      function puff(x,y,rad){ heads.push([x,y,rad]); var m=Math.round(rad*.24), pts=[], op=r()<.4?.6:null;
+        for(var k=0;k<m;k++){ var g=r()*6.283, d=Math.sqrt(r())*rad*.88; pts.push([x+Math.cos(g)*d,y+Math.sin(g)*d*.68]); }
         pts.sort(function(a,b){ return a[1]-b[1]; });
-        pts.forEach(function(q,k){ tuft(q[0],q[1],rad*(.36+r()*.1),y+k*.01); }); }
+        pts.forEach(function(q,k){ tuft(q[0],q[1],rad*(.3+r()*.1),y+k*.01,op); }); }
       for(i=0;i<12;i++){ var f=(i+.5+(r()-.5)*.9)/12, a=-Math.PI*(.14+.72*f)+(r()-.5)*.12, cen=1-Math.abs(f-.5)*2, len=(260+cen*160)*(.75+r()*.4),
           st=[[bx+(f-.5)*40,by],[bx+Math.cos(a)*len*.45,by+Math.sin(a)*len*.5],[bx+Math.cos(a)*len,by+Math.sin(a)*len]], line=smooth(st,24); S.curve(st,2.6); L.push([-1e4+i,S.l.pop(),"none",1.5]);
         for(t=.16;t<.78;t+=.1+r()*.04){ p=at(line,t); [1,-1].forEach(function(s){ var sz=34+r()*16; L.push([p.y+(r()-.5)*20,leafD(p.x,p.y,p.a+s*(.75+r()*.4),sz,sz*.62),greens[Math.floor(r()*4)],1.4]); }); }
@@ -1098,7 +1098,10 @@ html.lb-open { overflow: hidden; }
         p=at(line,.995); puff(p.x,p.y,38+r()*10);
       }
       L.sort(function(a,b){ return a[0]-b[0]; }); F.sort(function(a,b){ return a[0]-b[0]; });
-      L.concat(F).forEach(function(q){ S.o.push([q[1],q[2],q[3],q[4]]); });
+      /* A few smaller heads tucked into the middle of the bush. */
+      for(i=0;i<6;i++) puff(bx+(i/5-.5)*170+(r()-.5)*30,by-150-r()*110,18+r()*6);
+      F.sort(function(a,b){ return a[0]-b[0]; });
+      L.concat(F).forEach(function(q){ S.o.push([q[1],q[2],q[3],q[4],q[5]]); });
       /* A monarch at rest, wings folded together: black veins splitting the orange into cells, a black border with rows of white spots. */
       function wings(x,y,k,a,flip){ var P=frame(x,y,a), ink="#26211C", Q=function(u,v){ return P(u*k*flip,v*k); };
         function part(B,edge,cols,cuts){ var E=smooth(edge,8), d="M"+E.map(function(q){ return Q(q[0],q[1]); }).join("L")+"Z", at2=function(q,f){ return [B[0]+(q[0]-B[0])*f,B[1]+(q[1]-B[1])*f]; };
@@ -1210,7 +1213,7 @@ html.lb-open { overflow: hidden; }
     h+='</g><g class="line">';
     S.l.forEach(function(d){ h+='<path pathLength="1" style="--i:'+(i++ % 90)+'" d="'+d+'"/>'; });
     h+='</g>';
-    if(S.o.length){ h+='<g class="stack" filter="url(#paper)">'; S.o.forEach(function(p){ h+='<path d="'+p[0]+'" fill="'+p[1]+'"'+(p[2]===0?' style="stroke:none"':p[2]?' style="stroke-width:'+p[2]+(p[3]?';stroke:'+p[3]+';stroke-opacity:.9':'')+'"':'')+'/>'; }); h+='</g>'; }
+    if(S.o.length){ h+='<g class="stack" filter="url(#paper)">'; S.o.forEach(function(p){ var st=[]; if(p[2]===0) st.push("stroke:none"); else if(p[2]) st.push("stroke-width:"+p[2]); if(p[3]) st.push("stroke:"+p[3],"stroke-opacity:.9"); if(p[4]) st.push("fill-opacity:"+p[4]); h+='<path d="'+p[0]+'" fill="'+p[1]+'"'+(st.length?' style="'+st.join(";")+'"':'')+'/>'; }); h+='</g>'; }
     return h+'</svg>';
   }
 
