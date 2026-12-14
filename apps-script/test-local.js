@@ -124,7 +124,7 @@ assert.strictEqual(row[col("Name")], "Jane Doe", "new booking lands right under 
 const id = row[col("ID")], t = row[col("Token")];
 const get = q => JSON.parse(ctx.doGet({ parameter: q }).text);
 const m1 = mail.find(m => m.to === "jane@example.com");
-assert.ok(m1.htmlBody.includes("bizacat.github.io/5520-toscana-ave/?id=") && !m1.htmlBody.includes("script/exec"), "email links go to the website");
+assert.ok(m1.htmlBody.includes("https://www.5520toscana.com/?id=") && !m1.htmlBody.includes("script/exec"), "email links go to the website");
 assert.strictEqual(get({ action: "cancel", id, t }).state, "ask", "cancel asks first");
 assert.strictEqual(sheets.Showings.rows[2][col("Status")], "Requested", "not canceled before confirming");
 assert.strictEqual(get({ action: "cancel", id, t, confirm: "1" }).state, "canceled");

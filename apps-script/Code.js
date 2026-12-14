@@ -72,7 +72,7 @@ function setup() {
       ["Notice once a window has a booking (hours)", 0.5, ""],
       ["Days shown ahead", 7, ""],
       ["Buyer packet link", "", "Link to the packet in Drive, shared as Anyone with the link can view. Until it is filled in, packet requests are emailed to you to send by hand."],
-      ["Website", HOUSE.site, "Change this when the custom domain is live"]
+      ["Website", HOUSE.site, "The site that email links point to"]
     ]);
   }
   ensureSetting_(st, "Follow-up emails", "On", "On or Off. The morning after a showing marked Code sent or Done, the visitor gets two quick questions, the packet link and offer instructions.");
@@ -226,7 +226,8 @@ function settings_() {
     shortLead: (sl === "" || sl == null) ? 0.5 : +sl,
     ahead: +o["Days shown ahead"] || 7,
     packet: String(o["Buyer packet link"] || "").trim(),
-    site: String(o["Website"] || HOUSE.site).trim(),
+    // The old GitHub Pages address only forwards now, so links never point there even if the sheet still has it.
+    site: /github\.io/i.test(String(o["Website"] || "")) ? HOUSE.site : String(o["Website"] || HOUSE.site).trim(),
     followUp: !/^(off|no|false)$/i.test(String(o["Follow-up emails"] == null ? "On" : o["Follow-up emails"]).trim())
   };
   if (!/\/$/.test(s.site)) s.site += "/";

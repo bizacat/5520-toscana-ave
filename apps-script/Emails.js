@@ -1,13 +1,13 @@
 /**
  * Confirmation emails for showing requests.
  * Plain JavaScript so it runs in Google Apps Script and in Node (for previews).
- * Wording is placeholder: edit freely. Keep it neutral, with no "I" or "me".
+ * Wording is placeholder: edit freely.
  */
 
 var HOUSE = {
   address: "5520 Toscana Ave, Austin, TX 78724",
   short: "5520 Toscana Ave",
-  site: "https://bizacat.github.io/5520-toscana-ave/",
+  site: "https://www.5520toscana.com/",
   siteLabel: "View the listing",
   email: "5520ToscanaAvenue@gmail.com",
   phone: "(512) 920-0588",
@@ -65,8 +65,11 @@ function utcStamp(d) {
 
 function eventTitle() { return "Showing at " + HOUSE.short; }
 
+/** The website address as shown to people: no trailing slash. */
+function siteText() { return HOUSE.site.replace(/\/$/, ""); }
+
 function eventDetails(b) {
-  return "Showing at " + HOUSE.address + ".\nDetails: " + HOUSE.site;
+  return "Showing at " + HOUSE.address + ".\nDetails: " + siteText();
 }
 
 function calendarLinks(b) {
@@ -99,7 +102,7 @@ function buildIcs(b) {
     "SUMMARY:" + line(eventTitle()),
     "LOCATION:" + line(HOUSE.address),
     "DESCRIPTION:" + line(eventDetails(b)),
-    "URL:" + HOUSE.site,
+    "URL:" + siteText(),
     "END:VEVENT", "END:VCALENDAR"
   ].join("\r\n");
 }
@@ -198,9 +201,10 @@ function buildConfirmation(b) {
 
   '<tr><td style="padding:0 0 8px;">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
-      '<td style="vertical-align:bottom;"><h1 style="margin:0;font:400 30px/1.2 ' + SERIF + ';color:' + COLOR.ink + ';">Thanks for your interest in <a href="' + HOUSE.site + '" style="color:' + COLOR.oak + ';text-decoration:underline;text-underline-offset:4px;white-space:nowrap;">5520 Toscana</a>.</h1></td>' +
+      '<td style="vertical-align:bottom;"><h1 style="margin:0;font:400 30px/1.2 ' + SERIF + ';color:' + COLOR.ink + ';">Thanks for booking a time to see <a href="' + HOUSE.site + '" style="color:' + COLOR.oak + ';text-decoration:underline;text-underline-offset:4px;white-space:nowrap;">5520 Toscana</a>.</h1></td>' +
       '<td align="right" width="96" style="vertical-align:bottom;padding-left:16px;"><img src="' + esc(HOUSE.logo) + '" width="80" height="60" alt="" style="display:block;border:0;"></td>' +
     '</tr></table>' +
+    '<p style="margin:12px 0 0;font-size:17px;">I look forward to having you over.</p>' +
   '</td></tr>' +
 
   '<tr><td style="padding:20px 0;">' +
@@ -245,7 +249,7 @@ function buildConfirmation(b) {
 '</table></td></tr></table></body></html>';
 
   var text = [
-    "Thanks for your interest in 5520 Toscana.",
+    "Thanks for booking a time to see 5520 Toscana. I look forward to having you over.",
     "",
     w.day + ", " + w.time + " (" + HOUSE.minutes + " minutes)",
     HOUSE.address,
@@ -305,22 +309,17 @@ var SURVEY = {
 };
 
 /** Offer instructions, shared by the follow-up email. Edit here to change them. */
-var OFFER_INTRO = "Texas offers use standard forms from the Texas Real Estate Commission (TREC), free at trec.texas.gov. An offer includes:";
-var OFFER_FORMS = [
-  "The One to Four Family Residential Contract (Resale), the main purchase contract.",
-  "The Addendum for Property Subject to Mandatory Membership in a Property Owners Association, since the home is part of the Agave POA.",
-  "The Third Party Financing Addendum, if a loan is involved.",
-  "A pre-approval letter or proof of funds dated within the last 30 days."
-];
+var OFFER_HEAD = "If you decide to make an offer";
+var OFFER_INTRO = "Here's what helps things go smoothly:";
 var OFFER_TERMS = [
-  "Title: Rise Title, 1317 W 6th St, Austin, TX 78703.",
-  "Earnest money of at least 1% of the price is preferred.",
-  "A strong offer includes an option fee of at least $300, with an option period of 7 days or fewer.",
-  "The existing survey can be used, and a T-47 affidavit will be provided.",
-  "Buyer's agents: include the requested compensation in the contract.",
-  "Email the offer to " + HOUSE.email + " with the subject \"Offer: " + HOUSE.short + "\"."
+  "Title is with Rise Title, 1317 W 6th St, Austin, TX 78703.",
+  "Earnest money of at least 1% is preferred.",
+  "An option fee of $300 or more with an option period of 7 days or fewer makes for a strong offer.",
+  "The existing survey can be used, and I'll provide a T-47 affidavit.",
+  "Buyer's agents, please include your requested compensation in the contract.",
+  "Email the offer to " + HOUSE.email + " with the subject \"Offer: " + HOUSE.short + ".\""
 ];
-var OFFER_TIMING = "Offers are reviewed with an attorney during business hours and get a response within 24 to 48 hours. Offers received after 12 p.m. Friday or on a weekend get a response by the end of the day Monday.";
+var OFFER_TIMING = "I review offers with my attorney and reply within 24 to 48 hours. Offers that come in after noon Friday or on a weekend get a reply by end of day Monday.";
 
 function answerButton(href, text) {
   return '<a href="' + esc(href) + '" style="display:inline-block;margin:0 8px 8px 0;padding:10px 16px;border-radius:999px;background:#ffffff;border:1.5px solid ' + COLOR.oak +
@@ -333,7 +332,7 @@ function answerButton(href, text) {
  */
 function buildFollowUp(b) {
   var w = whenText(b.start), agent = b.role === "agent", own = b.role === "own";
-  // Which forms to use is only spelled out for buyers without an agent; the agent's note only matters to agents.
+  // The note for buyer's agents is left out for buyers without an agent.
   var terms = OFFER_TERMS.filter(function (x) { return own ? !/^Buyer's agents/.test(x) : true; });
   var subject = "Two quick questions about " + HOUSE.short;
   var first = String(b.name || "").split(" ")[0];
@@ -354,7 +353,7 @@ function buildFollowUp(b) {
     '<td align="right" width="96" style="vertical-align:bottom;padding-left:16px;"><img src="' + esc(HOUSE.logo) + '" width="80" height="60" alt="" style="display:block;border:0;"></td>' +
   '</tr></table></td></tr>' +
   '<tr><td style="padding:12px 0 18px;font-size:15px;">' +
-    '<p style="margin:0;">' + (first ? "Hi " + esc(first) + ", t" : "T") + 'wo quick questions about the showing on <strong>' + esc(w.day) + '</strong>.</p>' +
+    '<p style="margin:0;">' + (first ? "Hi " + esc(first) + ", t" : "T") + 'wo quick questions about the showing on <strong>' + esc(w.day) + '</strong>. I hope you enjoyed seeing it in person.</p>' +
   '</td></tr>' +
   '<tr><td style="padding:0 0 20px;">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + COLOR.forsythia + ';border-radius:10px;"><tr><td style="padding:20px 22px 12px;">' +
@@ -371,9 +370,8 @@ function buildFollowUp(b) {
     button(b.packetUrl || HOUSE.site + "#packet", "Request the packet") +
   '</td></tr>' +
   '<tr><td style="padding:24px 0;border-top:1px solid ' + COLOR.line + ';font-size:15px;">' +
-    '<h2 style="margin:0 0 8px;font:400 20px/1.3 ' + SERIF + ';">Making an offer</h2>' +
-    (own ? '<p style="margin:0 0 8px;">' + esc(OFFER_INTRO) + '</p>' + list(OFFER_FORMS) +
-      '<div style="font:600 15px ' + SANS + ';margin:16px 0 8px;">Terms and next steps</div>' : "") + list(terms) +
+    '<h2 style="margin:0 0 8px;font:400 20px/1.3 ' + SERIF + ';">' + esc(OFFER_HEAD) + '</h2>' +
+    '<p style="margin:0 0 8px;">' + esc(OFFER_INTRO) + '</p>' + list(terms) +
     '<p style="margin:14px 0 0;">' + esc(OFFER_TIMING) + '</p>' +
   '</td></tr>' +
   '<tr><td style="padding:24px 0 0;border-top:1px solid ' + COLOR.line + ';font-size:13px;color:' + COLOR.soft + ';">' +
@@ -385,15 +383,15 @@ function buildFollowUp(b) {
   var text = [
     "Thanks for visiting 5520 Toscana.",
     "",
-    "Two quick questions about the showing on " + w.day + ":",
+    (first ? "Hi " + first + ", two" : "Two") + " quick questions about the showing on " + w.day + ". I hope you enjoyed seeing it in person.",
     ""
   ].concat(qs.map(function (q) { return q.ask + "\n" + q.links.map(function (l) { return "- " + l.text + ": " + l.href; }).join("\n") + "\n"; }), [
     "Anything else on your mind? Just reply to this email.",
     "",
     "Buyer information packet: " + (b.packetUrl || HOUSE.site + "#packet"),
     "",
-    "MAKING AN OFFER",
-    own ? OFFER_INTRO + "\n" + OFFER_FORMS.map(function (x) { return "- " + x; }).join("\n") + "\n\nTerms and next steps:" : "",
+    OFFER_HEAD.toUpperCase(),
+    OFFER_INTRO,
     terms.map(function (x) { return "- " + x; }).join("\n"), "", OFFER_TIMING,
     "",
     "Questions? Reply to this email or text " + HOUSE.phone + "."
