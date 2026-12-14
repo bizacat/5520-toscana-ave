@@ -1,0 +1,3 @@
+# Short links. Cloudflare reads this file; it is not served as a page.
+/showings /#visit 302
+/showings/ /#visit 302
