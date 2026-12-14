@@ -204,7 +204,6 @@ function buildConfirmation(b) {
       '<td style="vertical-align:bottom;"><h1 style="margin:0;font:400 30px/1.2 ' + SERIF + ';color:' + COLOR.ink + ';">Thanks for booking a time to see <a href="' + HOUSE.site + '" style="color:' + COLOR.oak + ';text-decoration:underline;text-underline-offset:4px;white-space:nowrap;">5520 Toscana</a>.</h1></td>' +
       '<td align="right" width="96" style="vertical-align:bottom;padding-left:16px;"><img src="' + esc(HOUSE.logo) + '" width="80" height="60" alt="" style="display:block;border:0;"></td>' +
     '</tr></table>' +
-    '<p style="margin:12px 0 0;font-size:17px;">I look forward to having you over.</p>' +
   '</td></tr>' +
 
   '<tr><td style="padding:20px 0;">' +
@@ -249,7 +248,7 @@ function buildConfirmation(b) {
 '</table></td></tr></table></body></html>';
 
   var text = [
-    "Thanks for booking a time to see 5520 Toscana. I look forward to having you over.",
+    "Thanks for booking a time to see 5520 Toscana.",
     "",
     w.day + ", " + w.time + " (" + HOUSE.minutes + " minutes)",
     HOUSE.address,
