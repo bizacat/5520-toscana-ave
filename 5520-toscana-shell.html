@@ -154,7 +154,11 @@ main { padding-right: var(--rail); overflow-x: clip; }
 @media (max-width: 900px) { .visit-plant { display: none; } }
 .rest-plant { right: 1%; top: clamp(60px, 7vw, 120px); width: clamp(180px, 21vw, 360px); }
 @media (max-width: 760px) { .rest-plant { display: none; } }
-.arrive-plant { right: 2%; top: clamp(20px, 3vw, 60px); width: clamp(220px, 25vw, 420px); }
+/* The cast iron plant stands on the heading's baseline at the right, so it never reaches the text below. */
+.has-plant { position: relative; }
+.arrive-plant { right: calc(-.8 * var(--gut)); bottom: 0; width: clamp(240px, 29vw, 460px); }
+/* With the chapter list showing there is less room beside the heading, so the plant grows with the space left over. */
+@media (min-width: 1100px) { .arrive-plant { width: clamp(240px, 41vw - 177px, 460px); } }
 @media (max-width: 760px) { .arrive-plant { display: none; } }
 .arrive-art { width: min(100%, 440px); justify-self: center; align-self: center; }
 /* Phones: price, size and the booking button right under the hero photo, for anyone scanning the yard sign. */
@@ -564,10 +568,9 @@ html.lb-open { overflow: hidden; }
   </section>
 
   <section id="arrive" class="band" data-tone="stucco" data-chapter>
-    <div class="float arrive-plant" data-plant="castiron" data-depth=".12"></div>
     <div class="wrap head">
       <p class="label">Arrive</p>
-      <h2>From the curb.</h2>
+      <h2 class="has-plant">From the curb.<span class="float arrive-plant" data-plant="castiron" data-depth=".06" aria-hidden="true"></span></h2>
       <p class="lede">A blue stucco Tuscan home with a classic terracotta tile roof and a coral front door. A live oak shades the front, and a drought-tolerant native yard reduces lawn maintenance.</p>
     </div>
     <div class="pstack">
@@ -1134,9 +1137,9 @@ html.lb-open { overflow: hidden; }
       } return [S,640,700]; },
     castiron:function(){ var r=seeded(19), S=new Sheet(r), bx=360, by=680;
       S.blob(bx,by-30,120,40,C.blob);
-      /* A broad, pointed blade along a curved spine, with fine parallel veins. */
+      /* A broad blade along a curved spine: a long tapering base, widest just below the middle, a drawn-out tip and fine parallel veins. */
       function blade(pts,W,col){ var sp=smooth(pts,14), L=[], R=[], V=[[],[],[],[]];
-        sp.forEach(function(q,k){ var t=k/(sp.length-1), nx=sp[Math.min(k+1,sp.length-1)], pv=sp[Math.max(k-1,0)], ang=Math.atan2(nx[1]-pv[1],nx[0]-pv[0])+Math.PI/2, w=W*(t<.35?Math.sin(t/.35*Math.PI/2)*.85+.15*(t/.35):Math.pow(Math.cos((t-.35)/.65*Math.PI/2),.9));
+        sp.forEach(function(q,k){ var t=k/(sp.length-1), nx=sp[Math.min(k+1,sp.length-1)], pv=sp[Math.max(k-1,0)], ang=Math.atan2(nx[1]-pv[1],nx[0]-pv[0])+Math.PI/2, w=W*(t<.42?Math.pow(Math.sin(t/.42*Math.PI/2),1.35):Math.pow(Math.max(0,Math.cos((t-.42)/.58*Math.PI/2)),1.3));
           L.push([q[0]+Math.cos(ang)*w,q[1]+Math.sin(ang)*w]); R.push([q[0]-Math.cos(ang)*w,q[1]-Math.sin(ang)*w]);
           [-.62,-.25,.25,.62].forEach(function(o,j){ if(t>.06&&t<.9) V[j].push([q[0]+Math.cos(ang)*w*o,q[1]+Math.sin(ang)*w*o]); }); });
         var outline=L.concat(R.reverse()), d="M"+outline.map(function(q){ return n(q[0])+" "+n(q[1]); }).join("L")+"Z";
@@ -1144,15 +1147,16 @@ html.lb-open { overflow: hidden; }
         S.l.push("M"+sp.slice(2,-2).map(function(q){ return n(q[0])+" "+n(q[1]); }).join("L"));
         V.forEach(function(v){ if(v.length>2) S.s.push(["M"+v.map(function(q){ return n(q[0])+" "+n(q[1]); }).join("L"),"rgba(255,255,255,.22)",1.4]); });
       }
-      for(var i=0;i<10;i++){ var f=(i+.5+(r()-.5)*.6)/10, side=f<.5?1:-1, out=Math.abs(f-.5)*2, a=-Math.PI/2+(.5-f)*1.1+(r()-.5)*.12,
+      /* Stems fan out in the same order as their bases, so each ends before it could cross another. */
+      for(var i=0;i<10;i++){ var f=(i+.5+(r()-.5)*.6)/10, side=f<.5?-1:1, out=Math.abs(f-.5)*2, a=-Math.PI/2+(f-.5)*1.1,
           x0=bx+(f-.5)*36, pl=110+r()*90-out*30, px=x0+Math.cos(a)*pl, py=by+Math.sin(a)*pl;
         S.curve([[x0,by],[px,py]],1.5); S.curve([[x0+2.5,by],[px+2.5,py]],1.2);
         var Lb=(280-out*70)*(.8+r()*.3), W=Lb*(.13+r()*.03), droop=side*(.25+out*1.1+r()*.3), d1=a+droop*.45, d2=a+droop,
             m1=[px+Math.cos(a)*Lb*.15,py+Math.sin(a)*Lb*.15], m2=[m1[0]+Math.cos(d1)*Lb*.45,m1[1]+Math.sin(d1)*Lb*.45], m3=[m2[0]+Math.cos(d2)*Lb*.42,m2[1]+Math.sin(d2)*Lb*.42];
         blade([[px,py],m1,m2,m3],W,[C.deep,C.shade,C.leaf][i%3]); }
       /* One younger leaf standing nearly straight, just off center. */
-      var cx0=bx+10, cpx=cx0+6, cpy=by-185; S.curve([[cx0,by],[cpx,cpy]],1.2); S.curve([[cx0+2.5,by],[cpx+2.5,cpy]],1);
-      blade([[cpx,cpy],[cpx+3,cpy-45],[cpx+9,cpy-140],[cpx+20,cpy-250]],38,C.leaf);
+      var cx0=bx, cpx=cx0, cpy=by-185; S.curve([[cx0,by],[cpx,cpy]],1.2); S.curve([[cx0+2.5,by],[cpx+2.5,cpy]],1);
+      blade([[cpx,cpy],[cpx+1,cpy-45],[cpx+6,cpy-140],[cpx+16,cpy-250]],38,C.leaf);
       return [S,720,680]; },
     marigold:function(){ var r=seeded(89), S=new Sheet(r), bx=300, by=690, i, t, p;
       S.blob(bx,by-160,200,150,C.blob);
