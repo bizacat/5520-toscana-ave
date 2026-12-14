@@ -181,7 +181,7 @@ const patRow = sheets.Showings.rows.find(r => r[col("Buyer name")] === "Pat Low"
   const keep = [sh.rows[patR - 1][ci("Role")], sh.rows[patR - 1][ci("Agent name")]];
   sh.rows[patR - 1][ci("Role")] = "Buying with an agent"; sh.rows[patR - 1][ci("Agent name")] = "Alex Agent";
   const baText = textFor(patR, "7777");
-  assert.ok(/^Hi Pat, .* your showing with Alex Agent on /.test(baText) && /Thanks for coming to see the house/.test(baText), "buyer with agent: agent named in full");
+  assert.ok(/^Hi Alex, .* your showing with Pat Low on /.test(baText) && /Thanks for showing the house/.test(baText), "buyer with agent: goes to the agent, buyer named in full");
   [sh.rows[patR - 1][ci("Role")], sh.rows[patR - 1][ci("Agent name")]] = keep;
   assert.strictEqual(textFor(patR, ""), "", "clearing the code clears the text");
   sh.rows[jr - 1][ci("Door code")] = ""; sh.rows[sr - 1][ci("Door code")] = ""; ctx.onEdit({ range: sh.getRange(2, 1, sh.rows.length, 1) });

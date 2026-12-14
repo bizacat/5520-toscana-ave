@@ -169,15 +169,16 @@ function fillTexts_(sh, r0, r1) {
 }
 
 /**
- * The text that goes with the door code. It greets whoever booked by first name (the agent when an agent booked),
- * names the other person in full when there is one, and thanks agents for showing the house.
+ * The text that goes with the door code. When there is an agent (an agent booked, or a buyer booked with one),
+ * it goes to the agent: their first name, the buyer's full name, and thanks for showing the house.
+ * A buyer without an agent gets it addressed to them by first name.
  */
 function codeText_(rec) {
   var code = String(rec["Door code"] || "").trim(), start = rec._start;
   if (!code || !(start instanceof Date) || isNaN(start)) return "";
-  var role = String(rec["Role"] || "").trim(), agent = role === ROLES.agent;
-  var first = String(rec["Name"] || "").trim().split(/\s+/)[0];
-  var other = String((agent ? rec["Buyer name"] : role === ROLES["buyer-agent"] ? rec["Agent name"] : "") || "").trim();
+  var role = String(rec["Role"] || "").trim(), agent = role === ROLES.agent || (role === ROLES["buyer-agent"] && String(rec["Agent name"] || "").trim());
+  var first = String((agent ? rec["Agent name"] : rec["Name"]) || "").trim().split(/\s+/)[0];
+  var other = agent ? String(rec["Buyer name"] || "").trim() : "";
   return [
     "Hi" + (first ? " " + first : "") + ", this is Tina, the owner at 5520 Toscana Ave. Here is the door code for your showing" +
       (other ? " with " + other : "") + " on " + f_(start, "EEE, MMM d") + " at " + f_(start, "h:mm a") + ":",
