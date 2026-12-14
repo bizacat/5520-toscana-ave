@@ -159,7 +159,12 @@ main { padding-right: var(--rail); overflow-x: clip; }
 .arrive-plant { right: calc(-.8 * var(--gut)); bottom: 0; width: clamp(240px, 29vw, 460px); }
 /* With the chapter list showing there is less room beside the heading, so the plant grows with the space left over. */
 @media (min-width: 1100px) { .arrive-plant { width: clamp(240px, 41vw - 177px, 460px); } }
-@media (max-width: 760px) { .arrive-plant { display: none; } }
+/* On phones the cast iron stands at the right, under the intro and just above the first photo. */
+@media (max-width: 760px) {
+  #arrive .head { position: relative; padding-bottom: 150px; }
+  #arrive .has-plant { position: static; }
+  .arrive-plant { right: calc(var(--gut) - 14px); bottom: -42px; width: 205px; }
+}
 .arrive-art { width: min(100%, 440px); justify-self: center; align-self: center; }
 /* Phones: price, size and the booking button right under the hero photo, for anyone scanning the yard sign. */
 .quick { display: none; }
@@ -696,7 +701,7 @@ html.lb-open { overflow: hidden; }
     <div class="wrap plates peek" id="peek"></div>
     <div class="wrap">
       <div class="intro-actions">
-        <a class="more" href="#plants" id="moreLink">Plant and garden guide</a>
+        <a class="more" href="#plants" id="moreLink">Open The Field Guide</a>
       </div>
     </div>
   </section>
@@ -1260,7 +1265,6 @@ html.lb-open { overflow: hidden; }
   yard.forEach(function(g){ g.beds.forEach(function(b){ b.p.forEach(function(x){ unique[x.split("|")[0]]=1; }); }); });
   var plantTotal=Object.keys(unique).length;
   document.getElementById("peek").innerHTML=["autumn","rainbow","firecracker"].map(function(id){ return plateHTML(plants.filter(function(p){ return p.id===id; })[0],true); }).join("");
-  document.getElementById("moreLink").textContent="See all "+plantTotal+" plants and their care";
   function buildAllPlants(){
     document.getElementById("plates").innerHTML=plants.map(function(p){ return plateHTML(p,false); }).join("");
     var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], thisMonth=new Date().getMonth();
