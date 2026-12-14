@@ -928,8 +928,8 @@ html.lb-open { overflow: hidden; }
   <section class="band" data-tone="leaf">
     <div class="wrap head">
       <a class="go" href="#garden">Back to the house</a>
-      <h1 class="page-title">The yard, plant by plant.</h1>
-      <p class="lede" id="plantCount">Every plant at 5520 Toscana, with care notes for the ones that need them.</p>
+      <h1 class="page-title">The Field Guide</h1>
+      <p class="lede" id="plantCount">Care notes and descriptions for natives and drought-tolerant plants on the property.</p>
     </div>
     <div class="wrap plates" id="plates"></div>
     <div class="wrap cal-wrap">
@@ -1278,7 +1278,6 @@ html.lb-open { overflow: hidden; }
   document.getElementById("peek").innerHTML=["autumn","rainbow","firecracker"].map(function(id){ return plateHTML(plants.filter(function(p){ return p.id===id; })[0],true); }).join("");
   document.getElementById("moreLink").textContent="See all "+plantTotal+" plants and their care";
   function buildAllPlants(){
-    document.getElementById("plantCount").textContent="All "+plantTotal+" plants at 5520 Toscana, where each one grows, and care notes for the ones that get the most attention.";
     document.getElementById("plates").innerHTML=plants.map(function(p){ return plateHTML(p,false); }).join("");
     var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], thisMonth=new Date().getMonth();
     var cal='<span></span>'+months.map(function(m,i){ return '<span class="m'+(i===thisMonth?' now':'')+'">'+m[0]+'<i>'+m.slice(1)+'</i></span>'; }).join("");
