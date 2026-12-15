@@ -340,7 +340,8 @@ html.lb-open { overflow: hidden; }
 .slots { border: 0; margin: 18px 0 8px; padding: 0; min-width: 0; display: grid; gap: 14px; }
 .slots legend { padding: 0; font-family: var(--display); font-size: clamp(1.4rem, 2.2vw, 1.9rem); line-height: 1.2; }
 .slots .day-nav { margin-top: 22px; }
-#visit { gap: clamp(36px, 4.5vw, 64px); }
+#visit { gap: clamp(36px, 4.5vw, 64px); padding-top: clamp(40px, 5vw, 72px); }
+.visit-note { justify-self: start; max-width: 46em; padding: 14px 18px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 8px; font-size: .95rem; line-height: 1.5; }
 #visit .contact { margin-top: clamp(16px, 2vw, 32px); }
 .yard-head { padding-block: clamp(77px, 12vw, 184px) clamp(40px, 5vw, 72px); }
 .contact { margin-block: 0; display: grid; gap: 14px; }
@@ -595,7 +596,7 @@ html.lb-open { overflow: hidden; }
     <figure class="gallery-only" hidden><img class="shot" src="assets/front-angle.jpg" alt="The house and two-car garage under the live oak, seen from the driveway" loading="lazy"></figure>
     <div class="wrap plan-wrap">
       <h3>Floor plan</h3>
-      <figure class="plan"><img src="assets/floor-plan.png" alt="Floor plan showing the office and foyer at the front, open dining, kitchen and living areas, three bedrooms, two baths, laundry and garage" loading="lazy"></figure>
+      <figure class="plan"><img src="assets/floor-plan.png" width="1040" height="1312" alt="Floor plan showing the office and foyer at the front, open dining, kitchen and living areas, three bedrooms, two baths, laundry and garage" loading="lazy"></figure>
     </div>
   </section>
 
@@ -853,9 +854,9 @@ html.lb-open { overflow: hidden; }
   <section id="visit" class="band" data-tone="oak" data-chapter>
     <div class="float visit-plant" data-plant="yellowLight" data-depth=".1"></div>
     <div class="wrap head">
-      <p class="label">Showings</p>
-      <h2>Come see it in person.</h2>
-      <p class="lede">Showings are by appointment because the home is owner-occupied. Buyers without an agent are asked for a pre-approval letter or proof of funds before the showing is confirmed. Agents are welcome, and every written offer is reviewed on its net terms.</p>
+      <h2>Book a Showing</h2>
+      <h3>Come see it in person.</h3>
+      <p class="visit-note">Showings are by appointment because the home is owner-occupied. Buyers without an agent are asked for a pre-approval letter or proof of funds before the showing is confirmed. Agents are welcome, and every written offer is reviewed on its net terms.</p>
     </div>
     <div class="wrap">
       <form class="form" id="form" novalidate>
@@ -1338,6 +1339,24 @@ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
     wasPlants=on; frameTick();
   }
   addEventListener("hashchange",route); route();
+
+  /* Showing links land with the section at the top, even if something above it changes height during the scroll. */
+  (function(){
+    var el=document.getElementById("visit"), run=0;
+    function settle(){
+      var id=++run, last=null, still=0, tries=0;
+      ["wheel","touchstart","keydown","pointerdown"].forEach(function(t){ addEventListener(t,function(){ if(id===run) run++; },{once:true, passive:true}); });
+      (function check(){
+        if(id!==run||location.hash!=="#visit"||++tries>60) return;
+        var y=scrollY, off=el.getBoundingClientRect().top-parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+        still=y===last?still+1:0; last=y;
+        if(still>=2&&Math.abs(off)>2){ el.scrollIntoView({behavior:"instant", block:"start"}); still=0; }
+        setTimeout(check,100);
+      })();
+    }
+    document.addEventListener("click",function(e){ if(e.target.closest('a[href="#visit"]:not([data-go])')) setTimeout(settle,0); });
+    if(location.hash==="#visit") settle();
+  })();
 
   /* ---------- Slideshow: every photo on the page, in page order ---------- */
   var lb=document.getElementById("lightbox"), lbImg=document.getElementById("lbImg"), lbCount=document.getElementById("lbCount"), lbCap=document.getElementById("lbCap"), lbThumbs=document.getElementById("lbThumbs");
